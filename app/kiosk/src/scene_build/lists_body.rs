@@ -66,10 +66,6 @@ impl Default for Extra<'_> {
 pub struct View<'a> {
     /// The list's display title (`listTitle(active)`).
     pub title: &'a str,
-    /// The list origin (`local` | `microsoft`).
-    pub origin: &'a str,
-    /// `status.syncActive`.
-    pub sync_active: bool,
     pub tasks: &'a [Task],
     /// `showCompleted[active]`.
     pub show_completed: bool,
@@ -107,7 +103,7 @@ impl Kind {
 pub struct Prompt {
     pub kind: Kind,
     pub label: String,
-    /// `.lists-prompt-detail` — the confirmations and the picker's Microsoft note.
+    /// `.lists-prompt-detail` — the confirmations' detail line.
     pub detail: Option<String>,
     pub cancel_label: String,
     /// The apply button's label on a confirmation (`Delete Grocery Item`, `Clear 2 items`, …).
@@ -275,7 +271,7 @@ pub fn build(key: &str, r: Rect, view: &View<'_>, field: Option<&TextField>, rp:
         } else {
             let list_key = format!("{key}>div.task-list[2]");
             for (pos, (i, t)) in visible.iter().enumerate() {
-                let meta = lists_row::meta_line(t, view.sync_active, view.origin);
+                let meta = lists_row::meta_line(t);
                 let who = if has_ui {
                     let label = lists_people::person_label(t, x.people);
                     Some((label, !t.person_id.is_empty()))

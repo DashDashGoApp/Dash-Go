@@ -31,8 +31,9 @@ fn replay() -> Option<Replay> {
 /// FX83 — the COMPACT tier's grid table, on the two witnesses that only it can produce.
 ///
 /// MEASURED (`getComputedStyle().gridTemplateColumns` at 1024x600, grids 798/824 px, gap 12):
-/// * the To Do card's four-item account group is FOUR 190.5 px tracks (`(798 - 3*12) / 4`), the
-///   `layout.css:266` minimum; the wide tier's 220 gives three;
+/// * a four-item generic grid of 798 px is FOUR 190.5 px tracks (`(798 - 3*12) / 4`), the
+///   `layout.css:266` minimum; the wide tier's 220 gives three (measured on 1.5.26's To Do
+///   account group, retired in 2.0.1);
 /// * the Event-maps card's metric grid is THREE 266.67 px tracks — `.mapcacheprimarygrid` is on
 ///   `layout.css:216-226`'s 220 px rule and is NOT re-minimumed at `:264-267`, so the compact tier
 ///   must leave it alone (and, on base, indexing its 3-track vector with 4 items PANICKED).
@@ -40,7 +41,7 @@ fn replay() -> Option<Replay> {
 /// RED ON BASE (`3a8de3da`): `control_disp_ui::tracks` took a constant 220 px minimum (3 tracks of
 /// 258 for the account group, no 190.5 anywhere) and `controlsetsec`/`controlsettodo`/
 /// `controldisplay{w,m,s}` at 1024x600 read 11/20 … 11/24 boxes. MUTATION: setting
-/// `control_tier::grid_min`'s compact arm back to 220 fails the second assertion below.
+/// `control_tier::grid_min`'s compact arm back to 220 fails the first assertion below.
 #[test]
 fn the_compact_tier_lays_the_generic_grids_in_four_190px_tracks() {
     let Some(mut rp) = replay() else {
@@ -48,8 +49,13 @@ fn the_compact_tier_lays_the_generic_grids_in_four_190px_tracks() {
         return;
     };
     let unit = |scene: &str| control_unit::UNITS.iter().find(|u| u.scene == scene && u.wh == "1024x600");
-    let u = unit("controlsettodo").expect("the To Do unit at 1024x600");
-    let (b, _cap) = control_unit::build_unit(u, &mut rp);
+    // The four-item grid: 2.0.1 retired the To Do card's Microsoft account group, the only
+    // captured four-item generic grid at 1024x600, so its MEASURED 798 px grid (four 190.5 px
+    // tracks, `(798 - 3*12) / 4`) is held against the tier table directly.
+    use dashgo_kiosk::scene_build::control_tier::{auto_fit, grid_min};
+    assert_eq!(auto_fit(798.0, 4, grid_min(1024.0), 12.0), 4, "1024x600: a 798 px grid holds four tracks");
+    assert_eq!(auto_fit(798.0, 4, grid_min(1920.0), 12.0), 3, "the wide tier's 220 minimum gives three");
+    assert!(((798.0 - 3.0 * 12.0) / 4.0 - 190.5_f64).abs() < 0.01);
     let widths = |b: &dashgo_kiosk::scene_build::control::ControlBuild, needle: &str, leaf: &str| -> Vec<f64> {
         b.items
             .iter()
@@ -60,12 +66,6 @@ fn the_compact_tier_lays_the_generic_grids_in_four_190px_tracks() {
             })
             .collect()
     };
-    // The account group's field + three buttons: four tracks of 190.5, in ONE row.
-    let w = widths(&b, "ctrl-todo-account", "button");
-    assert_eq!(w.len(), 3, "the account group paints three buttons: {w:?}");
-    for x in &w {
-        assert!((x - 190.5).abs() < 0.01, "1024x600: the account group is four 190.5 px tracks, read {w:?}");
-    }
     // The metric grid keeps the wide tier's 220 px minimum: three 266.67 px tracks at 824 px.
     let u = unit("controldisplaym").expect("the Event maps unit at 1024x600");
     let (b, _cap) = control_unit::build_unit(u, &mut rp);

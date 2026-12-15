@@ -79,35 +79,6 @@ func TestTodoRequestFieldsDoNotCoerceUnexpectedTypes(t *testing.T) {
 	}
 }
 
-func TestGraphStringAndListPatchStayStrict(t *testing.T) {
-	value, present := todoGraphString(map[string]any{"title": 42}, "title")
-	if !present || value != "" {
-		t.Fatalf("todoGraphString numeric title = (%q, %t), want empty present value", value, present)
-	}
-	if _, present := todoGraphString(map[string]any{}, "title"); present {
-		t.Fatal("missing Graph property must remain distinguishable from an empty value")
-	}
-
-	current := todoListInfo{ID: "list-1", DisplayName: "Family", WellknownName: "tasks", Origin: todoListOriginMicrosoft}
-	patched, ok := todoListInfoPatchFromGraph(current, map[string]any{
-		"id":                "list-1",
-		"displayName":       42,
-		"wellknownListName": []any{"tasks"},
-	})
-	if !ok || patched.DisplayName != "Family" || patched.WellknownName != "tasks" {
-		t.Fatalf("malformed Graph list fields replaced known state: %#v", patched)
-	}
-
-	patched, ok = todoListInfoPatchFromGraph(current, map[string]any{
-		"id":                "list-1",
-		"displayName":       "  Family tasks  ",
-		"wellknownListName": "  ",
-	})
-	if !ok || patched.DisplayName != "Family tasks" || patched.WellknownName != "" {
-		t.Fatalf("valid Graph list fields did not normalize: %#v", patched)
-	}
-}
-
 func TestStrictDecodedFieldsRejectNonStringValues(t *testing.T) {
 	if record := familyBoardInboxPinRecord(map[string]any{
 		"hash":       42,

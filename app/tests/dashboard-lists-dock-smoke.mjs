@@ -25,9 +25,7 @@ assert.match(dock,/fetch\("\/api\/todo\/dock"/,"dock must use the bounded cache-
 assert.doesNotMatch(dock,/function dashboardListsDockLoadTasks\(/,"dashboard ticker must not retain the former per-list load path");
 assert.match(dock,/DASH_LIST_DOCK_TICKER_MAX_ITEMS=12/,"ticker source must be bounded");
 assert.match(dock,/dashboardListsDockBuildTicker/,"dock must render a dedicated compact ticker");
-assert.match(dock,/dashboardListsDockInboundSyncError/,"dock must expose an inbound sync issue without polling Graph");
-assert.match(dock,/dashboardListsDockFetchStatus\(\)/,"sync-state events must refresh the local inbound status");
-assert.match(dock,/Sync issue/,"dock must render a compact sync-error affordance");
+assert.doesNotMatch(dock,/Sync issue|inboundSync|Microsoft/,"2.0.1: the dock carries no Microsoft sync state");
 assert.match(dock,/prefers-reduced-motion/,"ticker measurement must respect reduced motion");
 assert.match(css,/@keyframes listsdock-ticker-crawl/,"ticker must use transform-only crawl animation");
 assert.match(css,/@media\(prefers-reduced-motion:reduce\)/,"ticker CSS must disable motion when requested");

@@ -47,7 +47,7 @@ type app struct {
 	configLocal                 string
 	celebrationsFile            string
 	todoDir                     string
-	todoTokenFile               string
+	todoLegacyTokenFile         string
 	fontsDir                    string
 	showcase                    *showcaseRuntime
 	showcaseInitErr             error
@@ -172,8 +172,6 @@ func main() {
 			os.Exit(a.runJSONSetJSONCLI(os.Args[2:]))
 		case "--pin-hash":
 			os.Exit(a.runPinHashCLI(os.Args[2:]))
-		case "--installer-todo-settings":
-			os.Exit(a.runInstallerTodoSettingsCLI(os.Args[2:]))
 		case "--installer-normalize-app-visibility":
 			os.Exit(a.runInstallerNormalizeAppVisibilityCLI(os.Args[2:]))
 		case "--installer-message-files":
@@ -229,11 +227,8 @@ func main() {
 		a.reconcileInterruptedUpdateState()
 		a.reconcileUpdateActionHistory()
 		a.ensureSettingsSafeAtBoot()
-		if err := a.todoNormalizeInboundSyncSetting(); err != nil {
-			log.Printf("could not normalize retired Microsoft To Do cadence: %v", err)
-		}
+		a.retireTodoMicrosoftSync()
 		a.startTodoArchiveJanitor()
-		a.startTodoInboundScheduler()
 		a.startAppriseNotifier()
 		// A final-event delete carries a narrowly scoped persisted authorization so
 		// an interrupted server does not silently fall back to an unarmed empty
@@ -272,7 +267,7 @@ func newAppFromRuntime() *app {
 		data = showcase.dataRoot
 		home = showcase.homeDir
 	}
-	a := &app{dash: dash, home: home, configDir: filepath.Join(data, "config"), calDir: filepath.Join(data, "calendars"), cacheDir: filepath.Join(data, "cache"), logDir: filepath.Join(data, "logs"), binDir: filepath.Join(dash, "bin"), settingsFile: filepath.Join(data, "config", "settings.json"), configLocal: filepath.Join(data, "config", "config.local.js"), celebrationsFile: filepath.Join(home, ".dashboard-celebrations"), todoDir: filepath.Join(data, "config", "todo"), todoTokenFile: filepath.Join(home, ".dashboard-todo.json"), fontsDir: filepath.Join(dash, "fonts"), showcase: showcase, showcaseInitErr: showcaseErr, todoStreams: map[chan []byte]bool{}, shutdownCh: make(chan struct{}), operationLimiter: newOperationLimiter(), releaseVersion: fileio.ReadString(filepath.Join(dash, "VERSION"), "")}
+	a := &app{dash: dash, home: home, configDir: filepath.Join(data, "config"), calDir: filepath.Join(data, "calendars"), cacheDir: filepath.Join(data, "cache"), logDir: filepath.Join(data, "logs"), binDir: filepath.Join(dash, "bin"), settingsFile: filepath.Join(data, "config", "settings.json"), configLocal: filepath.Join(data, "config", "config.local.js"), celebrationsFile: filepath.Join(home, ".dashboard-celebrations"), todoDir: filepath.Join(data, "config", "todo"), todoLegacyTokenFile: filepath.Join(home, ".dashboard-todo.json"), fontsDir: filepath.Join(dash, "fonts"), showcase: showcase, showcaseInitErr: showcaseErr, todoStreams: map[chan []byte]bool{}, shutdownCh: make(chan struct{}), operationLimiter: newOperationLimiter(), releaseVersion: fileio.ReadString(filepath.Join(dash, "VERSION"), "")}
 	a.settings = settingspkg.New(a.settingsConfig())
 	return a
 }

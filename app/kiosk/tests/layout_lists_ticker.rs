@@ -1,7 +1,7 @@
 // C8b #41 gate: the Lists-dock ticker decision (app/ui/js/lists-dock.js:264-303) replayed
 // deep-equal against fixtures/layout/lists_ticker.json, recorded by record_lists_ticker.mjs from
-// the real 1.5.26 JS (Node engine; no locale surface). D31: slot *content* is provider-neutral
-// here — the Microsoft summary fetch that produces slots in 1.5.26 is Do Not Port.
+// the real 1.5.26 JS (Node engine; no locale surface). Slot *content* comes from the local
+// /api/todo/dock summary.
 //
 // Non-vacuity (asserted, counts printed): 12-item cutoffs, "Untitled item" fallbacks, the aria
 // first-4 slice, the 2-copy invariant, seconds clamp bounds 28/90, the "NaNs" garbage-measure
@@ -115,10 +115,10 @@ fn lists_ticker_replay_and_matrix_is_covered() {
 }
 
 /// Q40 (D35): the ticker is fed by the device-local lists. This is the EXACT summary shape the
-/// Go server emits for a device-local install (no Microsoft token): todoDashboardDockSummary
+/// Go server emits: todoDashboardDockSummary
 /// (app/internal/todo/todo_store.go:162) reading the permanent local lists, served on
 /// /api/todo/dock (lists-dock.js:146-150). Proves the native ticker text/decision comes from
-/// local-list slots, and keeps working when nothing Microsoft ever touched it.
+/// local-list slots.
 #[test]
 fn local_list_summary_feeds_the_ticker() {
     let summary = json!({

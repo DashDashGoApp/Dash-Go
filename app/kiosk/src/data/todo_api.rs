@@ -4,10 +4,10 @@
 //!
 //! # Routes (quoted, tag `v1.5.26`)
 //! * `GET  /api/todo/status` — `lists-core.js:53` → `refreshStatus()`: `{map:{todo,grocery},lists,
-//!   syncActive,people,…}`. It is CACHE-ONLY on the server (`todo_http.go:25-31`
-//!   `case "/api/todo/status"` → `a.todoStatusPayload()`, "must not start a Graph request").
+//!   people,…}`. It is CACHE-ONLY on the server (`todo_http.go`
+//!   `case "/api/todo/status"` → `a.todoStatusPayload()`).
 //! * `GET  /api/todo/lists/{id}/tasks` — `lists-core.js:170` `loadTasks` → `todo_http_tasks.go:17`
-//!   `a.readTodoListCache(parts[3])`, i.e. `{listId, displayName, tasks:[…], lastError}`.
+//!   `a.readTodoListCache(parts[3])`, i.e. `{listId, displayName, tasks:[…]}`.
 //! * `POST /api/todo/lists/{id}/tasks` body `{"title":…}` — `lists-actions.js:231` `addTask`;
 //!   answered with the fresh CACHE (`todo_http_tasks.go:82-93` `a.json(w, cache)`).
 //! * `POST /api/todo/lists/{id}/tasks/{taskId}` body = the patch (`{"title":…}`) — `lists-actions.js:214`
@@ -17,9 +17,8 @@
 //! * `POST /api/todo/lists/{id}/tasks/{taskId}/delete` body `{}` — `lists-actions.js:250`.
 //!
 //! # Auth: these routes are PUBLIC in 1.5.26
-//! `todo_http.go:45-60` builds the `manage` set — `/api/todo/lists`, `/dock`, `/map`, `/source`,
-//! `/sync`, `/cadence`, `/migrate`, `/unlink`, the auth pair and the `sync-failures` write — and
-//! only those require `X-Dashboard-Token`. The per-list task routes are NOT in it, so a task
+//! `todo_http.go` builds the `manage` set — `/api/todo/lists`, `/dock`, `/dock/slots` and `/map`
+//! — and only those require `X-Dashboard-Token`. The per-list task routes are NOT in it, so a task
 //! write is an unauthenticated POST and the kiosk must NOT raise a PIN prompt for one. The tests
 //! pin that: the stub server rejects any request that carries a token, and every task write still
 //! succeeds.
@@ -40,8 +39,6 @@ const CAP: usize = 256 * 1024;
 pub struct ListInfo {
     pub id: String,
     pub display_name: String,
-    /// `local` | `microsoft` (`todo_types.go:14-15`).
-    pub origin: String,
 }
 
 impl ListInfo {
@@ -56,7 +53,7 @@ impl ListInfo {
 pub struct Task {
     pub id: String,
     pub title: String,
-    /// `notStarted` | `completed` | `inProgress` | `waitingOnOthers` (Graph vocabulary).
+    /// `notStarted` | `completed` | `inProgress` | `waitingOnOthers` (the 1.5.x task vocabulary).
     pub status: String,
     pub importance: String,
     /// `dashgoAssignment.personNameSnapshot` — the local responsibility chip
@@ -128,7 +125,6 @@ pub struct TodoStatus {
     pub people: Vec<Person>,
     /// `status.groceryMemory` (`lists-core.js:55`), the Quick add catalog.
     pub grocery_memory: Vec<GroceryItem>,
-    pub sync_active: bool,
     pub raw: Value,
 }
 
@@ -145,7 +141,6 @@ impl TodoStatus {
             lists,
             people,
             grocery_memory,
-            sync_active: v.get("syncActive").and_then(Value::as_bool).unwrap_or(false),
             raw: v.clone(),
         }
     }
@@ -168,7 +163,6 @@ fn list_from(v: &Value) -> ListInfo {
     ListInfo {
         id: v.get("id").and_then(Value::as_str).unwrap_or("").to_string(),
         display_name: v.get("displayName").and_then(Value::as_str).unwrap_or("").to_string(),
-        origin: v.get("origin").and_then(Value::as_str).unwrap_or("local").to_string(),
     }
 }
 
@@ -211,9 +205,6 @@ pub struct TaskCache {
     pub list_id: String,
     pub display_name: String,
     pub tasks: Vec<Task>,
-    /// `lastError` — the sync line reads "Offline cache · will retry Microsoft sync"
-    /// (`lists-core.js:60`).
-    pub last_error: String,
     pub raw: Value,
 }
 
@@ -224,7 +215,6 @@ impl TaskCache {
             list_id: v.get("listId").and_then(Value::as_str).unwrap_or("").to_string(),
             display_name: v.get("displayName").and_then(Value::as_str).unwrap_or("").to_string(),
             tasks,
-            last_error: v.get("lastError").and_then(Value::as_str).unwrap_or("").to_string(),
             raw: v.clone(),
         }
     }
@@ -268,7 +258,7 @@ pub fn batch_body(patches: &[(String, Patch<'_>)]) -> String {
     format!("{{\"patches\":[{}]}}", items.join(","))
 }
 
-/// `encodeURIComponent` for one PATH SEGMENT. The list/task ids are `local-todo`/Graph GUIDs, so
+/// `encodeURIComponent` for one PATH SEGMENT. The list/task ids are `local-todo` or opaque ids converted from an earlier release, so
 /// this is only defensive; the server decodes `%xx` in the mux.
 pub fn seg(s: &str) -> String {
     let mut out = String::with_capacity(s.len());

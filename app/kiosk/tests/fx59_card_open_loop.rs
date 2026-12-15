@@ -4,8 +4,8 @@
 //! Lists read until the glass has shown the card open.
 //!
 //! 1.5.26 paints a body between the press and the answer: `renderCtrlTodo` opens with
-//! `wrap.replaceChildren(ctrlStateCard("loading","Loading Lists","Checking local Lists state.
-//! Microsoft To Do is optional."))` (`control-todo.js:128`) and every real row is created inside the
+//! `wrap.replaceChildren(ctrlStateCard("loading","Loading Lists","Checking local Lists state."))`
+//! (`control-todo.js`) and every real row is created inside the
 //! `.then`. FX57 moved that read onto the console's request lane, so the press now returns before the
 //! body exists — and the native painted NOTHING in that window (the card frame stayed the 127 px
 //! closed header). This gate reads the presented pixels:
@@ -57,7 +57,7 @@ const HOLD_MS: u64 = 3_000;
 
 /// `GET /api/todo/status`'s answer — a local-only Lists document, so the body is the tall unlinked
 /// one the household sees (its `ctrlStateCard("info", …)` + the action groups).
-const LISTS: &str = r#"{"source":"local","state":"local","syncMode":"local","syncActive":false,"dashboardDock":false,"dashboardDockSlots":{"todo":true,"grocery":false},"lists":[{"id":"local-todo","displayName":"To Do","origin":"local"},{"id":"local-grocery","displayName":"Grocery","origin":"local"}],"map":{"todo":"local-todo","grocery":"local-grocery"},"archives":[]}"#;
+const LISTS: &str = r#"{"source":"local","dashboardDock":false,"dashboardDockSlots":{"todo":true,"grocery":false},"lists":[{"id":"local-todo","displayName":"To Do","origin":"local"},{"id":"local-grocery","displayName":"Grocery","origin":"local"}],"map":{"todo":"local-todo","grocery":"local-grocery"},"archives":[]}"#;
 
 /// A control server whose answer to `/api/todo/status` is withheld until `release`.
 struct Stub {

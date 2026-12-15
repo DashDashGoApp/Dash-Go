@@ -4,7 +4,7 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 INSTALL="$ROOT/../installer/install.sh"
 fail(){ printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 [ -f "$INSTALL" ] || fail "missing installer"
-helper="$(awk '/^normalize_app_visibility_preferences\(\)/,/^todo_azure_cli_supported_architecture\(\)/{print}' "$INSTALL")"
+helper="$(awk '/^normalize_app_visibility_preferences\(\)/,/^refresh_holidays_for_installer\(\)/{print}' "$INSTALL")"
 [ -n "$helper" ] || fail "missing visibility migration helper"
 printf '%s' "$helper" | grep -q -- '--installer-normalize-app-visibility' || fail "installer must delegate legacy visibility cleanup to Go"
 GO_HELPER="$ROOT/cmd/dashboard-control-server/installer_cli.go"

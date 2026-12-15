@@ -152,16 +152,6 @@ function dashboardListsDockAcceptStatus(status){
   DASH_LIST_DOCK.status=status||{};
   try{if(typeof TODO_STATUS!=="undefined")TODO_STATUS=DASH_LIST_DOCK.status;}catch(_){}
 }
-function dashboardListsDockInboundSyncError(){
-  const sync=DASH_LIST_DOCK.status&&DASH_LIST_DOCK.status.inboundSync;
-  const error=String(sync&&sync.lastError||"").trim();
-  return error&&error!=="<nil>"?error:"";
-}
-function dashboardListsDockOpenSyncSettings(){
-  const open=window.openDashboardControl;
-  if(typeof open!=="function")return;
-  open().catch(error=>console.warn("Dashboard Control launch failed",error));
-}
 function dashboardListsDockAcceptSummary(summary){
   DASH_LIST_DOCK.summary=summary||{};
   dashboardListsDockReconcileActiveSlot();
@@ -171,22 +161,10 @@ function dashboardListsDockOpenStream(){
   try{
     const stream=new EventSource("/api/todo/stream");
     const refresh=()=>{if(DASH_LIST_DOCK.enabled)dashboardListsDockLoadSummary().catch(()=>{});};
-    const syncState=()=>{
-      if(!DASH_LIST_DOCK.enabled)return;
-      // A local status read carries the final inbound error/backoff state. It is
-      // event-driven rather than a dashboard poll and never wakes Microsoft Graph.
-      dashboardListsDockFetchStatus().then(status=>{
-        if(!DASH_LIST_DOCK.enabled)return;
-        dashboardListsDockAcceptStatus(status);
-        dashboardListsDockRender();
-      }).catch(()=>{});
-      refresh();
-    };
-    // The stream uses named `todo` and `sync.state` frames, not unnamed
-    // EventSource `message` frames. This keeps the ticker current after a
-    // server-owned Microsoft delta pull without browser polling.
+    // The stream uses named `todo` frames, not unnamed EventSource `message`
+    // frames. This keeps the ticker current after a list change without
+    // browser polling.
     stream.addEventListener("todo",refresh);
-    stream.addEventListener("sync.state",syncState);
     stream.onerror=()=>{};
     DASH_LIST_DOCK.stream=stream;
   }catch(_){}
@@ -316,13 +294,6 @@ function dashboardListsDockRender(){
   head.replaceChildren();
   const summary=document.createElement("div");summary.className="listsdock-summary";
   summary.append(Object.assign(document.createElement("div"),{className:"listsdock-title",textContent:"Lists"}),Object.assign(document.createElement("div"),{className:"listsdock-count",textContent:`${count} open`}));
-  const syncError=dashboardListsDockInboundSyncError();
-  if(syncError){
-    const warning=dashboardListsDockButton("Sync issue","listsdock-sync-warning",dashboardListsDockOpenSyncSettings);
-    warning.title=syncError;
-    warning.setAttribute("aria-label","Microsoft To Do sync needs attention: "+syncError+". Open Dashboard Control.");
-    summary.appendChild(warning);
-  }
   const ticker=dashboardListsDockBuildTicker();
   const toggle=dashboardListsDockButton(DASH_LIST_DOCK.expanded?"Collapse":"View items","listsdock-action primary",()=>dashboardListsDockSetExpanded(!DASH_LIST_DOCK.expanded));
   toggle.setAttribute("aria-expanded",String(DASH_LIST_DOCK.expanded));

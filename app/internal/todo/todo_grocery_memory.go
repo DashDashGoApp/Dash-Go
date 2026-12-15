@@ -13,8 +13,8 @@ const (
 	todoGroceryMemoryTitleRunes = 96
 )
 
-// todoGroceryMemoryItem is local Dash-Go catalog metadata. It is never sent to
-// Microsoft Graph: only an actual Grocery task may sync to an external list.
+// todoGroceryMemoryItem is local Dash-Go catalog metadata kept beside the
+// Grocery list's own tasks.
 type todoGroceryMemoryItem struct {
 	Title    string   `json:"title"`
 	Key      string   `json:"key"`

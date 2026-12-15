@@ -35,8 +35,10 @@ func TestTodoStatusEndpointReturnsLocalFirstPayloadWithoutSavedSettings(t *testi
 	if got, _ := mapping["grocery"].(string); got != todoLocalGroceryListID {
 		t.Fatalf("todo status map[grocery]=%#v, want %q", mapping["grocery"], todoLocalGroceryListID)
 	}
-	if got := payload["syncMode"]; got != todoSyncLocal {
-		t.Fatalf("todo status syncMode=%#v, want local", got)
+	for _, retired := range []string{"syncMode", "syncActive", "clientId", "account", "auth", "inboundSync", "manualListSync", "blockedWrites", "cadence"} {
+		if _, exists := payload[retired]; exists {
+			t.Fatalf("todo status still reports retired Microsoft field %q: %#v", retired, payload)
+		}
 	}
 	if _, leaksAccessToken := payload["accessToken"]; leaksAccessToken {
 		t.Fatalf("todo status leaked access token: %#v", payload)
@@ -46,40 +48,29 @@ func TestTodoStatusEndpointReturnsLocalFirstPayloadWithoutSavedSettings(t *testi
 	}
 }
 
-func TestTodoInboundSyncEndpointNormalizesLegacyCadenceToFixedTwentyFiveSeconds(t *testing.T) {
+// TestTodoRetiredMicrosoftRoutesAre404 pins the 2.0.1 removal: every route
+// that drove Microsoft To Do sign-in, sync or migration is gone, and a cached
+// older Control bundle that still calls one gets a plain "unknown" answer
+// without touching the lists.
+func TestTodoRetiredMicrosoftRoutesAre404(t *testing.T) {
 	a := newTodoTestApp(t)
-	for _, legacySeconds := range []int{0, 15, 30, 300, 7} {
+	for _, path := range []string{
+		"/api/todo/auth/start", "/api/todo/auth/cancel", "/api/todo/unlink", "/api/todo/source",
+		"/api/todo/inbound-sync", "/api/todo/lists/refresh", "/api/todo/migrate", "/api/todo/sync",
+		"/api/todo/cadence", "/api/todo/lists/local-todo/sync", "/api/todo/lists/local-todo/sync-now",
+		"/api/todo/lists/local-todo/sync-failures",
+	} {
 		w := httptest.NewRecorder()
-		r := httptest.NewRequest(http.MethodPost, "/api/todo/inbound-sync", nil)
-		if !a.handleTodoPost(w, r, "/api/todo/inbound-sync", map[string]any{"seconds": legacySeconds}) {
-			t.Fatal("inbound sync route was not handled")
+		r := httptest.NewRequest(http.MethodPost, path, nil)
+		if !a.handleTodoPost(w, r, path, map[string]any{"syncMode": "microsoft", "clientId": "00000000-0000-0000-0000-000000000000"}) {
+			t.Fatalf("%s was not answered by the Todo router", path)
 		}
-		if w.Code != http.StatusOK {
-			t.Fatalf("legacy cadence %d returned %d: %s", legacySeconds, w.Code, w.Body.String())
-		}
-		if got := a.todoInboundSyncSeconds(); got != todoInboundSyncFixedSeconds {
-			t.Fatalf("legacy cadence %d stored runtime value %d, want fixed %d", legacySeconds, got, todoInboundSyncFixedSeconds)
+		if w.Code != http.StatusNotFound {
+			t.Fatalf("%s returned %d, want 404: %s", path, w.Code, w.Body.String())
 		}
 	}
-}
-
-func TestTodoTaskCacheGETDoesNotStartCloudWork(t *testing.T) {
-	a := newTodoTestApp(t)
-	enableTodoMicrosoftTestList(t, a, "remote")
-	if err := a.writeTodoListCache(todoListCache{Version: 1, ListID: "remote", Tasks: []todoTask{{ID: "phone", Title: "Cached", Status: "notStarted"}}}); err != nil {
-		t.Fatal(err)
-	}
-	w := httptest.NewRecorder()
-	r := httptest.NewRequest(http.MethodGet, "/api/todo/lists/remote/tasks", nil)
-	if !a.handleTodoGet(w, r, "/api/todo/lists/remote/tasks") {
-		t.Fatal("task cache route was not handled")
-	}
-	if w.Code != http.StatusOK {
-		t.Fatalf("task cache returned %d: %s", w.Code, w.Body.String())
-	}
-	running, _, _ := a.todoInboundRuntimeForTest()
-	if running {
-		t.Fatal("cache GET must not start a Microsoft sync")
+	if _, exists := a.todoSettings()["syncMode"]; exists {
+		t.Fatal("a retired route wrote a sync mode")
 	}
 }
 

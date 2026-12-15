@@ -8,9 +8,9 @@ import (
 	"github.com/DashDashGoApp/Dash-Go/app/internal/jsonutil"
 )
 
-// todo_sync.go owns local-first task mutation and pending Graph-operation
-// enqueueing. Grocery Memory persistence/mutation lives in todo_grocery_memory.go;
-// settings/index persistence lives in todo_store.go.
+// todo_sync.go owns local task mutation. Grocery Memory persistence/mutation
+// lives in todo_grocery_memory.go; settings/index persistence lives in
+// todo_store.go.
 
 func todoTaskFromBody(id string, body map[string]any) todoTask {
 	title := jsonutil.BodyString(body, "title")
@@ -27,13 +27,6 @@ func todoTaskFromBody(id string, body map[string]any) todoTask {
 	}
 	return todoTask{ID: id, Title: title, Status: status, Importance: importance, ETag: todoNowMillis(), LastModifiedDateTime: time.Now().Format(time.RFC3339)}
 }
-func (a *Service) enqueueTodoOp(cache *todoListCache, op todoPendingOp) {
-	if !a.todoListCloudSyncEnabled(op.ListID) {
-		return
-	}
-	op.Created = time.Now().UnixMilli()
-	cache.PendingOps = append(cache.PendingOps, op)
-}
 func (a *Service) upsertTodoTask(listID string, body map[string]any) (todoListCache, error) {
 	if err := validateTodoTaskBody(body); err != nil {
 		return todoListCache{}, err
@@ -46,16 +39,9 @@ func (a *Service) upsertTodoTask(listID string, body map[string]any) (todoListCa
 		id = fmt.Sprintf("local-%d", time.Now().UnixNano())
 	}
 	next := todoTaskFromBody(id, body)
-	if a.todoListCloudSyncEnabled(listID) {
-		next.Pending = "create"
-		a.enqueueTodoOp(&cache, todoPendingOp{Op: "create", ListID: listID, TaskID: id, Payload: body})
-	}
 	cache.Tasks = append([]todoTask{next}, cache.Tasks...)
 	if err := a.writeTodoListCache(cache); err != nil {
 		return cache, err
-	}
-	if a.todoListCloudSyncEnabled(listID) {
-		go a.todoStartDrain(listID)
 	}
 	return cache, nil
 }
@@ -67,14 +53,11 @@ func (a *Service) patchTodoTask(listID, taskID string, body map[string]any) (tod
 	unlock := a.todoListLock(listID)
 	defer unlock()
 	cache := a.readTodoListCache(listID)
-	if !a.applyTodoTaskPatch(&cache, listID, taskID, body) {
+	if !applyTodoTaskPatch(&cache, taskID, body) {
 		return cache, fmt.Errorf("task is no longer available")
 	}
 	if err := a.writeTodoListCache(cache); err != nil {
 		return cache, err
-	}
-	if a.todoListCloudSyncEnabled(listID) {
-		go a.todoStartDrain(listID)
 	}
 	return cache, nil
 }
@@ -96,12 +79,8 @@ func (a *Service) deleteTodoTask(listID, taskID string) (todoListCache, error) {
 		return cache, fmt.Errorf("task is no longer available")
 	}
 	cache.Tasks = kept
-	a.enqueueTodoOp(&cache, todoPendingOp{Op: "delete", ListID: listID, TaskID: taskID})
 	if err := a.writeTodoListCache(cache); err != nil {
 		return cache, err
-	}
-	if a.todoListCloudSyncEnabled(listID) {
-		go a.todoStartDrain(listID)
 	}
 	return cache, nil
 }
@@ -133,7 +112,6 @@ func (a *Service) clearTodoCompletedSnapshot(listID string, snapshotIDs []string
 	for _, task := range cache.Tasks {
 		if wanted[task.ID] && strings.EqualFold(task.Status, "completed") {
 			completed = append(completed, task)
-			a.enqueueTodoOp(&cache, todoPendingOp{Op: "delete", ListID: listID, TaskID: task.ID})
 			continue
 		}
 		kept = append(kept, task)
@@ -147,9 +125,6 @@ func (a *Service) clearTodoCompletedSnapshot(listID string, snapshotIDs []string
 	}
 	if err := a.writeTodoListCache(cache); err != nil {
 		return cache, 0, err
-	}
-	if a.todoListCloudSyncEnabled(listID) {
-		go a.todoStartDrain(listID)
 	}
 	return cache, len(completed), nil
 }

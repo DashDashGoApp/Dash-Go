@@ -8,7 +8,7 @@ TMP="$(mktemp -d)"
 cleanup(){ rm -rf "$TMP"; }
 trap cleanup EXIT
 
-awk '/^refresh_holidays_for_installer\(\)/{take=1} /^configure_app_setup\(\)/{take=0} take{print}' "$INSTALL" > "$TMP/holiday-helper.sh"
+awk '/^refresh_holidays_for_installer\(\)/{take=1} /^validate_download\(\)/{take=0} take{print}' "$INSTALL" > "$TMP/holiday-helper.sh"
 [ -s "$TMP/holiday-helper.sh" ] || { echo 'FAIL: holiday refresh helper could not be extracted' >&2; exit 1; }
 
 ok(){ printf 'OK: %s\n' "$*"; }

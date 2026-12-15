@@ -3,11 +3,9 @@
 //! `dashboardListsDockMeasureTicker`, plus :22 `DASH_LIST_DOCK_TICKER_MAX_ITEMS`, :37-40
 //! `dashboardListsDockSummarySlots`, :53-57 `dashboardListsDockText`).
 //!
-//! D31 (owner): Microsoft To Do is Do Not Port. This module is a pure function of the summary
-//! *slots* (`DASH_LIST_DOCK.summary.slots`) — the same shape any provider could feed. No
-//! To Do fetching/sync lives here. In 1.5.26 the slot shape is produced only by the Microsoft
-//! summary fetch (`dashboardListsDockLoadSummary`), which is NOT ported; the native side supplies
-//! slots from whatever source it chooses.
+//! This module is a pure function of the summary *slots* (`DASH_LIST_DOCK.summary.slots`, the
+//! local `/api/todo/dock` answer). No To Do fetching lives here; the native side supplies the
+//! slots (`data/todo.rs`).
 //!
 //! Replay gate: `fixtures/layout/lists_ticker.json` (recorder `record_lists_ticker.mjs`; the
 //! measure inputs are the DOM seams `copy.scrollWidth` / `viewport.clientWidth`, recorded as

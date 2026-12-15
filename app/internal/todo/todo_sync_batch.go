@@ -7,10 +7,8 @@ import (
 	"github.com/DashDashGoApp/Dash-Go/app/internal/jsonutil"
 )
 
-// todoTaskPatchRequest is a bounded batch of local-first changes from the
-// touch Lists app. It is intentionally a server-side cache transaction, not a
-// Graph batch: Dash-Go writes once locally, then the normal cloud coordinator
-// drains the resulting durable operations at its own pace.
+// todoTaskPatchRequest is a bounded batch of changes from the touch Lists app,
+// applied as one local cache transaction.
 type todoTaskPatchRequest struct {
 	TaskID string
 	Body   map[string]any
@@ -51,7 +49,7 @@ func todoTaskPatchRequests(raw any) ([]todoTaskPatchRequest, error) {
 	return out, nil
 }
 
-func (a *Service) applyTodoTaskPatch(cache *todoListCache, listID, taskID string, body map[string]any) bool {
+func applyTodoTaskPatch(cache *todoListCache, taskID string, body map[string]any) bool {
 	for i := range cache.Tasks {
 		if cache.Tasks[i].ID != taskID {
 			continue
@@ -67,10 +65,6 @@ func (a *Service) applyTodoTaskPatch(cache *todoListCache, listID, taskID string
 		}
 		cache.Tasks[i].ETag = todoNowMillis()
 		cache.Tasks[i].LastModifiedDateTime = time.Now().Format(time.RFC3339)
-		if a.todoListCloudSyncEnabled(listID) {
-			cache.Tasks[i].Pending = "update"
-		}
-		a.enqueueTodoOp(cache, todoPendingOp{Op: "patch", ListID: listID, TaskID: taskID, Payload: body})
 		return true
 	}
 	return false
@@ -82,7 +76,7 @@ func (a *Service) patchTodoTasksBatch(listID string, requests []todoTaskPatchReq
 	cache := a.readTodoListCache(listID)
 	updated := 0
 	for _, request := range requests {
-		if a.applyTodoTaskPatch(&cache, listID, request.TaskID, request.Body) {
+		if applyTodoTaskPatch(&cache, request.TaskID, request.Body) {
 			updated++
 		}
 	}
@@ -91,9 +85,6 @@ func (a *Service) patchTodoTasksBatch(listID string, requests []todoTaskPatchReq
 	}
 	if err := a.writeTodoListCache(cache); err != nil {
 		return cache, 0, err
-	}
-	if a.todoListCloudSyncEnabled(listID) {
-		go a.todoStartDrain(listID)
 	}
 	return cache, updated, nil
 }

@@ -31,7 +31,6 @@ pub const TODO_STATUS: &str = "/api/todo/status";
 pub const TODO_DOCK: &str = "/api/todo/dock";
 /// `setTodoDashboardDockSlots` — `api("/api/todo/dock/slots","POST",{slots})` (`:279`).
 pub const TODO_DOCK_SLOTS: &str = "/api/todo/dock/slots";
-pub const TODO_SOURCE: &str = "/api/todo/source";
 /// `api("/api/todo/lists","POST",{displayName:name})` (`:257`).
 pub const TODO_LISTS: &str = "/api/todo/lists";
 /// `todoMapSelect`'s `Save mapping` — `api("/api/todo/map","POST",body)` (`:317`).
@@ -135,11 +134,6 @@ pub fn todo_dock(auth: &mut AuthClient, enabled: bool) -> Result<Value, AuthErro
 /// `setTodoDashboardDockSlots` — `{slots}` (`:279`).
 pub fn todo_dock_slots(auth: &mut AuthClient, slots: &Value) -> Result<Value, AuthError> {
     post(auth, TODO_DOCK_SLOTS, &json!({ "slots": slots }))
-}
-
-/// `api("/api/todo/source","POST",{syncMode:"local"|"microsoft"})` (`:179,184`).
-pub fn todo_source(auth: &mut AuthClient, mode: &str) -> Result<Value, AuthError> {
-    post(auth, TODO_SOURCE, &json!({ "syncMode": mode }))
 }
 
 /// `api("/api/todo/lists","POST",{displayName:name})` (`:257`).

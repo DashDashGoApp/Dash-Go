@@ -42,7 +42,6 @@
    {"id": "list-home", "displayName": "Home Chores"},
    {"id": "list-errands", "displayName": "Errands"},
    {"id": "list-workshop", "displayName": "Workshop"}
-  ],
-  "inboundSync": {"lastError": ""}
+  ]
  }
 }

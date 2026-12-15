@@ -212,7 +212,7 @@ Afterwards, open **Apps** from the dashboard footer, then choose **Dashboard Con
 - **Status / Control** — device tier, quick actions, system and power actions.
 - **Calendars** — Manage Calendars first, then layout, health, cache, schedules, and event text. Manage Calendars combines visibility, source, health, and read-only/two-way access.
 - **Weather / Display / Themes** — weather behavior, typography, sleep/dim behavior, and visual settings.
-- **Lists** — local To Do and Grocery destinations, optional Microsoft To Do, and the optional Bottom Lists dock.
+- **Lists** — local To Do and Grocery destinations and the optional Bottom Lists dock.
 - **Update / Backup / Restore** — updates, local configuration backups, restore, and concise update history.
 - **Diagnostics / Terminal** — Doctor evidence, memory inspection, repair planning, private diagnostics export, and the local maintenance terminal.
 
@@ -306,7 +306,7 @@ Apps load only when opened and use the shared Dash-Go overlay, theme, touch cont
 
 - **Chalkboard** — quick sketches and written family notes.
 - **Weather Radar** — current local radar and recent motion on demand.
-- **To Do / Grocery** — local household tasks and shopping items, with optional Microsoft To Do synchronization.
+- **To Do / Grocery** — local household tasks and shopping items, kept on the dashboard.
 - **Family Message Board** — household notes plus optional private person-to-person inboxes.
 - **Chore Wheel** — fair chore assignment with optional limited-horizon calendar output.
 - **Maintenance** — recurring home, vehicle, and pet upkeep.
@@ -333,10 +333,6 @@ Calendar Manager uses one continuous Calendar-page scroll surface. It does not c
 Private calendars synchronize one at a time every 15 minutes through Dash-Go’s gentle CPU/I/O launcher, so vdirsyncer, mirror merging, and event-cache refreshes yield to the kiosk. Routine sync never discovers newly created remote calendars. Use Discover when you want to review a changed provider collection list.
 
 Website and `webcal`/HTTPS ICS subscriptions remain permanently read-only. Broad legacy discovered mirrors, local unmanaged ICS files, generated Dash-Go feeds, attendee/organizer events, and detached recurring instances are also read-only. Calendar Manager can stop future sync or hide a registered private mirror but never deletes the remote calendar. One-time event deletion requires an enabled Dashboard Control PIN.
-
-### Microsoft To Do
-
-To Do and Grocery remain useful locally without a Microsoft account. Linking Microsoft To Do is opt-in: map each launcher tile deliberately, keep local data local until you choose a migration, and use **Sync now** when an immediate catch-up is useful after a phone change.
 
 ### Notifications (Apprise-Go)
 
@@ -367,7 +363,7 @@ To enable or disable the card, rerun the installer and choose **Terminal access*
   The service consumes the flag once, disables only the Dashboard Control PIN, clears its lockout state, and removes the flag. It does not reset personal inbox PINs or other dashboard data.
 - Install Dash-Go only from the official [GitHub repository](https://github.com/DashDashGoApp/Dash-Go) and GitHub Releases.
 - Do not use an unsafe verification-bypass option for normal installation or updates.
-- Weather keys, calendar credentials, Microsoft refresh tokens, private Family Message Board records, and notification-route secrets remain outside served dashboard content.
+- Weather keys, calendar credentials, private Family Message Board records, and notification-route secrets remain outside served dashboard content.
 - Prefer scoped sudo permissions over broad passwordless sudo.
 - Review [PRIVACY.md](PRIVACY.md), [INTEGRATIONS.md](INTEGRATIONS.md), and [SECURITY.md](SECURITY.md) before enabling optional outside services.
 

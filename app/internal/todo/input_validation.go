@@ -7,10 +7,10 @@ import (
 	"github.com/DashDashGoApp/Dash-Go/app/internal/jsonutil"
 )
 
-// Request-size bounds protect the local task cache and persisted pending-write
-// queue. They are intentionally compatible with Microsoft opaque IDs and the
+// Request-size bounds protect the local task cache. They accept every list ID
+// an earlier release stored (including converted Microsoft list IDs) and the
 // normal touch UI while stopping values that would otherwise be retained only
-// to be truncated or retried later.
+// to be truncated later.
 const (
 	maxTodoTaskIDRunes      = 512
 	maxTodoTaskTitleRunes   = 255
@@ -66,7 +66,7 @@ func validateTodoTaskIDs(raw any) error {
 }
 
 // ValidateTaskBody is used by the HTTP adapter before a local write can enter
-// the durable task cache or a pending Microsoft Graph operation.
+// the durable task cache.
 func ValidateTaskBody(body map[string]any) error { return validateTodoTaskBody(body) }
 
 // ValidateTaskIDs checks the explicit completion snapshot accepted by the

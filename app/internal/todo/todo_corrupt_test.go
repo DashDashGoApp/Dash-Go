@@ -20,22 +20,6 @@ func captureStdLog(t *testing.T) *bytes.Buffer {
 	return buf
 }
 
-func TestReadTodoTokenStoreFallsBackOnCorruption(t *testing.T) {
-	service := testTodoService(t)
-	buf := captureStdLog(t)
-	if err := os.WriteFile(service.todoTokenFile, []byte("{not json"), 0600); err != nil {
-		t.Fatal(err)
-	}
-	store := service.readTodoTokenStore()
-	if store.AccessToken != "" || store.RefreshToken != "" || store.Account != "" {
-		t.Fatalf("corrupt token store must fall back to unlinked: %#v", store)
-	}
-	lines := strings.Split(strings.TrimSpace(buf.String()), "\n")
-	if len(lines) != 1 || !strings.Contains(lines[0], "token store") {
-		t.Fatalf("expected exactly one diagnostic, got %q", buf.String())
-	}
-}
-
 func TestReadTodoListsIndexFallsBackOnCorruption(t *testing.T) {
 	service := testTodoService(t)
 	if err := os.MkdirAll(filepath.Dir(service.todoIndexPath()), 0755); err != nil {

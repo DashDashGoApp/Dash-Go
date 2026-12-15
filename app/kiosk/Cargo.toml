@@ -1,8 +1,8 @@
-# dashgo-kiosk — Dash-Go 2.0.0 native kiosk (plan D19): pure-Rust X11 client replacing surf/WebKitGTK.
+# dashgo-kiosk — Dash-Go 2.0.x native kiosk (plan D19): pure-Rust X11 client replacing surf/WebKitGTK.
 # Single-language binary; talks to the unchanged Go server over HTTP/JSON + SSE only (D22).
 [package]
 name = "dashgo-kiosk"
-version = "2.0.0"
+version = "2.0.1"
 edition = "2024"
 license = "MIT"
 publish = false

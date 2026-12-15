@@ -1,5 +1,5 @@
 (function(){
-let LISTS_STATE={slot:"todo",status:null,lists:[],active:"",tasks:[],showCompleted:{},stream:null,prompt:null,groceryMemory:[],groceryManage:false,personFilter:"all",priorFocus:null,loadSeq:0,pendingMutations:{},streamRefreshTimer:null,patchBatchTimer:null,patchBatchEntries:[],patchBatchRuns:new Set(),clearInFlight:false,assignmentBusyTaskID:"",manualSyncTimer:null,manualSyncRefreshPending:false,openEpoch:0};
+let LISTS_STATE={slot:"todo",status:null,lists:[],active:"",tasks:[],showCompleted:{},stream:null,prompt:null,groceryMemory:[],groceryManage:false,personFilter:"all",priorFocus:null,loadSeq:0,pendingMutations:{},streamRefreshTimer:null,patchBatchTimer:null,patchBatchEntries:[],patchBatchRuns:new Set(),clearInFlight:false,assignmentBusyTaskID:"",openEpoch:0};
 const $=id=>document.getElementById(id);const LISTS_SLOT_LABELS=Object.freeze({todo:"To Do",grocery:"Grocery"});
 const api={state:LISTS_STATE};window.DashGoLists=api;
 function normalizedListSlot(value){ return value==="grocery"?"grocery":"todo"; }function slotLabel(slot){ return LISTS_SLOT_LABELS[normalizedListSlot(slot)]; }
@@ -34,9 +34,6 @@ function deleteListItemLabel(id){
 function keepListItemLabel(id){
   return `Keep ${listItemLabel(id)}`;
 }
-function activeListOrigin(){
-  return (LISTS_STATE.lists.find(item=>item.id===LISTS_STATE.active)||{}).origin||"local";
-}
 function setStatus(text){
   const node=$("listsapp-status");
   if(node)node.textContent=text||"";
@@ -47,69 +44,6 @@ async function refreshStatus(){
   LISTS_STATE.groceryMemory=LISTS_STATE.status.groceryMemory||[];
   return LISTS_STATE.status;
 }
-function listSyncLabel(cache){
-  if(cache&&cache.lastError)return "Offline cache · will retry Microsoft sync";
-  if(LISTS_STATE.status&&LISTS_STATE.status.syncActive&&activeListOrigin()==="microsoft")return "Local first · Microsoft sync active";
-  return "Saved locally on this dashboard";
-}
-function manualSyncStatusForActiveList(){
-  const status=LISTS_STATE.status||{},byList=status.manualListSync||{};
-  return byList[LISTS_STATE.active]||null;
-}
-function manualSyncSeconds(until,reported){
-  const target=Number(until||0);
-  if(target>0)return Math.max(0,Math.ceil((target-Date.now())/1000));
-  return Math.max(0,Number(reported||0));
-}
-function manualSyncDuration(seconds){
-  const value=Math.max(1,Math.ceil(Number(seconds||0)));
-  if(value>=60){const minutes=Math.ceil(value/60);return `${minutes} minute${minutes===1?"":"s"}`;}
-  return `${value} second${value===1?"":"s"}`;
-}
-function stopManualSyncCountdown(){
-  if(LISTS_STATE.manualSyncTimer){clearTimeout(LISTS_STATE.manualSyncTimer);LISTS_STATE.manualSyncTimer=null;}
-}
-function manualSyncPresentation(){
-  const linked=!!(LISTS_STATE.status&&LISTS_STATE.status.syncActive&&activeListOrigin()==="microsoft");
-  if(!linked)return null;
-  const state=manualSyncStatusForActiveList()||{},inbound=(LISTS_STATE.status||{}).inboundSync||{};
-  const backoff=manualSyncSeconds(state.backoffUntil||inbound.backoffUntil,state.backoffSeconds||inbound.backoffSeconds);
-  const cooldown=manualSyncSeconds(state.cooldownUntil,state.cooldownSeconds);
-  const running=!!(state.running||inbound.running),queued=!!(state.queued||inbound.queued);
-  if(backoff>0)return {disabled:true,label:"Sync paused",note:`Microsoft asked Dash-Go to wait. Sync now is available in ${manualSyncDuration(backoff)}.`,countdown:true};
-  if(running&&cooldown>0)return {disabled:true,label:"Syncing…",note:`Checking Microsoft changes. Sync now is available in ${manualSyncDuration(cooldown)}.`,countdown:true};
-  if(running)return {disabled:true,label:"Syncing…",note:"Checking Microsoft changes. Sync now returns when this check finishes.",countdown:false};
-  if(queued&&cooldown>0)return {disabled:true,label:"Sync queued",note:`Microsoft sync is queued. Sync now is available in ${manualSyncDuration(cooldown)}.`,countdown:true};
-  if(queued)return {disabled:true,label:"Sync queued",note:"Microsoft sync is queued behind the current check.",countdown:false};
-  if(cooldown>0)return {disabled:true,label:"Sync cooling down",note:`Sync was requested recently. Sync now is available in ${manualSyncDuration(cooldown)}.`,countdown:true};
-  return {disabled:false,label:"Sync now",note:"Check Microsoft now. One request per list every 25 seconds.",countdown:false};
-}
-function updateManualSyncUI(){
-  const button=$("listsapp-sync-now"),note=$("listsapp-sync-note"),view=manualSyncPresentation();
-  stopManualSyncCountdown();
-  if(!button||!view)return;
-  button.disabled=!!view.disabled;
-  button.textContent=view.label;
-  button.setAttribute("aria-label",view.note);
-  if(note)note.textContent=view.note;
-  if(view.countdown){
-    LISTS_STATE.manualSyncTimer=setTimeout(async()=>{
-      LISTS_STATE.manualSyncTimer=null;
-      const current=manualSyncPresentation();
-      if(current&&current.countdown){updateManualSyncUI();return;}
-      if(!LISTS_STATE.manualSyncRefreshPending&&LISTS_STATE.active){
-        LISTS_STATE.manualSyncRefreshPending=true;
-        try{await refreshStatus();}catch(_){ }finally{LISTS_STATE.manualSyncRefreshPending=false;updateManualSyncUI();}
-      }
-    },1000);
-  }
-}
-function applyInboundSyncStatus(inboundSync,manualSync){
-  if(!LISTS_STATE.status)return;
-  if(inboundSync)LISTS_STATE.status.inboundSync=inboundSync;
-  if(manualSync&&LISTS_STATE.active)LISTS_STATE.status.manualListSync={...(LISTS_STATE.status.manualListSync||{}),[LISTS_STATE.active]:manualSync};
-  updateManualSyncUI();
-}
 async function loadTasks(listId){
   const seq=++LISTS_STATE.loadSeq;
   const cache=await apiJSON(`/api/todo/lists/${encodeURIComponent(listId)}/tasks`);
@@ -117,7 +51,7 @@ async function loadTasks(listId){
   LISTS_STATE.tasks=listsMergePendingMutations(cache.tasks||[]);
   setListsAppTitle(listTitle(listId));
   renderTasks();
-  setStatus(`${listTitle(listId)} · ${listSyncLabel(cache)}`);
+  setStatus(`${listTitle(listId)} · Saved locally on this dashboard`);
 }
 
 function listsMutationKey(taskID){ return `${LISTS_STATE.active}:${taskID}`; }
@@ -197,18 +131,12 @@ function queueTaskStatusPatch(task,patch){
   renderTasks();
   listsSchedulePatchBatch();
 }
-async function requestListSync(listID){
-  const response=await apiJSON(`/api/todo/lists/${encodeURIComponent(listID)}/sync`,"POST",{});
-  applyInboundSyncStatus(response&&response.inboundSync);
-  if(response&&response.inboundSync&&response.inboundSync.running)setStatus(`${listTitle(listID)} · Checking Microsoft changes…`);
-  return response;
-}
 function scheduleStreamRefresh(){
   if(LISTS_STATE.streamRefreshTimer)clearTimeout(LISTS_STATE.streamRefreshTimer);
   LISTS_STATE.streamRefreshTimer=setTimeout(async()=>{
     LISTS_STATE.streamRefreshTimer=null;
     if(LISTS_STATE.active&&!LISTS_STATE.prompt){
-      try{await refreshStatus();await loadTasks(LISTS_STATE.active);updateManualSyncUI();}catch(_){ }
+      try{await refreshStatus();await loadTasks(LISTS_STATE.active);}catch(_){ }
     }
   },140);
 }
@@ -252,19 +180,6 @@ function renderTasks(){
     renderTasks();
   });
   toolbar.append(add,toggle);
-  let syncNote=null;
-  if(LISTS_STATE.status&&LISTS_STATE.status.syncActive&&activeListOrigin()==="microsoft"){
-    const sync=document.createElement("button");
-    sync.type="button";
-    sync.id="listsapp-sync-now";
-    sync.className="lists-sync-now";
-    bindTap(sync,()=>api.syncCurrentListNow?.());
-    toolbar.appendChild(sync);
-    syncNote=document.createElement("div");
-    syncNote.id="listsapp-sync-note";
-    syncNote.className="lists-sync-note";
-    syncNote.setAttribute("aria-live","polite");
-  }
   const completed=LISTS_STATE.tasks.filter(task=>task.status==="completed");
   if(LISTS_STATE.slot==="grocery"&&completed.length){
     const clear=document.createElement("button"); clear.type="button"; clear.className="lists-clear-completed";
@@ -272,9 +187,7 @@ function renderTasks(){
     clear.textContent=LISTS_STATE.clearInFlight?"Finishing selected changes…":`Clear completed (${completed.length})`;
     bindTap(clear,()=>{if(!LISTS_STATE.clearInFlight)api.clearCompleted?.();}); toolbar.appendChild(clear);
   }
-  if(syncNote)toolbar.appendChild(syncNote);
   body.appendChild(toolbar);
-  updateManualSyncUI();
   if(LISTS_STATE.slot==="grocery")window.DashGoGroceryQuickAdd?.renderQuickAdd(body,groceryContext());
   window.DashGoListsPeople?.renderFilters?.(body);
   const tasks=LISTS_STATE.tasks.filter(task=>(window.DashGoListsPeople?.matchesTask?.(task)??true)&&(show||task.status!=="completed"));
@@ -288,5 +201,5 @@ function renderTasks(){
   body.appendChild(list);
 }
 
-Object.assign(api,{ $,activeListOrigin,apiJSON,applyInboundSyncStatus,deleteListItemLabel,groceryContext,keepListItemLabel,listIDForSlot,listItemLabel,listItemLowerLabel,listSyncLabel,listTitle,listsClearPendingEntries,listsFlushTaskPatchBatch,listsMarkPendingMutation,listsMergePendingMutations,listsMutationKey,listsPanelIsCurrent,listsRestoreBatchEntries,listsSchedulePatchBatch,listsSettlePendingMutations,loadTasks,manualSyncDuration,manualSyncPresentation,normalizedListSlot,queueTaskStatusPatch,refreshStatus,renderOpenError,renderTasks,requestListSync,scheduleStreamRefresh,setListsAppTitle,setStatus,slotLabel,stopManualSyncCountdown,updateManualSyncUI});
+Object.assign(api,{ $,apiJSON,deleteListItemLabel,groceryContext,keepListItemLabel,listIDForSlot,listItemLabel,listItemLowerLabel,listTitle,listsClearPendingEntries,listsFlushTaskPatchBatch,listsMarkPendingMutation,listsMergePendingMutations,listsMutationKey,listsPanelIsCurrent,listsRestoreBatchEntries,listsSchedulePatchBatch,listsSettlePendingMutations,loadTasks,normalizedListSlot,queueTaskStatusPatch,refreshStatus,renderOpenError,renderTasks,scheduleStreamRefresh,setListsAppTitle,setStatus,slotLabel});
 })();

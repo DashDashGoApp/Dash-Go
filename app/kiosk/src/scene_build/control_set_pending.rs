@@ -11,7 +11,7 @@
 //! * people — `if(!CTRL_PEOPLE_STATE.payload)root.replaceChildren(ctrlStateCard("loading","Loading
 //!   People","Reading the local household roster."))` (`control-people.js:353`);
 //! * lists — `wrap.replaceChildren(ctrlStateCard("loading","Loading Lists","Checking local Lists
-//!   state. Microsoft To Do is optional."))` (`control-todo.js:128`);
+//!   state."))` (`control-todo.js`);
 //! * location — `renderCtrlLocation` (`control-location-lock.js:17-26`) never awaits at all: the
 //!   whole `.loccard` is built from `CONFIG.lat/lon/locationName`. The port's source for those
 //!   values is `GET /api/location` (F22j), so the opening
@@ -31,7 +31,7 @@ use serde_json::Value;
 pub(crate) fn body(p: &mut Painter, spec: &ControlSpec, sv: Option<&SettingsView<'_>>, i: usize, parent: &str, x: f64, w: f64, y: f64) -> f64 {
     match i {
         2 => state_card(p, parent, 0, "loading", "Loading People", "Reading the local household roster.", x, w, y) - y,
-        3 => state_card(p, parent, 0, "loading", "Loading Lists", "Checking local Lists state. Microsoft To Do is optional.", x, w, y) - y,
+        3 => state_card(p, parent, 0, "loading", "Loading Lists", "Checking local Lists state.", x, w, y) - y,
         // The saved-location card itself, from the values the console holds (`CONFIG`'s place):
         // an empty document makes `control_set_loc::body` paint its placeholders, so the ANSWER only
         // replaces text and never re-lays the card out.

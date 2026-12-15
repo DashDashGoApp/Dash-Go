@@ -86,7 +86,7 @@ fn stub() -> (u16, Arc<Mutex<Vec<Seen>>>) {
                 // answers the updated people document, `control-people.js:135`).
                 "/api/household/people/notifications" => r#"{"note":"People are shared by household apps.","people":[{"id":"p-a","name":"Person A","state":"active","inboxPinConfigured":true,"impact":{"chores":2},"notifications":{"routeConfigured":true,"deliveryEnabled":true,"urgentHousehold":true,"privateMessages":false,"privatePreviews":false}}]}"#.to_string(),
                 "/api/lock/unlock" => r#"{"ok":true,"token":"test-token","timeout":"session","timeoutLabel":"Until the console closes"}"#.to_string(),
-                "/api/todo/status" => r#"{"source":"local","state":"local","syncMode":"local","syncActive":false,"dashboardDock":false,"dashboardDockSlots":{"todo":true,"grocery":false},"lists":[{"id":"local-todo","displayName":"To Do","origin":"local"},{"id":"local-grocery","displayName":"Grocery","origin":"local"}],"map":{"todo":"local-todo","grocery":"local-grocery"},"archives":[]}"#.to_string(),
+                "/api/todo/status" => r#"{"source":"local","dashboardDock":false,"dashboardDockSlots":{"todo":true,"grocery":false},"lists":[{"id":"local-todo","displayName":"To Do","origin":"local"},{"id":"local-grocery","displayName":"Grocery","origin":"local"}],"map":{"todo":"local-todo","grocery":"local-grocery"},"archives":[]}"#.to_string(),
                 _ => "{}".to_string(),
             };
             let resp = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}", resp_body.len(), resp_body);
@@ -401,11 +401,11 @@ fn the_lists_card_writes_its_local_routes_with_the_exact_bodies() {
         }
         panic!("`{tag}` never entered the page port");
     };
-    // The card paints the local controls (the unlinked state); each one's hit box exists once
-    // it is inside the page port, so the whole card is walked by scrolling.
+    // The card paints its local controls; each one's hit box exists once it is inside the page
+    // port, so the whole card is walked by scrolling.
     let mut seen_tags: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
     let wants = ["set:todo:dock:on", "set:todo:dock:off", "set:todo:slot:todo", "set:todo:slot:grocery",
-                 "set:todo:src:local", "set:todo:src:microsoft", "set:todo:create", "osk:todo:new"];
+                 "set:todo:create", "osk:todo:new"];
     for _ in 0..24 {
         let cb = s.control_build.as_ref().expect("painted");
         seen_tags.extend(cb.hits.iter().map(|h| h.tag.clone()));
@@ -413,7 +413,11 @@ fn the_lists_card_writes_its_local_routes_with_the_exact_bodies() {
         if !s.wheel_control(false, &mut rp) { break; }
     }
     for want in wants {
-        assert!(seen_tags.contains(want), "the unlinked card paints `{want}`: {seen_tags:?}");
+        assert!(seen_tags.contains(want), "the Lists card paints `{want}`: {seen_tags:?}");
+    }
+    // 2.0.1 retired Microsoft To Do: the card offers no source switch and no account controls.
+    for gone in ["set:todo:src:local", "set:todo:src:microsoft"] {
+        assert!(!seen_tags.contains(gone), "the retired `{gone}` control is still painted");
     }
     // `setTodoDashboardDockVisible(true)` — `{enabled:true}`.
     press_scrolled(&mut s, "set:todo:dock:on", &mut rp);
@@ -434,11 +438,6 @@ fn the_lists_card_writes_its_local_routes_with_the_exact_bodies() {
     press(&mut s, "set:todo:slot:grocery", &mut rp);
     let slots = writes(&seen).into_iter().filter(|s| s.line == "POST /api/todo/dock/slots").next_back().expect("slots write");
     assert_eq!(serde_json::from_str::<serde_json::Value>(&slots.body).unwrap(), serde_json::json!({"slots": {"todo": true, "grocery": true}}));
-    // `Use Microsoft sync` → `{syncMode:"microsoft"}` (`:184`).
-    press_scrolled(&mut s, "set:todo:src:microsoft", &mut rp);
-    press(&mut s, "set:todo:src:microsoft", &mut rp);
-    let src = writes(&seen).into_iter().find(|s| s.line == "POST /api/todo/source").expect("source write");
-    assert_eq!(serde_json::from_str::<serde_json::Value>(&src.body).unwrap(), serde_json::json!({"syncMode": "microsoft"}));
     // `Save mapping` → the current mapping for that slot (`:314-320`).
     press_scrolled(&mut s, "set:todo:save:grocery", &mut rp);
     press(&mut s, "set:todo:save:grocery", &mut rp);

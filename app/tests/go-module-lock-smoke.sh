@@ -18,7 +18,7 @@ need_notice(){ grep -Fq -- "| \`$1\` | \`$2\` | $3 |" "$NOTICES" || fail "THIRD_
 need_file(){ [ -s "$1" ] || fail "required third-party license text is missing or empty: ${1#$ROOT/../}"; }
 
 [ -s "$SUM" ] || fail 'go.sum must be present and non-empty in every source handoff'
-need_line "$MOD" 'require github.com/unraid/apprise-go v0.2.6'
+need_line "$MOD" 'require github.com/unraid/apprise-go v0.4.1'
 
 # Apprise-Go must remain a tagged module dependency, never a moving branch,
 # a local path override, or an unchecked replacement.
@@ -26,12 +26,12 @@ if grep -Eq '^[[:space:]]*replace[[:space:]].*github\.com/unraid/apprise-go|^[[:
   fail 'Apprise-Go must not be replaced by a local path, branch, or alternate module'
 fi
 if grep -Eq 'github\.com/unraid/apprise-go[[:space:]]+v?(main|master|head|latest|dev)([[:space:]]|$)' "$MOD"; then
-  fail 'Apprise-Go must use the exact reviewed v0.2.6 tag'
+  fail 'Apprise-Go must use the exact reviewed v0.4.1 tag'
 fi
 
-need_line "$SUM" 'github.com/unraid/apprise-go v0.2.6 h1:N+nZ6jl/dW/HAVEQNnrmcbiW42DoHBN6v2c73rMUGE0='
-need_line "$SUM" 'github.com/unraid/apprise-go v0.2.6/go.mod h1:GC0RrJAgW5/giJaJwP8FV9Dd/XMBc5BbQE2wCmDoj+w='
-need_line "$SUM" 'github.com/gomarkdown/markdown v0.0.0-20260724235538-61af6e1e6971 h1:Qoqh9ZuBuqoeWZSyTfv+n1lezKuAyMFMQzOewVvFFTo='
+need_line "$SUM" 'github.com/unraid/apprise-go v0.4.1 h1:D+wjhADuoESwjPyUwY9y+PbZHI67T3s0/Tsrt+wyuU8='
+need_line "$SUM" 'github.com/unraid/apprise-go v0.4.1/go.mod h1:iX7pmg7XAKMeqcrZZ6FbTuIV+Z/p5TIB3RmNmJycc/g='
+need_line "$SUM" 'github.com/gomarkdown/markdown v0.0.0-20261124143954-1814b856890d h1:TNmJpszOE9CvuUDlgmImqL+nCH75TCmY0GrSPA0/gEw='
 
 # Generated browser-bundle minification is part of the compiled server's asset
 # generator. Keep both the direct minifier and its parser dependency pinned,
@@ -79,17 +79,24 @@ done
 # in the public handoff. The builder emits only the subset actually linked into
 # all five release binaries as SPDX runtime dependencies.
 for spec in \
-  'github.com/unraid/apprise-go|v0.2.6|BSD 2-Clause' \
-  'github.com/gomarkdown/markdown|v0.0.0-20260724235538-61af6e1e6971|BSD 2-Clause' \
+  'github.com/unraid/apprise-go|v0.4.1|BSD 2-Clause' \
+  'github.com/Azure/go-amqp|v1.7.0|MIT' \
+  'github.com/ProtonMail/go-crypto|v1.5.2|BSD 3-Clause' \
+  'github.com/cloudflare/circl|v1.6.5|BSD 3-Clause' \
+  'github.com/gomarkdown/markdown|v0.0.0-20261124143954-1814b856890d|BSD 2-Clause' \
+  'github.com/rabbitmq/amqp091-go|v1.17.0|BSD 2-Clause' \
   'golang.org/x/crypto|v0.60.0|BSD 3-Clause' \
-  'golang.org/x/mod|v0.36.0|BSD 3-Clause' \
+  'golang.org/x/mod|v0.42.0|BSD 3-Clause' \
   'golang.org/x/net|v0.64.0|BSD 3-Clause' \
-  'golang.org/x/sync|v0.21.0|BSD 3-Clause' \
-  'golang.org/x/sys|v0.48.0|BSD 3-Clause' \
-  'golang.org/x/term|v0.46.0|BSD 3-Clause' \
-  'golang.org/x/text|v0.42.0|BSD 3-Clause' \
-  'golang.org/x/tools|v0.45.0|BSD 3-Clause' \
-  'gopkg.in/yaml.v3|v3.0.1|MIT AND Apache-2.0'; do
+  'golang.org/x/sync|v0.25.0|BSD 3-Clause' \
+  'golang.org/x/sys|v0.50.0|BSD 3-Clause' \
+  'golang.org/x/text|v0.44.0|BSD 3-Clause' \
+  'golang.org/x/tools|v0.52.0|BSD 3-Clause' \
+  'gopkg.in/yaml.v3|v3.0.1|MIT AND Apache-2.0' \
+  'mellium.im/reader|v0.1.0|BSD 2-Clause' \
+  'mellium.im/sasl|v0.3.2|BSD 2-Clause' \
+  'mellium.im/xmlstream|v0.15.4|BSD 2-Clause' \
+  'mellium.im/xmpp|v0.23.0|BSD 2-Clause'; do
   IFS='|' read -r module version license <<< "$spec"
   need_notice "$module" "$version" "$license"
 done
@@ -102,6 +109,9 @@ if grep -Fq 'golang.org/x/net v0.54.0' "$MOD" "$SUM"; then
 fi
 if grep -Fq 'golang.org/x/crypto v0.51.0' "$MOD" "$SUM"; then
   fail 'vulnerable golang.org/x/crypto v0.51.0 lock residue must not remain'
+fi
+if grep -Fq 'github.com/unraid/apprise-go v0.2.6' "$MOD" "$SUM"; then
+  fail 'superseded Apprise-Go v0.2.6 lock residue must not remain'
 fi
 need_line "$SUM" 'golang.org/x/crypto v0.60.0 h1:ZZMKc4TJTB73XU6H3cfAlI5bOWTnn47DUwAop52Vv/I='
 need_line "$SUM" 'golang.org/x/crypto v0.60.0/go.mod h1:NhOHI5RBk/SM9yMD4GtHS6kNo+dnvAWYDXffMinM6+U='

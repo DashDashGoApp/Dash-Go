@@ -7,9 +7,8 @@ import (
 	"github.com/DashDashGoApp/Dash-Go/app/internal/jsonutil"
 )
 
-// todo_people.go owns the small Dash-Go-only responsibility layer. Microsoft
-// To Do has no native per-task household assignee, so this metadata remains in
-// the local task cache and never creates a Graph pending operation.
+// todo_people.go owns the small Dash-Go-only responsibility layer: per-task
+// household assignees kept in the local task cache.
 func todoAssignmentCopy(value *todoTaskAssignment) *todoTaskAssignment {
 	if value == nil || strings.TrimSpace(value.PersonID) == "" {
 		return nil

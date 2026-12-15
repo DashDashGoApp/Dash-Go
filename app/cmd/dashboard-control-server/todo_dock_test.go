@@ -115,22 +115,14 @@ func TestTodoDashboardDockEndpointReturnsCacheOnlySummary(t *testing.T) {
 	}
 }
 
-// Q40 (D35) evidence gate: the dock ticker's summary is fed by the DEVICE-LOCAL lists, not
-// by Microsoft To Do sync. A fresh device has no token file (todoCloudSyncEnabled false, and
-// no list is cloud-syncable), yet the default dock slots map to the permanent local lists
+// Q40 (D35) evidence gate: the dock ticker's summary is fed by the DEVICE-LOCAL lists. The
+// default dock slots map to the permanent local lists
 // "local-todo"/"local-grocery" (todoDefaultMap, todo_store.go:30) which the list index always
 // keeps (mergeTodoDefaultLists, todo_store.go:261). Open items written through the local task
 // endpoint must therefore appear in the dock summary slots — the surface the 1.5.26 ticker
-// consumes via GET /api/todo/dock (lists-dock.js:146-150) — so the ticker keeps working after
-// D31 removes Microsoft To Do entirely.
-func TestTodoDashboardDockSummaryFeedsFromDeviceLocalListsWithoutMicrosoft(t *testing.T) {
+// consumes via GET /api/todo/dock (lists-dock.js:146-150).
+func TestTodoDashboardDockSummaryFeedsFromDeviceLocalLists(t *testing.T) {
 	a := newTodoTestApp(t)
-	if a.todoCloudSyncEnabled() {
-		t.Fatal("fresh test device must not have Microsoft cloud sync enabled")
-	}
-	if a.todoListCloudSyncEnabled(todoLocalTodoListID) || a.todoListCloudSyncEnabled(todoLocalGroceryListID) {
-		t.Fatal("the permanent local lists must not be cloud-syncable on a device-local install")
-	}
 	if _, err := a.writeTodoSettings(func(todo map[string]any) { todo["dashboardDock"] = true }); err != nil {
 		t.Fatal(err)
 	}
@@ -150,7 +142,7 @@ func TestTodoDashboardDockSummaryFeedsFromDeviceLocalListsWithoutMicrosoft(t *te
 		byList[slot.ListID] = slot
 	}
 	if summary.TotalOpenCount != 3 || len(summary.Slots) != 2 {
-		t.Fatalf("dock summary without Microsoft = %#v, want both device-local lists with every open item counted", summary)
+		t.Fatalf("dock summary = %#v, want both device-local lists with every open item counted", summary)
 	}
 	todoSlot, ok := byList[todoLocalTodoListID]
 	if !ok || todoSlot.Slot != "todo" || todoSlot.Title != "To Do" || todoSlot.OpenCount != 1 || len(todoSlot.Items) != 1 || todoSlot.Items[0].Title != "Take the recycling out" {

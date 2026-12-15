@@ -1,36 +1,26 @@
-//! F22m/F22o — the Lists / optional Microsoft To Do card body (`#ctrltodo`, `renderCtrlTodo`,
-//! `control-todo.js:124-265`), the LOCAL half. Microsoft linking (the device-code flow) is
-//! Do-Not-Port (`D31`), so this body paints exactly the state 1.5.26 renders when the source is
-//! LOCAL — the same groups, the same copy, the same local controls, wired to the same routes:
+//! F22m/F22o — the Lists card body (`#ctrltodo`, `renderCtrlTodo`, `control-todo.js`). 2.0.1
+//! retired Microsoft To Do, so the card is local only — the same groups, copy and routes as the
+//! JS card:
 //!
-//! * `ctrlStateCard("info","Local lists only", …)` (`:140-144`: `syncActive` false and
-//!   `syncMode!=="microsoft"` ⇒ the local labels).
+//! * `ctrlStateCard("info","Local lists", …)`.
 //! * `actionGroup("Bottom Lists dock", …, "displaygroup ctrl-todo-dashboard-dock")` with the
-//!   `Show`/`Hide` pair (`:146-155`) — `.on` follows `st.dashboardDock===true` / `!==true`.
+//!   `Show`/`Hide` pair — `.on` follows `st.dashboardDock===true` / `!==true`.
 //! * `actionGroup("Lists shown in Bottom Lists dock", …, "…#-slots")` with the To Do / Grocery
-//!   toggles (`:157-174`); `todoDashboardDockSlots` defaults BOTH slots on and refuses to hide the
-//!   last one (`:21-26`, `:166-169`).
-//! * `actionGroup("List source", …, "…#source")` (`:176-189`) — `Use local lists` is `.on` while
-//!   `syncMode!=="microsoft"`.
-//! * `actionGroup("Optional Microsoft To Do", …, "…#account")` (`:191-215`) — the UNLINKED card
-//!   still SHOWS this group in 1.5.26, so it is painted exactly (the client-ID field and the three
-//!   actions) but INERT: every button that would start the Microsoft device-code flow, cancel it or
-//!   unlink posts nothing and carries no hit (`D31`).
-//! * `actionGroup("List destinations", …, "…#map")` (`:230-232`): one `.todo-map-card` per slot whose
-//!   `select` shows the MAPPED list's name + origin (`todoMapSelect`, `:307-322`).
-//! * `actionGroup("Lists management", …)` (`:239-263`): the `New list name` field (the live OSK) and
-//!   `Create list`; `Refresh available Microsoft lists` renders only when `syncActive` (`:242`).
-//! * the migration-archive state card, only when `st.archives` is non-empty (`:234-237`).
+//!   toggles; `todoDashboardDockSlots` defaults BOTH slots on and refuses to hide the last one.
+//! * `actionGroup("List destinations", …, "…#map")`: one `.todo-map-card` per slot whose `select`
+//!   shows the MAPPED list's name (`todoMapSelect`).
+//! * the migration-archive state card, only when `st.archives` is non-empty (archives an earlier
+//!   release left behind; they purge 90 days after they were taken).
+//! * `actionGroup("Lists management", …)`: the `New list name` field (the live OSK) and
+//!   `Create list`.
 //!
-//! MEASURED (`controlsettodo`): `#ctrltodo` is ordinary block flow, so consecutive groups ABUT
-//! (state 812..879, dock 879..1033, slots ..1171, source ..1292, account ..1446, map ..1694,
-//! lists ..). A group is `border:1 + padding:12` in, its head 8 px above the grid
-//! (`--ctrl-gap-compact`), the grid `gap:12` (`layout.css:187`), and every `cbtn.actionbtn` is
-//! 70 px with a one-line `.bd`, 86 px with two (the witness's own boxes).
+//! MEASURED (`controlsettodo`): `#ctrltodo` is ordinary block flow, so consecutive groups ABUT.
+//! A group is `border:1 + padding:12` in, its head 8 px above the grid (`--ctrl-gap-compact`),
+//! the grid `gap:12` (`layout.css:187`), and every `cbtn.actionbtn` is 70 px with a one-line
+//! `.bd`, 86 px with two (the witness's own boxes).
 //!
-//! NOT painted: the departure/return migration forms (`todoMigrationGroups`, `:96-122`) and a
-//! PICKER for the destination `select`s — the card paints the SELECTED option, as WebKit paints the
-//! closed control (a native `<select>` has no kiosk widget yet).
+//! NOT painted: a PICKER for the destination `select`s — the card paints the SELECTED option, as
+//! WebKit paints the closed control (a native `<select>` has no kiosk widget yet).
 use serde_json::Value;
 
 use super::control::{font, lh_explicit, style, Painter};
@@ -57,11 +47,6 @@ const BD_LH: f64 = 16.0;
 /// `.ctrlpage .cbtn.actionbtn .bt{font-size:16px}` / `.bd{font-size:13px}` (`layout.css:189-190`).
 const BT_PX: f64 = 16.0;
 const BD_PX: f64 = 13.0;
-
-/// `todoListOriginLabel` (`:11-13`).
-fn origin(list: &Value) -> &'static str {
-    if list.get("origin").and_then(Value::as_str) == Some("microsoft") { "Microsoft" } else { "Local" }
-}
 
 /// The group head: `div.actiongroup-head{display:flex;gap:12px}` (`layout.css:184`) with BOTH the
 /// title and the detail at the default `flex:0 1 auto`, so when their max-contents overflow the
@@ -185,32 +170,12 @@ fn group(p: &mut Painter, parent: &str, idx: usize, cls: &str, title: &str, deta
     y + h
 }
 
-/// A borderless `oskInput` row (`.oskfield.todo-client-id{min-height:56px;font-size:18px}`,
-/// `todo.css:1`): painted in a grid track, its placeholder dim.
-fn field(p: &mut Painter, parent: &str, idx: usize, label: &str, r: [f64; 4], focused: bool) {
-    let tok = p.t.clone();
-    let key = format!("{parent}>{}", seg("input", &["oskfield", "todo-client-id"], None, idx));
-    // `.oskfield.todo-client-id{box-shadow:inset 0 1px 0 rgba(255,255,255,0.035)}` — the base
-    // witness records the inset line; it is a RESTING ring, not a focus one (both states carry it).
-    p.boxy(r, &style("rgba(255, 255, 255, 0.025)", "", 1.0, super::control_set_ui::field_border(&p.t, focused), 16.0, "rgba(255, 255, 255, 0.035) 0px 1px 0px 0px inset", tok.fg.as_str(), font("Libre Franklin", 18.0, "700", 0.0)), &key);
-    super::control_set_ui::run_at(p, r[0] + 15.0, r[1] + (r[3] - lh_explicit(18.0, 1.2)) / 2.0 + 1.0, r[2] - 30.0, label,
-        &style("transparent", "", 0.0, tok.line.as_str(), 0.0, "", tok.dim.as_str(), font("Libre Franklin", 18.0, "700", 0.0)), &format!("{key}~t0"));
-}
-
 /// The card body; `parent` IS `div#ctrltodo`. Returns its height.
 pub(crate) fn body(p: &mut Painter, d: Option<&Value>, osk: Option<&super::control_set::OskField>, parent: &str, x: f64, w: f64, y: f64) -> f64 {
     let Some(d) = d else { return 0.0 };
     let root = parent.to_string();
-    let sync_active = d.get("syncActive").and_then(Value::as_bool).unwrap_or(false);
-    let sync_mode = d.get("syncMode").and_then(Value::as_str).unwrap_or("local");
-    let (label, detail) = if sync_active {
-        ("Microsoft sync linked", "Microsoft is linked. Existing local mappings remain local until you deliberately move a list below; only Microsoft-origin lists mirror to Graph.")
-    } else if sync_mode == "microsoft" {
-        ("Microsoft sync needs linking", "Tasks stay on this dashboard. No Microsoft account or network connection is required.")
-    } else {
-        ("Local lists only", "Tasks stay on this dashboard. No Microsoft account or network connection is required.")
-    };
-    let mut yy = state_card_x(p, &root, 0, &["ctrlstate", "info"], label, detail, x, w, y);
+    let mut yy = state_card_x(p, &root, 0, &["ctrlstate", "info"], "Local lists",
+        "Tasks stay on this dashboard. No account or network connection is required.", x, w, y);
 
     // `Bottom Lists dock` (`:146-155`).
     let dock_on = d.get("dashboardDock").and_then(Value::as_bool) == Some(true);
@@ -232,65 +197,24 @@ pub(crate) fn body(p: &mut Painter, d: Option<&Value>, osk: Option<&super::contr
         "Choose which permanent list destinations contribute to the dashboard ticker. This does not change the Apps launcher, list destinations, or any tasks. Choose at least one list.",
         &acts, x, w, yy);
 
-    // `List source` (`:176-189`).
-    let acts = vec![
-        ("set:todo:src:local".to_string(), "Use local lists", "Keep To Do and Grocery local only.", sync_mode != "microsoft"),
-        ("set:todo:src:microsoft".to_string(), "Use Microsoft sync", "Prepare optional Microsoft To Do mirroring.", sync_mode == "microsoft"),
-    ];
-    yy = group(p, &root, 3, "ctrl-todo-source", "List source",
-        "Use local lists as the default household source of truth. Microsoft To Do remains an opt-in mirror and can be paused without deleting local tasks.",
-        &acts, x, w, yy);
-
-    // `Optional Microsoft To Do` (`:191-215`) — painted, INERT (D31).
-    yy = account_group(p, &root, d, x, w, yy);
-
     // `List destinations` (`:230-232`).
     yy = map_group(p, &root, d, x, w, yy);
 
-    // `Lists management` (`:239-263`) — the field + `Create list`.
-    yy = lists_group(p, &root, osk, sync_active, x, w, yy);
-
-    // The migration-archive card, only when archives exist (`:234-237`).
+    // The migration-archive card, only when archives exist; the JS appends it before
+    // `Lists management`, so the management group's child index follows it.
+    let mut next = 4;
     if let Some(a) = d.get("archives").and_then(|a| a.as_array()).filter(|a| !a.is_empty()) {
         let n = a.len();
         let label = format!("{n} migration archive{}", if n == 1 { "" } else { "s" });
-        yy = state_card_x(p, &root, 7, &["ctrlstate", "info"], &label,
+        yy = state_card_x(p, &root, next, &["ctrlstate", "info"], &label,
             "Previous-list snapshots are read-only, local to this dashboard, and purge automatically 90 days after migration. Active destination lists are not auto-deleted.",
             x, w, yy);
+        next += 1;
     }
-    yy - y
-}
 
-/// `Optional Microsoft To Do` (`:191-215`): the client-ID `oskInput` in the first of four
-/// auto-fit tracks, then `Link Microsoft account` / `Cancel link` / `Unlink Microsoft`. D31: the
-/// three buttons are painted exactly as the unlinked card shows them and register NO hit.
-fn account_group(p: &mut Painter, root: &str, d: &Value, x: f64, w: f64, y: f64) -> f64 {
-    let tok = p.t.clone();
-    let key = format!("{root}>{}", seg("div", &["actiongroup", "displaygroup", "ctrl-todo-account"], None, 4));
-    let (x2, w2) = (x + PAD + 1.0, w - 2.0 * (PAD + 1.0));
-    let title = "Optional Microsoft To Do";
-    let detail = "A private public-client application ID is required. The dashboard stores refresh tokens only in its owner-only home-directory file; no token is sent to the browser.";
-    let hh = head(p, &key, title, detail, x2, w2, y + PAD + 1.0).max(1.0);
-    let tr = tracks_floor(w2, 4, p.vw(), 4);
-    let acts: [(&str, &str, &'static str); 3] = [
-        ("Link Microsoft account", "Start device-code sign-in after you enter the private client ID.", "on"),
-        ("Cancel link", "Stop pending device-code sign-in.", ""),
-        ("Unlink Microsoft", "All current App destinations are local. Remove the saved Microsoft token.", "danger requiresconfirm"),
-    ];
-    let grid_h = acts.iter().map(|(_, bd, _)| act_h(p, bd, tr[1])).fold(0.0f64, f64::max);
-    let h = 2.0 + 2.0 * PAD + hh + HEAD_GAP + grid_h;
-    p.boxy([x, y, w, h], &style(tok.fill_quiet.as_str(), "", 1.0, tok.line_soft.as_str(), 14.0, "", tok.fg.as_str(), font("Libre Franklin", 14.0, "850", 0.0)), &key);
-    let gk = format!("{key}>{}", seg("div", &["actiongroup-grid"], None, 1));
-    let gy = y + PAD + 1.0 + hh + HEAD_GAP;
-    // `String(st.clientId||"")` is empty in the unlinked capture: the field shows its placeholder.
-    let _ = d;
-    field(p, &gk, 0, "Microsoft client ID", [x2, gy, tr[0], grid_h], false);
-    for (i, (bt, bd, cls)) in acts.iter().enumerate() {
-        let extra: Vec<&'static str> = cls.split(' ').filter(|c| !c.is_empty()).collect();
-        let bx = x2 + tr[..i + 1].iter().sum::<f64>() + GAP * (i + 1) as f64;
-        act(p, &gk, i, None, bt, bd, &extra, [bx, gy, tr[i + 1], grid_h]);
-    }
-    y + h
+    // `Lists management` — the field + `Create list`.
+    yy = lists_group(p, &root, next, osk, x, w, yy);
+    yy - y
 }
 
 /// `List destinations`: the group frame + one `.todo-map-card` per slot (label, the closed select's
@@ -298,10 +222,10 @@ fn account_group(p: &mut Painter, root: &str, d: &Value, x: f64, w: f64, y: f64)
 /// `select` and `Save mapping` at +118, `padding:14`/`gap:10` (`todo.css:1`).
 fn map_group(p: &mut Painter, root: &str, d: &Value, x: f64, w: f64, y: f64) -> f64 {
     let tok = p.t.clone();
-    let key = format!("{root}>{}", seg("div", &["actiongroup", "displaygroup", "ctrl-todo-map"], None, 5));
+    let key = format!("{root}>{}", seg("div", &["actiongroup", "displaygroup", "ctrl-todo-map"], None, 3));
     let (x2, w2) = (x + PAD + 1.0, w - 2.0 * (PAD + 1.0));
     let title = "List destinations";
-    let detail = "To Do and Grocery are permanent Apps destinations. They start mapped to built-in local lists; each option identifies its Local or Microsoft origin. Changing a destination does not move existing items; use the deliberate migration actions below when you want a copy or fresh start.";
+    let detail = "To Do and Grocery are permanent Apps destinations. They start mapped to the built-in lists; map either one to another list on this dashboard. Changing a destination does not move existing items.";
     let hh = head(p, &key, title, detail, x2, w2, y + PAD + 1.0).max(1.0);
     // MEASURED: the card is 167 px — `label` 17 at +15, the 54 px select at +42 and a 46 px
     // `Save mapping` row at +106, `padding:14`/`gap:10`/1 px border (`todo.css:1`).
@@ -327,15 +251,17 @@ fn map_group(p: &mut Painter, root: &str, d: &Value, x: f64, w: f64, y: f64) -> 
             .unwrap_or_else(|| if *slot == "todo" { "local-todo".into() } else { "local-grocery".into() });
         let list = lists.iter().find(|l| l.get("id").and_then(|i| i.as_str()) == Some(want.as_str())).cloned().unwrap_or(Value::Null);
         let name = list.get("displayName").or_else(|| list.get("id")).and_then(|n| n.as_str()).unwrap_or("(no list)");
-        let sel = format!("{card}>{}", seg("select", &["todo-map-select"], None, 1));
-        p.boxy([cx + 15.0, cy + 42.0, tr[i] - 30.0, 54.0], &style("rgba(0, 0, 0, 0.16)", "", 1.0, tok.line.as_str(), 14.0, "", tok.fg.as_str(), font("Libre Franklin", 16.0, "700", 0.0)), &sel);
-        super::control_set_ui::run_at(p, cx + 27.0, cy + 42.0 + (54.0 - lh_explicit(16.0, 1.2)) / 2.0, tr[i] - 54.0,
-            &format!("{name} \u{b7} {}", origin(&list)),
+        let sel = format!("{card}>{}", seg("select", &["todo-map-select"], None, 0));
+        // MEASURED (base witness): the closed select is 48 px at +46 in the card, 9 px corners,
+        // the card's own fill.
+        p.boxy([cx + 15.0, cy + 46.0, tr[i] - 30.0, 48.0], &style("rgba(255, 255, 255, 0.043)", "", 1.0, tok.line.as_str(), 9.0, "", tok.fg.as_str(), font("Libre Franklin", 16.0, "700", 0.0)), &sel);
+        super::control_set_ui::run_at(p, cx + 27.0, cy + 46.0 + (48.0 - lh_explicit(16.0, 1.2)) / 2.0, tr[i] - 54.0,
+            name,
             &style("transparent", "", 0.0, tok.line.as_str(), 0.0, "", tok.fg.as_str(), font("Libre Franklin", 16.0, "700", 0.0)), &format!("{sel}~t0"));
         // `Save mapping`: a `cbtn.on` filling the card's last row; its run sits +118 in the card.
         let save = format!("{card}>{}", seg("button", &["cbtn", "on"], None, 0));
-        let by = cy + 106.0;
-        let bh = 46.0;
+        let by = cy + 104.0;
+        let bh = 48.0;
         p.boxy([cx + 15.0, by, tr[i] - 30.0, bh], &style("rgba(143, 196, 166, 0.18)", "", 1.0, "rgba(143, 196, 166, 0.68)", 10.0, "", tok.fg.as_str(), font("Libre Franklin", 17.0, "400", 0.0)), &save);
         let st = style("transparent", "", 0.0, tok.line.as_str(), 0.0, "", tok.fg.as_str(), font("Libre Franklin", 17.0, "400", 0.0));
         let tw = run_width(p, "Save mapping", &st);
@@ -349,18 +275,14 @@ fn map_group(p: &mut Painter, root: &str, d: &Value, x: f64, w: f64, y: f64) -> 
 }
 
 /// `Lists management`: the group frame, the `New list name` field and `Create list`.
-fn lists_group(p: &mut Painter, root: &str, osk: Option<&super::control_set::OskField>, sync_active: bool, x: f64, w: f64, y: f64) -> f64 {
+fn lists_group(p: &mut Painter, root: &str, idx: usize, osk: Option<&super::control_set::OskField>, x: f64, w: f64, y: f64) -> f64 {
     let tok = p.t.clone();
-    let key = format!("{root}>{}", seg("div", &["actiongroup", "displaygroup", "ctrl-todo-lists"], None, 6));
+    let key = format!("{root}>{}", seg("div", &["actiongroup", "displaygroup", "ctrl-todo-lists"], None, idx));
     let (x2, w2) = (x + PAD + 1.0, w - 2.0 * (PAD + 1.0));
     let title = "Lists management";
-    let detail = if sync_active {
-        "Create a Microsoft list, then map an icon to it. Local lists remain the write-first source."
-    } else {
-        "Create another local list for this dashboard. Microsoft sync is optional."
-    };
+    let detail = "Create another list for this dashboard, then map an Apps destination to it.";
     let hh = head(p, &key, title, detail, x2, w2, y + PAD + 1.0).max(1.0);
-    let bd = if sync_active { "Create a list in Microsoft To Do." } else { "Create a local list on this dashboard." };
+    let bd = "Create a list on this dashboard.";
     let tr = tracks_floor(w2, 2, p.vw(), 2);
     let grid_h = act_h(p, bd, tr[1]);
     let h = 2.0 + 2.0 * PAD + hh + HEAD_GAP + grid_h;
@@ -369,8 +291,10 @@ fn lists_group(p: &mut Painter, root: &str, osk: Option<&super::control_set::Osk
     let gy = y + PAD + 1.0 + hh + HEAD_GAP;
     // `oskInput("New list name")` (`:240`) — the live keyboard's fourth Settings field.
     let focused = osk.is_some_and(|o| o.tag == "osk:todo:new");
-    let ik = format!("{gk}>{}", seg("input", &["oskfield", "todo-new-list"], None, 0));
-    p.boxy([x2, gy, tr[0], grid_h], &style("rgba(255, 255, 255, 0.025)", "", 1.0, super::control_set_ui::field_border(&p.t, focused), 10.0, "", tok.fg.as_str(), font("Libre Franklin", 17.0, "700", 0.0)), &ik);
+    let ik = format!("{gk}>{}", seg("input", &["oskfield", "todo-client-id", "todo-new-list"], None, 0));
+    // `.oskfield.todo-client-id` (`todo.css:1`): 16 px corners and the resting inset line, the
+    // base witness's own box.
+    p.boxy([x2, gy, tr[0], grid_h], &style("rgba(255, 255, 255, 0.025)", "", 1.0, super::control_set_ui::field_border(&p.t, focused), 16.0, "rgba(255, 255, 255, 0.035) 0px 1px 0px 0px inset", tok.fg.as_str(), font("Libre Franklin", 17.0, "700", 0.0)), &ik);
     p.hit([x2, gy, tr[0], grid_h], "osk:todo:new");
     match osk.filter(|o| o.tag == "osk:todo:new") {
         Some(o) => super::control_set_ui::osk_value(p, &ik, [x2, gy, tr[0], grid_h], "New list name", &o.text, o.caret, 17.0, 700),

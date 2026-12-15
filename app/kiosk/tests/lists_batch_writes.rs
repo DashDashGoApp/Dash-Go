@@ -168,7 +168,7 @@ fn route(req: &Req, state: &Arc<Mutex<State>>) -> (u16, String) {
             "map": {"todo": LIST, "grocery": "local-grocery"},
             "lists": [{"id": LIST, "displayName": "To Do", "origin": "local"},
                       {"id": "local-grocery", "displayName": "Grocery", "origin": "local"}],
-            "syncActive": false, "people": []
+            "people": []
         }).to_string());
     }
     let mut s = state.lock().unwrap();

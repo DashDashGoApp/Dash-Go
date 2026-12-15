@@ -43,8 +43,6 @@
 .listsdock-summary{display:flex;align-items:baseline;gap:8px;white-space:nowrap;}
 .listsdock-title{font-size:17px;font-weight:850;line-height:1.1;}
 .listsdock-count{color:var(--dim);font-size:14px;font-weight:750;}
-.listsdock-sync-warning{min-width:44px;min-height:44px;border:1px solid var(--accent);border-radius:999px;background:var(--card);color:var(--accent);padding:0 11px;font:850 13px/1 var(--sans);white-space:nowrap;}
-.listsdock-sync-warning:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .listsdock-ticker{
   min-width:0;
   min-height:44px;

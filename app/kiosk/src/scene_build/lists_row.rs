@@ -42,10 +42,10 @@ const ACT_PAD: f64 = 14.0;
 /// `.task-main` padding.
 const MAIN_PAD: f64 = 6.0;
 
-/// The user-facing row state line (`taskState`, `lists-actions.js:10-16`). This build has no
-/// pending-mutation queue yet, so the local-first line is the saved one.
-pub fn meta_line(_task: &Task, sync_active: bool, origin: &str) -> String {
-    if sync_active && origin == "microsoft" { "Synced locally first".to_string() } else { "Saved locally".to_string() }
+/// The user-facing row state line (`taskState`, `lists-actions.js`). This build has no
+/// pending-mutation queue yet, so the line is the saved one.
+pub fn meta_line(_task: &Task) -> String {
+    "Saved locally".to_string()
 }
 
 /// Width of one action button: `max(48, text + 2*14 + 2)`.

@@ -162,8 +162,8 @@ func TestTodoGroceryMemoryHTTPDeleteIsCatalogOnly(t *testing.T) {
 	if items := a.todoGroceryMemory(); len(items) != 0 {
 		t.Fatalf("quick add delete did not remove only the hidden catalog item: %#v", items)
 	}
-	if next := a.readTodoListCache(todoLocalGroceryListID); len(next.Tasks) != 1 || next.Tasks[0].ID != "keep" || len(next.PendingOps) != 0 {
-		t.Fatalf("catalog-only delete touched Grocery tasks or provider queue: %#v", next)
+	if next := a.readTodoListCache(todoLocalGroceryListID); len(next.Tasks) != 1 || next.Tasks[0].ID != "keep" {
+		t.Fatalf("catalog-only delete touched Grocery tasks: %#v", next)
 	}
 }
 
@@ -184,7 +184,7 @@ func TestTodoGroceryMemoryHTTPIsLocalOnly(t *testing.T) {
 	if response["ok"] != true {
 		t.Fatalf("unexpected response: %#v", response)
 	}
-	if cache := a.readTodoListCache(todoLocalGroceryListID); len(cache.PendingOps) != 0 || len(cache.Tasks) != 0 {
+	if cache := a.readTodoListCache(todoLocalGroceryListID); len(cache.Tasks) != 0 {
 		t.Fatalf("catalog-only mutation touched grocery tasks: %#v", cache)
 	}
 }

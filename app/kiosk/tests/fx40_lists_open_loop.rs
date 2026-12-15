@@ -98,7 +98,7 @@ fn handle(mut c: TcpStream, s: &Arc<AtomicUsize>, t: &Arc<AtomicUsize>, got: &Ar
                 json!({
                     "map": { "todo": "local-todo", "grocery": "local-grocery" },
                     "lists": [{ "id": "local-todo", "displayName": "To Do", "origin": "local" }],
-                    "syncActive": false, "people": []
+                    "people": []
                 }).to_string()
             }
             p if p.starts_with("/api/todo/lists/local-todo/tasks") => {

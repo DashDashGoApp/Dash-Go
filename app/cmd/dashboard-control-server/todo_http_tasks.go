@@ -8,8 +8,7 @@ import (
 	todopkg "github.com/DashDashGoApp/Dash-Go/app/internal/todo"
 )
 
-// handleTodoTasksGet is cache-only by contract. Rendering the dashboard or
-// handling an SSE refresh must never start a Microsoft Graph request.
+// handleTodoTasksGet reads one list's local cache.
 func (a *app) handleTodoTasksGet(w http.ResponseWriter, _ *http.Request, path string) bool {
 	parts := strings.Split(strings.Trim(path, "/"), "/")
 	if len(parts) != 5 || parts[0] != "api" || parts[1] != "todo" || parts[2] != "lists" || parts[4] != "tasks" {
@@ -44,29 +43,6 @@ func (a *app) handleTodoTasksPost(w http.ResponseWriter, _ *http.Request, parts 
 	listID := parts[3]
 	if err := todopkg.ValidateListID(listID); err != nil {
 		a.err(w, err.Error(), http.StatusBadRequest)
-		return true
-	}
-	if len(parts) == 5 && parts[4] == "sync-now" {
-		result := a.todoRequestManualListSync(listID)
-		a.json(w, map[string]any{
-			"ok":          result.Accepted,
-			"accepted":    result.Accepted,
-			"started":     result.Started,
-			"queued":      result.Queued,
-			"reason":      result.Reason,
-			"manualSync":  result.ManualSync,
-			"inboundSync": a.todoInboundSyncStatus(),
-			"cache":       a.readTodoListCache(listID),
-		})
-		return true
-	}
-	if len(parts) == 5 && parts[4] == "sync" {
-		if !a.todoListCloudSyncEnabled(listID) {
-			a.json(w, map[string]any{"ok": true, "queued": false, "reason": "list is local only", "cache": a.readTodoListCache(listID)})
-			return true
-		}
-		a.todoStartInboundSyncForList(listID)
-		a.json(w, map[string]any{"ok": true, "queued": true, "cache": a.readTodoListCache(listID), "inboundSync": a.todoInboundSyncStatus()})
 		return true
 	}
 	if parts[4] != "tasks" {

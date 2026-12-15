@@ -19,8 +19,8 @@ func testTodoService(t *testing.T) *Service {
 		return out
 	}
 	return New(ServiceConfig{
-		TodoDir:   filepath.Join(t.TempDir(), "todo"),
-		TokenFile: filepath.Join(t.TempDir(), "todo-token.json"),
+		TodoDir:         filepath.Join(t.TempDir(), "todo"),
+		LegacyTokenFile: filepath.Join(t.TempDir(), "todo-token.json"),
 		LoadSettings: func() map[string]any {
 			mu.Lock()
 			defer mu.Unlock()
@@ -51,7 +51,7 @@ func TestServiceKeepsBuiltInGroceryTaskLocalAndRemembersCompletedTitle(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cache.PendingOps) != 0 || len(cache.Tasks) != 1 || cache.Tasks[0].Pending != "" {
+	if len(cache.Tasks) != 1 {
 		t.Fatalf("built-in grocery task must stay local: %#v", cache)
 	}
 	cache.Tasks[0].Status = "completed"
@@ -68,31 +68,5 @@ func TestServiceKeepsBuiltInGroceryTaskLocalAndRemembersCompletedTitle(t *testin
 	memory := service.GroceryMemory()
 	if len(memory) != 1 || memory[0].Title != "Milk" {
 		t.Fatalf("completed grocery task was not remembered: %#v", memory)
-	}
-}
-
-func TestServiceOwnsInboundQueueState(t *testing.T) {
-	service := testTodoService(t)
-	if _, err := service.WriteSettings(func(todo map[string]any) {
-		todo["syncMode"] = SyncMicrosoft
-		todo["source"] = SyncMicrosoft
-		todo["map"] = map[string]any{"todo": "remote", "grocery": LocalGroceryListID}
-	}); err != nil {
-		t.Fatal(err)
-	}
-	if err := service.WriteTokenStore(TokenStore{ClientID: "client", RefreshToken: "refresh"}); err != nil {
-		t.Fatal(err)
-	}
-	if err := service.UpsertListInfo(ListInfo{ID: "remote", DisplayName: "Remote", Origin: ListOriginMicrosoft}); err != nil {
-		t.Fatal(err)
-	}
-	service.SetInboundRunningForTest(true)
-	prepared, started, err := service.BeginInboundRun([]string{"remote"}, "test")
-	if err != nil || started || len(prepared) != 1 || prepared[0] != "remote" {
-		t.Fatalf("busy inbound run=%#v started=%v err=%v", prepared, started, err)
-	}
-	status := service.InboundSyncStatus()
-	if !status.Queued || status.CoalescedRequests != 1 {
-		t.Fatalf("queued state=%#v", status)
 	}
 }

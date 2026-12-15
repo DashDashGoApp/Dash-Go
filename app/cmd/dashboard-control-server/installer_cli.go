@@ -153,47 +153,6 @@ func (a *app) runJSONSetJSONCLI(args []string) int {
 	return a.runJSONSetModeCLI(args, jsonSetJSON, "--json-set-json")
 }
 
-func (a *app) runInstallerTodoSettingsCLI(args []string) int {
-	fs := flag.NewFlagSet("installer-todo-settings", flag.ContinueOnError)
-	path := fs.String("file", "", "settings JSON path")
-	mode := fs.String("mode", "local", "local or microsoft")
-	clientID := fs.String("client-id", "", "optional Microsoft public client ID")
-	if err := fs.Parse(args); err != nil || *path == "" {
-		fmt.Fprintln(os.Stderr, "usage: --installer-todo-settings --file PATH --mode local|microsoft [--client-id ID]")
-		return 64
-	}
-	root, err := jsonObjectFile(*path)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "settings.json is not valid JSON; resolve it before App Setup can safely change Lists settings")
-		return 1
-	}
-	todo := jsonutil.Map(root["todo"])
-	mapping := jsonutil.Map(todo["map"])
-	todo["source"] = "local"
-	todo["syncMode"] = *mode
-	if *mode == "local" {
-		mapping["todo"] = "local-todo"
-		mapping["grocery"] = "local-grocery"
-	} else {
-		if strings.TrimSpace(jsonutil.StringValue(mapping["todo"])) == "" {
-			mapping["todo"] = "local-todo"
-		}
-		if strings.TrimSpace(jsonutil.StringValue(mapping["grocery"])) == "" {
-			mapping["grocery"] = "local-grocery"
-		}
-	}
-	if strings.TrimSpace(*clientID) != "" {
-		todo["clientId"] = strings.TrimSpace(*clientID)
-	}
-	todo["map"] = mapping
-	root["todo"] = todo
-	if err := fileio.WriteJSON(*path, root); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-	return 0
-}
-
 func removeConfigLocalLines(path string, keys ...string) error {
 	body, err := os.ReadFile(path)
 	if os.IsNotExist(err) {

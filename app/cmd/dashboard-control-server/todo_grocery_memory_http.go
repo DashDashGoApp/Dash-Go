@@ -9,8 +9,7 @@ import (
 )
 
 // handleTodoGroceryMemoryPost owns the local Quick add catalog. These actions
-// never mutate a Grocery task, never enqueue Graph work, and remain usable in
-// the touch app whether or not Microsoft To Do is linked.
+// never mutate a Grocery task.
 func (a *app) handleTodoGroceryMemoryPost(w http.ResponseWriter, _ *http.Request, path string, body map[string]any) bool {
 	if path != "/api/todo/grocery-memory" {
 		return false

@@ -177,7 +177,7 @@ fn lists_answers() -> Vec<(&'static str, Value)> {
         ("/api/todo/status", json!({ "map": { "todo": "local-todo", "grocery": "local-grocery" },
             "lists": [{ "id": "local-todo", "displayName": "To Do", "origin": "local" },
                       { "id": "local-grocery", "displayName": "Grocery", "origin": "local" }],
-            "syncActive": false, "people": [{ "id": "p1", "name": "Ari Voss" }] })),
+            "people": [{ "id": "p1", "name": "Ari Voss" }] })),
         ("/api/todo/lists/local-todo/tasks*", json!({ "listId": "local-todo", "displayName": "To Do", "lastError": "",
             "tasks": [{ "id": "t1", "title": "Water the ferns", "status": "notStarted" },
                       { "id": "t2", "title": "Sort the mail", "status": "completed" }] })),

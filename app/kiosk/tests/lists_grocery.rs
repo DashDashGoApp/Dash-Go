@@ -163,7 +163,6 @@ fn status_payload(s: &State) -> Value {
         "map": {"todo": "local-todo", "grocery": "local-grocery"},
         "lists": [{"id": "local-todo", "displayName": "To Do", "origin": "local"},
                   {"id": "local-grocery", "displayName": "Grocery", "origin": "local"}],
-        "syncActive": false,
         "people": [{"id": "p1", "name": "Ada Sample", "state": "active"},
                    {"id": "p2", "name": "Robin Sample", "state": "active"}],
         "groceryMemory": s.memory,

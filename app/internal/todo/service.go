@@ -1,8 +1,10 @@
-// Package todo owns Dash-Go's local-first Microsoft To Do integration and
-// Grocery Memory catalog. It holds durable token/list/task/archive state,
-// Graph transport, bounded queueing and inbound reconciliation, per-list
-// synchronization locks, and the runtime-only scheduler/auth state. Core
+// Package todo owns Dash-Go's local To Do / Grocery lists and the Grocery
+// Memory catalog: durable list/task/archive state and per-list locks. Core
 // supplies only narrow Settings, People, and event-delivery callbacks.
+//
+// Microsoft To Do sync was retired in 2.0.1 (Microsoft retires the To Do apps
+// on 2027-06-30). RetireMicrosoftSync converts what an earlier release left
+// behind into plain local lists; nothing here contacts Microsoft.
 package todo
 
 import (
@@ -13,8 +15,10 @@ import (
 )
 
 type ServiceConfig struct {
-	TodoDir          string
-	TokenFile        string
+	TodoDir string
+	// LegacyTokenFile is the pre-2.0.1 Microsoft token store. It is only ever
+	// deleted (RetireMicrosoftSync), never read.
+	LegacyTokenFile  string
 	LoadSettings     func() map[string]any
 	UpdateSettings   func(func(map[string]any)) (map[string]any, error)
 	MutateSettings   func(func(map[string]any) error) (map[string]any, error)
@@ -27,40 +31,21 @@ type ServiceConfig struct {
 }
 
 type Service struct {
-	todoDir                  string
-	todoTokenFile            string
-	loadSettingsFn           func() map[string]any
-	updateSettingsFn         func(func(map[string]any)) (map[string]any, error)
-	mutateSettingsFn         func(func(map[string]any) error) (map[string]any, error)
-	peoplePayloadFn          func() map[string]any
-	assignmentLookupFn       func(string) (map[string]any, bool)
-	activeAssignmentFn       func(string) (map[string]any, bool)
-	personNameFn             func(map[string]any) string
-	emitFn                   func(map[string]any)
-	nowFn                    func() time.Time
-	todoMu                   sync.Mutex
-	todoCloudMu              sync.Mutex
-	todoInboundMu            sync.Mutex
-	todoListLocksMu          sync.Mutex
-	todoMigrationMu          sync.Mutex
-	todoArchiveMu            sync.Mutex
-	todoDraining             map[string]bool
-	todoListLocks            map[string]*sync.Mutex
-	todoInboundRunning       bool
-	todoInboundQueued        bool
-	todoInboundQueuedLists   map[string]bool
-	todoInboundQueuedAt      time.Time
-	todoInboundCoalesced     int
-	todoInboundFailures      int
-	todoInboundBackoffUntil  time.Time
-	todoInboundLastAt        int64
-	todoInboundLastError     string
-	todoInboundLastDuration  int64
-	todoInboundLastQueueWait int64
-	todoInboundWake          chan struct{}
-	todoManualSyncUntil      map[string]time.Time
-	todoAuthCancel           func()
-	todoAuthState            todoAuthPending
+	todoDir            string
+	legacyTokenFile    string
+	loadSettingsFn     func() map[string]any
+	updateSettingsFn   func(func(map[string]any)) (map[string]any, error)
+	mutateSettingsFn   func(func(map[string]any) error) (map[string]any, error)
+	peoplePayloadFn    func() map[string]any
+	assignmentLookupFn func(string) (map[string]any, bool)
+	activeAssignmentFn func(string) (map[string]any, bool)
+	personNameFn       func(map[string]any) string
+	emitFn             func(map[string]any)
+	nowFn              func() time.Time
+	todoMu             sync.Mutex
+	todoListLocksMu    sync.Mutex
+	todoArchiveMu      sync.Mutex
+	todoListLocks      map[string]*sync.Mutex
 }
 
 func New(config ServiceConfig) *Service {
@@ -92,12 +77,11 @@ func New(config ServiceConfig) *Service {
 		config.Now = time.Now
 	}
 	return &Service{
-		todoDir: config.TodoDir, todoTokenFile: config.TokenFile,
+		todoDir: config.TodoDir, legacyTokenFile: config.LegacyTokenFile,
 		loadSettingsFn: config.LoadSettings, updateSettingsFn: config.UpdateSettings, mutateSettingsFn: config.MutateSettings,
 		peoplePayloadFn: config.PeoplePayload, assignmentLookupFn: config.AssignmentLookup, activeAssignmentFn: config.ActiveAssignment,
 		personNameFn: config.PersonName, emitFn: config.Emit, nowFn: config.Now,
-		todoDraining: map[string]bool{}, todoListLocks: map[string]*sync.Mutex{}, todoInboundQueuedLists: map[string]bool{},
-		todoInboundWake: make(chan struct{}, 1), todoManualSyncUntil: map[string]time.Time{},
+		todoListLocks: map[string]*sync.Mutex{},
 	}
 }
 

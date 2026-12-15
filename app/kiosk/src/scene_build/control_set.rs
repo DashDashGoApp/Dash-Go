@@ -76,7 +76,7 @@ pub(crate) const TITLES: [&str; 4] = [
     "Security / PIN",
     "Location",
     "People",
-    "Lists / optional Microsoft To Do",
+    "Lists",
 ];
 /// The card classes that carry a page-local rule.
 const CLASSES: [&str; 4] = ["ctrlsec-security", "", "ctrlsec-people", "ctrlsec-todo"];

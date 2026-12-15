@@ -62,9 +62,6 @@ func TestHouseholdPeopleControlDeleteReassignsOpenLocalWork(t *testing.T) {
 	if len(cache.Tasks) != 1 || cache.Tasks[0].DashGoAssignment == nil || cache.Tasks[0].DashGoAssignment.PersonID != "alex" {
 		t.Fatalf("open Grocery assignment was not reassigned locally: %#v", cache.Tasks)
 	}
-	if len(cache.PendingOps) != 0 {
-		t.Fatalf("People reassignment must not enqueue Microsoft work: %#v", cache.PendingOps)
-	}
 }
 
 func TestHouseholdPeopleImpactForRosterDoesNotReenterPeopleLock(t *testing.T) {

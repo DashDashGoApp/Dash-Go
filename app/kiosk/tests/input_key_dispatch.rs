@@ -435,17 +435,15 @@ fn d25_f5_clearing_a_focused_osk_field_always_hides_the_keyboard() {
 }
 
 #[test]
-fn d31_microsoft_to_do_key_rows_are_dropped() {
-    // D31: Microsoft To Do is Do Not Port. Its keyboard rows in the K0 ledger are the two
-    // `#ctrltodo` submit rows (ui/js/control-todo.js:192 Microsoft client-ID field with
-    // oskSetSubmit "Link" → linkAccount.click() at :202, and control-todo.js:240 new-list
-    // name with submit "Create" while Microsoft sync is active) — neither is a hardware
-    // keydown listener, and no ported row may come from control-todo.js.
+fn d31_lists_card_submit_rows_are_not_keydown_rows() {
+    // The `#ctrltodo` new-list field submits through oskSetSubmit "Create" (control-todo.js),
+    // not a hardware keydown listener, so no ported row may come from control-todo.js. (The
+    // Microsoft client-ID field the 1.5.26 ledger also listed was retired in 2.0.1.)
     let rows = fixture()["rows"].as_array().unwrap().clone();
     let srcs: Vec<String> = rows.iter().flat_map(|r| r["sources"].as_array().unwrap().iter().map(|s| s.as_str().unwrap().to_string())).collect();
-    assert!(!srcs.iter().any(|s| s.contains("control-todo")), "a Microsoft To Do row leaked into the keydown table");
+    assert!(!srcs.iter().any(|s| s.contains("control-todo")), "a Lists card row leaked into the keydown table");
     let ids: Vec<&str> = rows.iter().map(|r| r["id"].as_str().unwrap()).collect();
-    assert!(ids.iter().all(|i| !i.contains("todo") && !i.contains("microsoft")));
+    assert!(ids.iter().all(|i| !i.contains("todo")));
 }
 
 #[test]

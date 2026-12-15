@@ -1,13 +1,10 @@
 (function(){
 const api=window.DashGoLists;if(!api)return;
 const LISTS_STATE=api.state;
-const {$,activeListOrigin,apiJSON,applyInboundSyncStatus,deleteListItemLabel,keepListItemLabel,listIDForSlot,listItemLabel,listItemLowerLabel,listTitle,listsFlushTaskPatchBatch,listsMarkPendingMutation,listsMergePendingMutations,listsPanelIsCurrent,listsRestoreBatchEntries,listsSettlePendingMutations,loadTasks,manualSyncDuration,normalizedListSlot,queueTaskStatusPatch,refreshStatus,renderOpenError,renderTasks,requestListSync,scheduleStreamRefresh,setListsAppTitle,setStatus,slotLabel,stopManualSyncCountdown,updateManualSyncUI}=api;
+const {$,apiJSON,deleteListItemLabel,keepListItemLabel,listIDForSlot,listItemLabel,listItemLowerLabel,listTitle,listsFlushTaskPatchBatch,listsMarkPendingMutation,listsMergePendingMutations,listsPanelIsCurrent,listsRestoreBatchEntries,listsSettlePendingMutations,loadTasks,normalizedListSlot,queueTaskStatusPatch,refreshStatus,renderOpenError,renderTasks,scheduleStreamRefresh,setListsAppTitle,setStatus,slotLabel}=api;
 
 function taskState(task){
   if(task&&task._saving)return "Saving locally…";
-  if(task&&task._syncFailed)return "Microsoft sync needs attention";
-  if(task&&task._pending)return "Microsoft sync pending";
-  if(LISTS_STATE.status&&LISTS_STATE.status.syncActive&&activeListOrigin()==="microsoft")return "Synced locally first";
   return "Saved locally";
 }
 function taskRow(task){
@@ -234,32 +231,11 @@ async function deleteTask(task){
     renderTasks();
   }catch(error){setStatus(`Could not delete ${listItemLowerLabel(LISTS_STATE.active)} · ${error.message}`);}
 }
-function manualSyncResponseText(response){
-  const sync=response&&response.manualSync||{},until=Number(sync.cooldownUntil||sync.backoffUntil||0);
-  const seconds=until>0?Math.max(0,Math.ceil((until-Date.now())/1000)):Math.max(0,Number(sync.cooldownSeconds||sync.backoffSeconds||0));
-  if(sync.running)return seconds?`Checking Microsoft changes · Sync now available in ${manualSyncDuration(seconds)}.`:"Checking Microsoft changes.";
-  if(sync.queued)return seconds?`Microsoft sync is queued · Sync now available in ${manualSyncDuration(seconds)}.`:"Microsoft sync is queued.";
-  if(seconds)return `${sync.reason||response.reason||"Sync requested recently."} Sync now is available in ${manualSyncDuration(seconds)}.`;
-  return sync.reason||response.reason||"Microsoft sync is ready.";
-}
-async function syncCurrentListNow(){
-  const listID=LISTS_STATE.active;
-  if(!listID||!LISTS_STATE.status||!LISTS_STATE.status.syncActive||activeListOrigin()!=="microsoft")return;
-  try{
-    const response=await apiJSON(`/api/todo/lists/${encodeURIComponent(listID)}/sync-now`,"POST",{});
-    applyInboundSyncStatus(response.inboundSync,response.manualSync);
-    setStatus(`${listTitle(listID)} · ${manualSyncResponseText(response)}`);
-    updateManualSyncUI();
-  }catch(error){
-    setStatus(`${listTitle(listID)} · Could not check Microsoft changes · ${error.message}`);
-  }
-}
 function openStream(){
   try{
     if(LISTS_STATE.stream)LISTS_STATE.stream.close();
     const es=new EventSource("/api/todo/stream");
-    // Stream events only refresh the local cache. The cache GET endpoint has no
-    // Graph side effect, so an SSE completion cannot create a pull loop.
+    // Stream events only refresh the local cache.
     const refresh=()=>{if(LISTS_STATE.active&&!LISTS_STATE.prompt)scheduleStreamRefresh();};
     es.addEventListener("todo",refresh);
     es.addEventListener("sync.state",refresh);
@@ -278,8 +254,6 @@ function closeLists(){
   if(root){root.classList.remove("show","osk-open","compose-open");root.hidden=true;root.setAttribute("aria-hidden","true");}
   if(LISTS_STATE.stream){LISTS_STATE.stream.close();LISTS_STATE.stream=null;}
   if(LISTS_STATE.streamRefreshTimer){clearTimeout(LISTS_STATE.streamRefreshTimer);LISTS_STATE.streamRefreshTimer=null;}
-  stopManualSyncCountdown();
-  LISTS_STATE.manualSyncRefreshPending=false;
   LISTS_STATE.pendingMutations={};
   LISTS_STATE.clearInFlight=false;
   if(typeof overlayIsOpen==="function" && overlayIsOpen()){
@@ -319,7 +293,6 @@ async function openListsImpl(slot){
     }
     openStream();
     await loadTasks(LISTS_STATE.active);
-    requestListSync(LISTS_STATE.active).catch(error=>setStatus(`${listTitle(LISTS_STATE.active)} · Local cache shown; Microsoft check will retry.`));
   }catch(error){
     LISTS_STATE.status=null;
     LISTS_STATE.lists=[];
@@ -345,7 +318,7 @@ async function openListsForAdd(slot){
   await openListsImpl(slot);
   if(LISTS_STATE.active) await addTask();
 }
-Object.assign(api,{addTask,clearCompleted,closeLists,confirmListsAction,deleteTask,editTask,openListsImpl,patchTask,promptText,syncCurrentListNow,taskRow});
+Object.assign(api,{addTask,clearCompleted,closeLists,confirmListsAction,deleteTask,editTask,openListsImpl,patchTask,promptText,taskRow});
 window.openListsImpl=openListsImpl;
 window.openListsForAdd=openListsForAdd;
 window.closeListsApp=closeLists;

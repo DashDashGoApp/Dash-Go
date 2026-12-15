@@ -56,24 +56,6 @@ func (w *todoStreamTestWriter) snapshot() (string, []time.Time, int) {
 	return w.body.String(), append([]time.Time(nil), w.deadlines...), w.flushes
 }
 
-func TestTodoSyncExtendsOnlyItsResponseWriteDeadline(t *testing.T) {
-	a := newTodoTestApp(t)
-	writer := newTodoStreamTestWriter()
-	request := httptest.NewRequest(http.MethodPost, "/api/todo/sync", nil)
-	before := time.Now()
-	if !a.handleTodoPost(writer, request, "/api/todo/sync", map[string]any{}) {
-		t.Fatal("sync route was not handled")
-	}
-	_, deadlines, _ := writer.snapshot()
-	if len(deadlines) != 1 {
-		t.Fatalf("deadline calls=%d, want one sync-specific override", len(deadlines))
-	}
-	remaining := deadlines[0].Sub(before)
-	if remaining < todoSyncResponseWriteWindow-time.Second || remaining > todoSyncResponseWriteWindow+time.Second {
-		t.Fatalf("sync deadline remaining=%s, want about %s", remaining, todoSyncResponseWriteWindow)
-	}
-}
-
 func TestTodoStreamClearsDeadlineAndEmitsHeartbeat(t *testing.T) {
 	a := newTodoTestApp(t)
 	previous := todoSSEHeartbeatInterval

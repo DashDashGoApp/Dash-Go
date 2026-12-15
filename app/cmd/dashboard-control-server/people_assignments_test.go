@@ -19,13 +19,12 @@ func writePeopleAssignmentFixture(t *testing.T, a *app, entries ...map[string]an
 	}
 }
 
-func TestTodoPeopleAssignmentStaysLocalAndSurvivesGraphRefresh(t *testing.T) {
+func TestTodoPeopleAssignmentStaysLocal(t *testing.T) {
 	a := newTodoTestApp(t)
 	writePeopleAssignmentFixture(t, a,
 		map[string]any{"id": "jason", "name": "Jason", "state": "active"},
 		map[string]any{"id": "sam", "name": "Sam", "state": "archived"},
 	)
-	enableTodoMicrosoftTestList(t, a, "remote")
 	if err := a.writeTodoListCache(todoListCache{Version: 1, ListID: "remote", Tasks: []todoTask{{ID: "milk", Title: "Milk", Status: "notStarted"}}}); err != nil {
 		t.Fatal(err)
 	}
@@ -34,8 +33,8 @@ func TestTodoPeopleAssignmentStaysLocalAndSurvivesGraphRefresh(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cache.PendingOps) != 0 || cache.Tasks[0].DashGoAssignment == nil {
-		t.Fatalf("Dash-Go-only assignment queued cloud work or was not saved: %#v", cache)
+	if cache.Tasks[0].DashGoAssignment == nil {
+		t.Fatalf("assignment was not saved: %#v", cache)
 	}
 	if got := cache.Tasks[0].DashGoAssignment.PersonNameSnapshot; got != "Jason" {
 		t.Fatalf("assignment snapshot=%q, want Jason", got)
@@ -44,14 +43,6 @@ func TestTodoPeopleAssignmentStaysLocalAndSurvivesGraphRefresh(t *testing.T) {
 		t.Fatal("archived people must not be assignable to new responsibility")
 	}
 
-	fromPhone := todoTaskPatchFromGraph(cache.Tasks[0], map[string]any{"id": "milk", "title": "Whole milk", "status": "notStarted"})
-	if fromPhone.DashGoAssignment == nil || fromPhone.DashGoAssignment.PersonID != "jason" {
-		t.Fatalf("phone-originated Graph patch lost local responsibility: %#v", fromPhone)
-	}
-	outbound := todoTaskGraphPatchBody(map[string]any{"title": "Whole milk", "dashgoAssignment": map[string]any{"personId": "jason"}})
-	if _, leaks := outbound["dashgoAssignment"]; leaks || outbound["title"] != "Whole milk" {
-		t.Fatalf("Graph patch must omit Dash-Go assignment metadata: %#v", outbound)
-	}
 	if got := a.todoTaskAssignmentName(todoTask{DashGoAssignment: &todoTaskAssignment{PersonID: "sam", PersonNameSnapshot: "Sam"}}); got != "Former: Sam" {
 		t.Fatalf("archived person label=%q, want Former: Sam", got)
 	}

@@ -62,10 +62,6 @@ pub struct State {
     pub status_line: String,
     /// `listTitle(active)`.
     pub title: String,
-    pub origin: String,
-    pub sync_active: bool,
-    /// `cache.lastError` from the last list read.
-    pub last_error: String,
     /// Load/open failure, painted as the `.lists-empty` body instead of rows.
     pub open_error: Option<String>,
     /// Quick add + `Clear completed` state (`lists-grocery.js`).
@@ -85,9 +81,6 @@ impl Default for State {
             prompt: None,
             status_line: String::new(),
             title: "To Do".into(),
-            origin: "local".into(),
-            sync_active: false,
-            last_error: String::new(),
             open_error: None,
             grocery: Grocery::default(),
             people: People::default(),
@@ -95,16 +88,8 @@ impl Default for State {
     }
 }
 
-/// `listSyncLabel(cache)` (`lists-core.js:59-63`).
-pub fn sync_label(last_error: &str, sync_active: bool, origin: &str) -> &'static str {
-    if !last_error.is_empty() {
-        "Offline cache · will retry Microsoft sync"
-    } else if sync_active && origin == "microsoft" {
-        "Local first · Microsoft sync active"
-    } else {
-        "Saved locally on this dashboard"
-    }
-}
+/// The `#listsapp-status` suffix after a list read (`loadTasks`, `lists-core.js`).
+pub const SAVED_LOCALLY: &str = "Saved locally on this dashboard";
 
 /// The open To Do app.
 pub struct ListsApp {
@@ -161,8 +146,7 @@ impl ListsApp {
         // lands while a checkbox patch is queued keeps the tap's optimistic state.
         let tasks = self.batch.merge(&self.st.active, cache.tasks);
         self.st.tasks = tasks;
-        self.st.last_error = cache.last_error;
-        self.st.status_line = format!("{} · {}", self.st.title, sync_label(&self.st.last_error, self.st.sync_active, &self.st.origin));
+        self.st.status_line = format!("{} · {}", self.st.title, SAVED_LOCALLY);
         if self.st.open_error.as_deref().is_some_and(|e| e.starts_with("Lists are unavailable")) {
             self.st.open_error = None;
         }
@@ -210,8 +194,6 @@ impl ListsApp {
         };
         let view = View {
             title: &self.st.title,
-            origin: &self.st.origin,
-            sync_active: self.st.sync_active,
             tasks: &self.st.tasks,
             show_completed: self.st.show_completed,
             status: &self.st.status_line,

@@ -352,7 +352,7 @@ impl Stub {
                         "map": { "todo": "local-todo", "grocery": "local-grocery" },
                         "lists": [ { "id": "local-todo", "displayName": "To Do", "origin": "local" },
                                    { "id": "local-grocery", "displayName": "Grocery", "origin": "local" } ],
-                        "syncActive": false, "people": []
+                        "people": []
                     }),
                     ("GET", "/api/todo/lists/local-todo/tasks") => tasks("local-todo", "To Do"),
                     ("GET", "/api/todo/lists/local-grocery/tasks") => tasks("local-grocery", "Grocery"),

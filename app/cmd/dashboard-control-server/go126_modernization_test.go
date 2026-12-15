@@ -102,7 +102,6 @@ func TestModernMapCopiesAreAllocatedAndIndependent(t *testing.T) {
 		"settings": cloneStringAnyMap,
 		"status":   copyStatusMap,
 		"update":   copyUpdateAvailability,
-		"todo":     todoCloneGraphRow,
 	} {
 		t.Run(name, func(t *testing.T) {
 			copy := copyFn(source)

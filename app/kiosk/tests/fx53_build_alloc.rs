@@ -243,7 +243,7 @@ fn counted_lists(rp: &mut Replay) -> (usize, usize, u64, f64) {
         let shell = appshell::build(&spec, (vw, vh), "balanced", rp);
         let extra = Extra { panel: shell.panel, ..Extra::default() };
         let view = View {
-            title: "To Do", origin: "local", sync_active: false, tasks: &tasks, show_completed: true,
+            title: "To Do", tasks: &tasks, show_completed: true,
             status: "To Do · Saved locally on this dashboard", prompt: None, extra: &extra,
         };
         std::hint::black_box(lists_body::build(&shell.body_key, shell.body, &view, None, rp));

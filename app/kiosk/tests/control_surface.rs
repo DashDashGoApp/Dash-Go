@@ -48,7 +48,7 @@ use control_unit::{build_unit, build_unit_pinned, built_boxes, replay, Unit, UNI
 
 /// Deliberate, documented deltas: `(scene, viewport, owner_suffix, cause)`. The suffix matches every
 /// owner key that ENDS with it, so one row can carry a whole subtree.
-const KNOWN_OPEN: [(&str, &str, &str, &str); 55] = [
+const KNOWN_OPEN: [(&str, &str, &str, &str); 53] = [
     (
         "*", "*", "div.dots[1]~t0",
         "the PIN pad's `—` sits on `.dots{font-size:30px;letter-spacing:8px;min-height:42px}` \
@@ -124,7 +124,7 @@ const KNOWN_OPEN: [(&str, &str, &str, &str); 55] = [
          4.38 px, their `.on` buttons 5.00, and the LISTS MANAGEMENT group's title 4.98 / detail \
          4.88 / `.bt` 5.70 / `.bd` 4.88 — one group above the map group is 5 px taller in the \
          reference. Two further rows are the shaping seam, not the offset: the map head's detail \
-         54.74 px (the same shrink-branch max-content split `ctrl-todo-map[5]` records at 1920) and \
+         54.74 px (the same shrink-branch max-content split `ctrl-todo-map[3]` records at 1920) and \
          the Microsoft account row's `.bd` 17.88 px (its 164-char detail in a 190.5 px track). The \
          compact tier's four 190.5 px tracks, the two-row map group's boxes and the card's TOP are \
          exact, and the card is the last on the page, so nothing below it moves. FX90 measured the \
@@ -307,27 +307,12 @@ const KNOWN_OPEN: [(&str, &str, &str, &str); 55] = [
     ),
     // ---- F22o: the Lists card (`controlsettodo`) ----
     (
-        "controlsettodo", "1920x1080", "ctrl-todo-lists[6]>div.actiongroup-head[0]>div.actiongroup-detail[1]",
+        "controlsettodo", "1920x1080", "ctrl-todo-lists[4]>div.actiongroup-head[0]>div.actiongroup-detail[1]",
         "the head is `.actiongroup-head{display:flex;gap:12px}` (`layout.css:184`) with NO `flex`
          declaration on either child, so the detail starts after the title's shaped run + 12: the
          witness's hinted 14px/850 `.075em` pen draws `LISTS MANAGEMENT` 3.61 px wider than
-         `Replay::measure` shapes it, and the detail's run moves with it. Every box, the title's own
-         run and its single line agree.",
-    ),
-    // FX96 item 9 CLOSED this row: `ctrl-todo-account[4]`'s detail used to land 1.54 px late on the
-    // old 14px/850/.075em title; the approved 750/.07em level narrows that max-content and the run
-    // now matches inside the 1.5 px bar, so the row is gone (the staleness check is what forced it).
-    (
-        "controlsettodo", "1920x1080", "ctrl-todo-source[3]>div.actiongroup-head[0]>div.actiongroup-detail[1]",
-        "FX96 item 9 (OWNER-APPROVED): the head's title is 14 px/750/.07em, so this group's detail \
-         starts 1.74 px later than the capture. Same head rule as the other item-9 rows above.",
-    ),
-    (
-        "controlsettodo", "1920x1080", "ctrl-todo-map[5]>div.actiongroup-head[0]>div.actiongroup-detail[1]",
-        "the same shrink branch with the longest detail (`LIST DESTINATIONS`, 280 characters): the
-         witness's split leaves the title a 124.59 px track where the port's shaped max-contents
-         (161.94 + 1660.32 against 1152) give 102.37, so the detail's run starts 22.22 px left. The
-         title's own run, its two-line wrap, the head's height and every box agree.",
+         `Replay::measure` shapes it, and the detail's run moves with it (4.73 px on the 2.0.1
+         copy). Every box, the title's own run and its single line agree.",
     ),
     (
         "controlcalhealth", "1920x1080", "div.calhealthstamp[1]",

@@ -271,12 +271,14 @@ const BASE: &[(&str, i32, u64, u64)] = &[
     // OT6/D52: the Settings page carries FOUR cards (the Performance-profile card retired), so the
     // rail's page body — and this probe, which never loads the page's own models — paints the
     // four-card stack instead of the five-card one. Re-derived with FX26G_REFRESH=1.
-    ("Settings", -1, 0x864e229f42c196df, 0x88ebb3ecce3682bd),
-    ("Settings", 0, 0x864e229f42c196df, 0x88ebb3ecce3682bd),
-    ("Settings", 1, 0x864e229f42c196df, 0x88ebb3ecce3682bd),
-    ("Settings", 2, 0x864e229f42c196df, 0x88ebb3ecce3682bd),
-    ("Settings", 3, 0x864e229f42c196df, 0x88ebb3ecce3682bd),
-    ("Settings", 4, 0x864e229f42c196df, 0x88ebb3ecce3682bd),
+    // 2.0.1: the Lists card's summary is `Lists` (was `Lists / optional Microsoft To Do`), so
+    // every Settings state's display list and frame moved together.
+    ("Settings", -1, 0x9ea1a56a9750dd5b, 0x63e6fdd57c2040d5),
+    ("Settings", 0, 0x9ea1a56a9750dd5b, 0x63e6fdd57c2040d5),
+    ("Settings", 1, 0x9ea1a56a9750dd5b, 0x63e6fdd57c2040d5),
+    ("Settings", 2, 0x9ea1a56a9750dd5b, 0x63e6fdd57c2040d5),
+    ("Settings", 3, 0x9ea1a56a9750dd5b, 0x63e6fdd57c2040d5),
+    ("Settings", 4, 0x9ea1a56a9750dd5b, 0x63e6fdd57c2040d5),
     ("System", -1, 0x8bb6783bde532a99, 0x545c11f0dc54ba32),
     ("System", 0, 0x85156c33318c19c4, 0xa5d61c3e0d278bc2),
     ("System", 1, 0x0914b6d87af888cd, 0x860f398f35c813a6),

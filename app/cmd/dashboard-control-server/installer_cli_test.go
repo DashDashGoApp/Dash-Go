@@ -33,7 +33,7 @@ func TestJSONSetCLIWritesObject(t *testing.T) {
 		t.Fatal(err)
 	}
 	var a app
-	if code := a.runJSONSetCLI([]string{path, "todo.syncMode", `"microsoft"`}); code != 0 {
+	if code := a.runJSONSetCLI([]string{path, "todo.dashboardDockSlots.todo", `true`}); code != 0 {
 		t.Fatalf("runJSONSetCLI returned %d", code)
 	}
 	body, err := os.ReadFile(path)
@@ -45,7 +45,8 @@ func TestJSONSetCLIWritesObject(t *testing.T) {
 		t.Fatal(err)
 	}
 	todo, ok := got["todo"].(map[string]any)
-	if !ok || todo["syncMode"] != "microsoft" {
+	slots, _ := todo["dashboardDockSlots"].(map[string]any)
+	if !ok || slots["todo"] != true {
 		t.Fatalf("json-set did not preserve/write nested field: %#v", got)
 	}
 }

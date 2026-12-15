@@ -5,10 +5,9 @@ import (
 	"sync"
 )
 
-// todoListLock serializes local mutations for one list without holding the
-// cloud lane across network waits. Atomic rename protects readers; this lock
-// protects read-modify-write transitions among checkbox, clear, queue-settle,
-// and delta-merge operations for the same list.
+// todoListLock serializes local mutations for one list. Atomic rename protects
+// readers; this lock protects read-modify-write transitions among checkbox,
+// clear, batch and assignment operations for the same list.
 func (a *Service) todoListLock(listID string) func() {
 	key := strings.TrimSpace(listID)
 	a.todoListLocksMu.Lock()

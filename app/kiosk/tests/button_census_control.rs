@@ -483,8 +483,6 @@ const ROWS: &[Row] = &[
     r("control", "sec:2", "set:people:restore:", Exp::Req("POST", "/api/household/people"), "control-people.js"),
     r("control", "sec:2", "set:people:remove:", Exp::NoReq, "control-people.js"),
     r("control", "sec:2", "osk:people:add", Exp::Osk("osk:people:add"), "control-people.js"),
-    r("control", "sec:3", "set:todo:src:local", Exp::Req("POST", "/api/todo/source"), "control-todo.js:179"),
-    Row { page: "control", card: "sec:3", tag: "set:todo:src:microsoft", setup: &[], taps: 1, exp: Exp::Req("POST", "/api/todo/source"), js: "control-todo.js:184", known: Some("D31: the source switch itself is wired; the Microsoft linking panel below it is painted INERT on purpose") },
     r("control", "sec:3", "set:todo:dock:on", Exp::Req("POST", "/api/todo/dock"), "control-todo.js:266"),
     r("control", "sec:3", "set:todo:dock:off", Exp::Req("POST", "/api/todo/dock"), "control-todo.js:266"),
     r("control", "sec:3", "set:todo:slot:", Exp::Req("POST", "/api/todo/dock/slots"), "control-todo.js:277"),

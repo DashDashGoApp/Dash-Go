@@ -184,7 +184,7 @@ fn built(unit: &Unit, wh: &str, rp: &mut Replay) -> Built {
         person_filter: "all",
         clear_busy: false,
     };
-    let view = View { title, origin: "local", sync_active: false, tasks: &tasks, show_completed: false, status: &status, prompt: prompt.as_ref(), extra: &extra };
+    let view = View { title, tasks: &tasks, show_completed: false, status: &status, prompt: prompt.as_ref(), extra: &extra };
     let body = lists_body::build(&shell.body_key, shell.body, &view, None, rp);
     let mut items: Vec<std::sync::Arc<Item>> = shell.items.clone();
     items.extend(body.items.iter().cloned());

@@ -154,8 +154,6 @@ impl ListsApp {
         };
         self.st.open_error = None;
         self.st.title = status.title(&active);
-        self.st.origin = status.list(&active).map(|l| l.origin.clone()).unwrap_or_else(|| "local".into());
-        self.st.sync_active = status.sync_active;
         self.st.active = active.clone();
         self.st.grocery.memory = status.grocery_memory.clone();
         self.st.status = Some(status);

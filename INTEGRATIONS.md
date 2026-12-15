@@ -24,7 +24,6 @@ When an optional service is unavailable, Dash-Go does not invent missing data or
 | Local iCalendar files | Calendar events from local `.ics` files | Nothing leaves the device | Fully available |
 | Remote iCalendar feeds | **Read-only** calendars from an HTTPS or webcal feed; Dash-Go never writes to the provider | Feed request; the URL may itself contain a private token | Existing local calendar content remains available until refreshed or removed |
 | CalDAV | Calendar synchronization through a compatible CalDAV server; explicit discovery and per-collection **view-only** or **two-way** selection | CalDAV endpoint, configured credentials, calendar data, and user-requested local-first changes only when two-way sync is enabled | Existing local mirror remains available; writes wait locally for the next successful synchronization |
-| Microsoft To Do | Optional task-list synchronization | Microsoft authorization data, mapped list information, and relevant task changes | Local task workflows remain available; remote synchronization waits for recovery |
 | Apprise-Go notifications | Optional delivery through configured notification services | Notification text and the configured destination route | No notification is sent while the destination is unavailable |
 | Weather and air quality | Forecasts, conditions, air quality, and severe-weather alerts | Configured location coordinates and, where needed, a provider API key | Cached information may remain visible; fresh data cannot be retrieved |
 | Radar | On-demand weather radar | Location-derived map tile requests and any configured provider credentials | Radar remains unavailable until a source can be reached |
@@ -111,15 +110,9 @@ For Nextcloud, Fastmail, Radicale, Baïkal, and similar services, choose **Anoth
 
 Before treating a private-calendar configuration as stable, validate real provider behavior with an owned calendar, an editable shared calendar, a read-only shared calendar, duplicate display names, a rename after selection, authorization failure, same-event conflict, each explicit winner choice, a connection repair, and normal cron synchronization after recovery. These physical-account checks complement local builder and source tests.
 
-## Microsoft To Do
+## To Do and Grocery lists
 
-Microsoft To Do is optional and is connected through Microsoft Graph using an explicit device authorization flow.
-
-Dash-Go may request authorization, read available task-list information during setup, and synchronize the list that the administrator maps to Dash-Go. Relevant task titles, completion state, and task changes are sent to or received from Microsoft only when that connection is configured.
-
-Dash-Go keeps the household task experience usable when Microsoft To Do is disconnected. Remote changes wait for a later successful sync rather than replacing local household workflows with an error screen.
-
-Disconnecting Microsoft To Do stops future synchronization. It does not silently delete local Dash-Go task history, grocery-memory suggestions, or household app data.
+To Do and Grocery lists are local to the dashboard and make no outside connection. Dash-Go 2.0.1 removed the optional Microsoft To Do synchronization (Microsoft is retiring the To Do apps on 30 June 2027): Dash-Go no longer contacts `login.microsoftonline.com` or `graph.microsoft.com`. On the first start after the update, a list that was synchronized with Microsoft becomes a local list with the items the dashboard last held, and the saved Microsoft sign-in is deleted from the device.
 
 ## Notifications through Apprise-Go
 

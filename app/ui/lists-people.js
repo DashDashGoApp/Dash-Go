@@ -1,6 +1,6 @@
 // lists-people.js — local household responsibility for To Do and Grocery.
-// This module is loaded only with Lists. It never changes Microsoft payloads;
-// the server stores dashgoAssignment alongside the local cache record.
+// This module is loaded only with Lists; the server stores dashgoAssignment
+// alongside the local cache record.
 (function(){
   const api=window.DashGoLists;if(!api)return;
   const state=api.state;
@@ -24,10 +24,6 @@
     return assignedID(task)===filter;
   }
   function hasAssignmentUI(){ return activePeople().length>0||state.tasks.some(task=>!!assignedID(task)); }
-  function usesMicrosoftTaskSync(){
-    const list=state.lists.find(item=>item&&item.id===state.active)||{};
-    return !!(state.status&&state.status.syncActive&&list.origin==="microsoft");
-  }
 
   function tapButton(label,className,handler){
     const node=document.createElement("button");node.type="button";node.className=className;node.textContent=label;bindTap(node,handler);return node;
@@ -65,10 +61,9 @@
   function choosePerson(task){
     if(state.prompt)return Promise.resolve(undefined);
     return new Promise(resolve=>{
-      const root=$("listsapp")||document.body,wrap=document.createElement("div"),panel=document.createElement("section"),title=document.createElement("div"),detail=document.createElement("div"),choices=document.createElement("div");
+      const root=$("listsapp")||document.body,wrap=document.createElement("div"),panel=document.createElement("section"),title=document.createElement("div"),choices=document.createElement("div");
       wrap.className="lists-modal-backdrop";wrap.setAttribute("role","presentation");panel.className="lists-prompt lists-person-picker lists-modal";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-label",`Choose responsibility for ${task.title||"item"}`);
       title.className="lists-prompt-label";title.textContent=`Who is responsible for “${task.title||"this item"}”?`;
-      detail.className="lists-prompt-detail";detail.textContent="Responsibility stays on Dash-Go and does not change Microsoft To Do.";
       choices.className="lists-person-choice-grid";
       let entry;const select=id=>closePicker(entry,id);const cancel=()=>closePicker(entry,undefined);
       choices.appendChild(tapButton("Anyone","lists-person-choice"+(!assignedID(task)?" on":""),()=>select("")));
@@ -78,7 +73,6 @@
       entry={wrap,onKey,closed:false,resolve};state.prompt=entry;$("listsapp")?.classList.add("compose-open");document.addEventListener("keydown",onKey,true);
       wrap.addEventListener("pointerdown",event=>{if(event.target===wrap)event.preventDefault();});
       panel.appendChild(title);
-      if(usesMicrosoftTaskSync())panel.appendChild(detail);
       panel.append(choices,actions);wrap.appendChild(panel);root.appendChild(wrap);requestAnimationFrame(()=>choices.querySelector("button")?.focus?.());
     });
   }

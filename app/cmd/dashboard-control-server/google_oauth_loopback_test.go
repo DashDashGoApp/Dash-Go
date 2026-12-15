@@ -37,18 +37,37 @@ func TestGoogleOAuthLoopbackWaitReceivesMatchingCallback(t *testing.T) {
 	}()
 	callback := "http://" + listener.Addr().String() + "/?code=authorization-code&state=expected"
 	deadline := time.Now().Add(loopbackTestPollDeadline)
+	var out struct {
+		code string
+		err  error
+	}
+	// The wait returns as soon as its handler has the code, and closing the
+	// server can then cut that same request's response short; every retry is
+	// refused by the closed listener. So the waiter's result, not the client's
+	// response, is what proves the callback arrived.
+poll:
 	for {
+		select {
+		case out = <-result:
+			break poll
+		default:
+		}
 		response, requestErr := http.Get(callback)
 		if requestErr == nil {
 			_ = response.Body.Close()
+			out = <-result
 			break
 		}
 		if time.Now().After(deadline) {
+			select {
+			case out = <-result:
+				break poll
+			default:
+			}
 			t.Fatalf("loopback callback never became available: %v", requestErr)
 		}
 		time.Sleep(time.Millisecond)
 	}
-	out := <-result
 	if out.err != nil || out.code != "authorization-code" {
 		t.Fatalf("loopback result=%q err=%v", out.code, out.err)
 	}

@@ -6,13 +6,13 @@ ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 INSTALL="$ROOT/../installer/install.sh"
 [ -f "$INSTALL" ] || { echo "FAIL: installer missing: $INSTALL" >&2; exit 1; }
 bash -n "$INSTALL"
-menu="$(awk '/echo "  INSTALL & UPDATE"/{capture=1} capture{print} /read -rp "  Choose \[1-25, q=exit; Enter=/{exit}' "$INSTALL")"
+menu="$(awk '/echo "  INSTALL & UPDATE"/{capture=1} capture{print} /read -rp "  Choose \[1-24, q=exit; Enter=/{exit}' "$INSTALL")"
 [ -n "$menu" ] || { echo 'FAIL: top-level installer menu was not found' >&2; exit 1; }
 
 expected_names=(
   OPT_FULL OPT_UPDATE OPT_UPDATE_RECONFIGURE OPT_RECONFIGURE
   OPT_WEATHER_DISPLAY OPT_WEATHER_SOURCES OPT_RADAR OPT_CALENDARS OPT_ICAL
-  OPT_VDIR OPT_MESSAGES OPT_TODO OPT_THEME OPT_SEASONAL OPT_PIN OPT_SERVICE
+  OPT_VDIR OPT_MESSAGES OPT_THEME OPT_SEASONAL OPT_PIN OPT_SERVICE
   OPT_SSH OPT_DOCTOR OPT_TOUR OPT_DEMO OPT_CUSTOM OPT_NOTIFICATIONS
   OPT_TERMINAL OPT_REMOVE OPT_EXIT
 )
@@ -32,13 +32,13 @@ for name in "${expected_names[@]}"; do
 done
 
 for required in \
-  'OPT_PIN=15' \
-  'OPT_SERVICE=16' \
-  'OPT_SSH=17' \
-  'OPT_NOTIFICATIONS=22' \
-  'OPT_TERMINAL=23' \
-  'OPT_REMOVE=24' \
-  'OPT_EXIT=25' \
+  'OPT_PIN=14' \
+  'OPT_SERVICE=15' \
+  'OPT_SSH=16' \
+  'OPT_NOTIFICATIONS=21' \
+  'OPT_TERMINAL=22' \
+  'OPT_REMOVE=23' \
+  'OPT_EXIT=24' \
   '  "$OPT_PIN") DO_PIN=1;;' \
   '  "$OPT_SERVICE") DO_SERVICE=1;;' \
   '  "$OPT_SSH") DO_SSH=1;;' \

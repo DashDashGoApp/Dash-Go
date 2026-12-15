@@ -2328,15 +2328,6 @@ fi
 # This catches captive portals, auth failures, and HTML error pages served with
 # HTTP 200 — all of which otherwise look like a successful non-empty download.
 
-# --- Apps: local Lists default + optional Microsoft To Do setup ----------------
-valid_microsoft_client_id(){
-  printf '%s' "${1:-}" | grep -Eq '^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$'
-}
-write_todo_app_settings(){
-  local sync_mode="$1" client_id="${2:-}"
-  installer_cli --installer-todo-settings --file "$SETTINGS_FILE" --mode "$sync_mode" --client-id "$client_id"
-}
-
 # beta.37 retires app-visibility switches. The app shells are permanently
 # present; this one-time update cleanup removes legacy switches and repairs only
 # empty To Do/Grocery slot mappings. It preserves valid mappings, task data,
@@ -2346,320 +2337,6 @@ normalize_app_visibility_preferences(){
   installer_cli --installer-normalize-app-visibility --settings "$settings_path" --config-local "$local_path" ||     warn "Dash-Go could not normalize older app-visibility settings. Choose Update the app and try again."
 }
 
-todo_azure_cli_supported_architecture(){
-  # Microsoft documents supported Azure CLI apt packages for amd64 and arm64.
-  # Do not offer a package-repository install on a 32-bit Pi/armhf image that
-  # cannot receive the documented package; the existing client-ID path remains
-  # the safe fallback in that case.
-  local arch
-  arch="$(dpkg --print-architecture 2>/dev/null || true)"
-  case "$arch" in
-    amd64|arm64) printf '%s\n' "$arch"; return 0 ;;
-  esac
-  return 1
-}
-todo_azure_cli_repository_suite(){
-  # The installer already loaded /etc/os-release into OS_CODENAME. Fall back to
-  # lsb_release only when that value is unavailable. Keep the set explicit so
-  # a future or unusual distribution does not receive an unreviewed repo entry.
-  # Azure CLI currently documents Debian 11/Bullseye and Debian 12/Bookworm
-  # packages, not a Debian 13/Trixie suite. Debian Trixie is intentionally
-  # mapped to the compatible Bookworm package suite here; this is not a claim
-  # that Microsoft publishes or supports a native Trixie repository.
-  local suite="${OS_CODENAME:-}"
-  if [ -z "$suite" ] && command -v lsb_release >/dev/null 2>&1; then
-    suite="$(lsb_release -cs 2>/dev/null || true)"
-  fi
-  case "$suite" in
-    trixie) printf '%s\n' bookworm; return 0 ;;
-    bullseye|bookworm|jammy|noble) printf '%s\n' "$suite"; return 0 ;;
-  esac
-  return 1
-}
-install_azure_cli_for_todo_registration(){
-  # Explicit, one-time installer action for the advanced private-registration
-  # path. It is never run by normal install/update/repair flows. The package
-  # remains installed only after a user confirms; Dash-Go runtime itself never
-  # invokes az or receives app-management permissions.
-  (
-    umask 077
-    if command -v az >/dev/null 2>&1; then return 0; fi
-
-    local todo_arch todo_suite todo_choice todo_sudo
-    todo_arch="$(todo_azure_cli_supported_architecture 2>/dev/null || true)"
-    if [ -z "$todo_arch" ]; then
-      local reported_arch
-      reported_arch="$(dpkg --print-architecture 2>/dev/null || uname -m 2>/dev/null || echo unknown)"
-      warn "Azure CLI is not installed, and Dash-Go cannot safely install it on architecture: $reported_arch"
-      warn "The documented Azure CLI apt packages are amd64/arm64; this commonly affects 32-bit Raspberry Pi images."
-      warn "Use Microsoft To Do / Graph setup with a client ID created on another computer, or choose the registration guide."
-      return 2
-    fi
-    if ! command -v apt-get >/dev/null 2>&1; then
-      warn "Azure CLI is not installed and this device does not provide apt-get."
-      warn "Use an existing private client ID or create the app on another computer."
-      return 2
-    fi
-    todo_suite="$(todo_azure_cli_repository_suite 2>/dev/null || true)"
-    if [ -z "$todo_suite" ]; then
-      warn "Azure CLI automatic install is offered only for reviewed Debian/Ubuntu bases (bullseye, bookworm, trixie via bookworm fallback, jammy, noble)."
-      warn "This device reports codename: ${OS_CODENAME:-unknown}. Use an existing private client ID or the guide."
-      return 2
-    fi
-
-    echo "Azure CLI is not installed. It is needed only for this one-time private app registration."
-    if [ "${OS_CODENAME:-}" = "trixie" ] && [ "$todo_suite" = "bookworm" ]; then
-      echo "Debian 13/Trixie uses the Azure CLI Debian 12/Bookworm package suite because Microsoft does not currently publish a native Trixie suite."
-    fi
-    echo "Installing it adds Microsoft's signed Azure CLI apt source and installs the azure-cli package."
-    echo "It will remain installed afterward for future private-registration maintenance; Dash-Go itself will not use it at runtime."
-    read -rp "  Install Azure CLI now? [y/N]: " todo_choice
-    case "${todo_choice:-}" in
-      y|Y|yes|YES) ;;
-      *) echo "Azure CLI installation cancelled; local Lists remain unchanged."; return 2 ;;
-    esac
-
-    todo_sudo="${SUDO:-sudo}"
-    if ! "$todo_sudo" -v; then
-      warn "Administrator authorization was not granted. Azure CLI was not installed."
-      return 1
-    fi
-
-    local todo_tmp todo_key_asc todo_key_gpg todo_keyring todo_source todo_source_tmp todo_source_backup
-    local todo_source_created=0 todo_source_updated=0 todo_key_created=0 todo_install_ok=0
-    todo_keyring="${TODO_AZURE_CLI_KEYRING:-/etc/apt/keyrings/dash-go-azure-cli.gpg}"
-    todo_source="${TODO_AZURE_CLI_SOURCE_FILE:-/etc/apt/sources.list.d/dash-go-azure-cli.sources}"
-    todo_tmp="$(mktemp -d "${TMPDIR:-/tmp}/dash-go-azure-cli.XXXXXX")" || { warn "Could not create a temporary Azure CLI installer workspace."; return 1; }
-    todo_key_asc="$todo_tmp/microsoft.asc"
-    todo_key_gpg="$todo_tmp/microsoft.gpg"
-    todo_source_tmp="$todo_tmp/azure-cli.sources"
-    todo_source_backup="$todo_tmp/azure-cli.sources.previous"
-    todo_azure_cli_cleanup(){
-      if [ "$todo_install_ok" != "1" ]; then
-        if [ "$todo_source_created" = "1" ]; then
-          "$todo_sudo" rm -f "$todo_source" >/dev/null 2>&1 || true
-        elif [ "$todo_source_updated" = "1" ] && [ -f "$todo_source_backup" ]; then
-          "$todo_sudo" install -m 0644 "$todo_source_backup" "$todo_source" >/dev/null 2>&1 || true
-        fi
-        [ "$todo_key_created" = "1" ] && "$todo_sudo" rm -f "$todo_keyring" >/dev/null 2>&1 || true
-      fi
-      rm -rf "$todo_tmp"
-    }
-    trap todo_azure_cli_cleanup EXIT HUP INT TERM
-
-    cat > "$todo_source_tmp" <<TODO_AZURE_CLI_SOURCE
-Types: deb
-URIs: https://packages.microsoft.com/repos/azure-cli/
-Suites: $todo_suite
-Components: main
-Architectures: $todo_arch
-Signed-By: $todo_keyring
-TODO_AZURE_CLI_SOURCE
-    # Repair beta.48's stale Trixie source before the first apt refresh. An
-    # unsupported Suite: trixie entry can itself make that refresh fail, which
-    # would otherwise prevent this fallback from ever being applied.
-    if [ -f "$todo_source" ]; then
-      if ! grep -Fq 'https://packages.microsoft.com/repos/azure-cli/' "$todo_source"; then
-        warn "Refusing to overwrite an existing non-Azure CLI source file: $todo_source"
-        return 1
-      fi
-      if [ "${OS_CODENAME:-}" = "trixie" ] && grep -Fqx 'Suites: trixie' "$todo_source"; then
-        "$todo_sudo" cp "$todo_source" "$todo_source_backup" || return 1
-        "$todo_sudo" install -m 0644 "$todo_source_tmp" "$todo_source" || return 1
-        todo_source_updated=1
-      fi
-    fi
-
-    if ! apt_managed_as "$todo_sudo" update; then
-      warn "Could not refresh apt before Azure CLI installation. Any temporary Azure CLI source/key changes were rolled back."
-      return 1
-    fi
-    if ! apt_managed_as "$todo_sudo" install -y apt-transport-https ca-certificates curl gnupg lsb-release; then
-      warn "Could not install Azure CLI prerequisites. No Dash-Go settings changed."
-      return 1
-    fi
-    if ! curl --fail --silent --show-error --location https://packages.microsoft.com/keys/microsoft.asc -o "$todo_key_asc"; then
-      warn "Could not download Microsoft's Azure CLI signing key. No Dash-Go settings changed."
-      return 1
-    fi
-    if ! gpg --dearmor < "$todo_key_asc" > "$todo_key_gpg"; then
-      warn "Could not prepare Microsoft's Azure CLI signing key. No Dash-Go settings changed."
-      return 1
-    fi
-    if [ ! -f "$todo_keyring" ]; then
-      "$todo_sudo" install -d -m 0755 "$(dirname "$todo_keyring")" || return 1
-      "$todo_sudo" install -m 0644 "$todo_key_gpg" "$todo_keyring" || return 1
-      todo_key_created=1
-    fi
-
-    if [ ! -f "$todo_source" ]; then
-      "$todo_sudo" install -d -m 0755 "$(dirname "$todo_source")" || return 1
-      "$todo_sudo" install -m 0644 "$todo_source_tmp" "$todo_source" || return 1
-      todo_source_created=1
-    fi
-
-    if ! apt_managed_as "$todo_sudo" update; then
-      warn "Could not refresh the Azure CLI package source. The temporary source/key changes were rolled back."
-      return 1
-    fi
-    if ! apt_managed_as "$todo_sudo" install -y azure-cli; then
-      warn "Azure CLI installation failed. The temporary source/key changes were rolled back."
-      return 1
-    fi
-    hash -r 2>/dev/null || true
-    if ! command -v az >/dev/null 2>&1; then
-      warn "Azure CLI package installation finished without an az command. No Dash-Go settings changed."
-      return 1
-    fi
-    if ! az version --only-show-errors >/dev/null 2>&1; then
-      warn "Azure CLI installed but did not pass its local version check. No Dash-Go settings changed."
-      return 1
-    fi
-    todo_install_ok=1
-    ok "Azure CLI installed for the optional private Microsoft app registration."
-    return 0
-  )
-}
-register_todo_private_app_with_azure_cli(){
-  # This path is deliberately opt-in and uses Azure CLI as the administrator's
-  # temporary bootstrap client. Dash-Go itself never receives app-management
-  # permissions, and no Azure CLI login state is retained after this action.
-  (
-    umask 077
-    if ! command -v az >/dev/null 2>&1; then
-      install_azure_cli_for_todo_registration
-      todo_az_install_status=$?
-      case "$todo_az_install_status" in
-        0) ;;
-        2) exit 0 ;;
-        *) exit 1 ;;
-      esac
-    fi
-    echo "This creates one private Microsoft Entra public-client registration in the tenant"
-    echo "of the Microsoft account you sign into with Azure CLI. No client secret is created."
-    echo "The signed-in account must be allowed to create app registrations in that tenant."
-    read -rp "  Type CREATE PRIVATE APP to continue [blank cancels]: " todo_create_confirm
-    if [ "${todo_create_confirm:-}" != "CREATE PRIVATE APP" ]; then
-      echo "Private app creation cancelled; local Lists remain unchanged."
-      exit 0
-    fi
-
-    todo_az_dir="$(mktemp -d "${TMPDIR:-/tmp}/dash-go-entra.XXXXXX")" || { warn "Could not create a temporary Azure CLI profile."; exit 1; }
-    trap 'rm -rf "$todo_az_dir"' EXIT HUP INT TERM
-    todo_manifest="$todo_az_dir/required-resource-accesses.json"
-    cat > "$todo_manifest" <<'TODO_AZ_MANIFEST'
-[
-  {
-    "resourceAppId": "00000003-0000-0000-c000-000000000000",
-    "resourceAccess": [
-      {
-        "id": "2219042f-cab5-40cc-b0d2-16b1540b4c5f",
-        "type": "Scope"
-      }
-    ]
-  }
-]
-TODO_AZ_MANIFEST
-
-    say "Private Microsoft To Do app registration"
-    echo "Azure CLI will show a device-code sign-in. Use the Entra account that should own this registration."
-    echo "A temporary Azure CLI profile is used and removed before this installer action ends."
-    if ! AZURE_CONFIG_DIR="$todo_az_dir" az login --use-device-code --allow-no-subscriptions --only-show-errors; then
-      warn "Azure CLI sign-in did not complete. Nothing changed in Dash-Go."
-      exit 1
-    fi
-
-    todo_app_name="Dash-Go To Do $(hostname 2>/dev/null || echo kiosk)"
-    if ! todo_client_id="$(AZURE_CONFIG_DIR="$todo_az_dir" az ad app create \
-      --display-name "$todo_app_name" \
-      --sign-in-audience AzureADandPersonalMicrosoftAccount \
-      --is-fallback-public-client true \
-      --required-resource-accesses "@$todo_manifest" \
-      --query appId --output tsv --only-show-errors)"; then
-      warn "Azure CLI could not create the private Entra app. The signed-in tenant may block app registration."
-      warn "Use the registration guide or an existing private client ID instead."
-      exit 1
-    fi
-    if ! valid_microsoft_client_id "$todo_client_id"; then
-      warn "Azure CLI did not return a valid Application (client) ID. Dash-Go settings were not changed."
-      exit 1
-    fi
-    if ! write_todo_app_settings microsoft "$todo_client_id"; then
-      warn "The private app was created, but Dash-Go could not save its client ID."
-      warn "Application (client) ID: $todo_client_id"
-      warn "Copy it and use Microsoft To Do / Graph setup after resolving the settings-file issue."
-      exit 1
-    fi
-    say "Microsoft To Do app registration complete"
-    ok "Your private Microsoft app was created and its application ID was saved in Dash-Go."
-    echo "   You do not need to copy the client ID or create a client secret."
-    echo
-    echo "   Next steps"
-    echo "   1. Choose 5 to return to the installer, then finish installation."
-    echo "   2. On the dashboard, open Dashboard Control > Settings > Lists / optional Microsoft To Do."
-    echo "   3. Select Link Microsoft account and complete the device-code sign-in on a phone or computer."
-    echo "   4. Refresh Microsoft lists, then choose the To Do and Grocery destinations you want to mirror."
-    echo
-    echo "   Local Lists remain write-first. Microsoft sync is optional and Azure CLI is not used by Dash-Go at runtime."
-  )
-}
-write_todo_app_registration_guide(){
-  local guide="$HOME/Dash-Go_Microsoft_To_Do_Setup.txt"
-  cat > "$guide" <<'TODO_APP_GUIDE'
-Dash-Go optional Microsoft To Do setup
-======================================
-
-Dash-Go Lists are local-first by default. This guide is only needed if you
-choose to mirror a local list with Microsoft To Do on your phone.
-
-Microsoft To Do / Graph setup choices
----------------------------
-1. Local To Do + Grocery only (recommended/default): no Microsoft account,
-   internet connection, or app registration is required.
-2. Use an existing private Application (client) ID that you registered.
-3. Create a private public-client registration through Azure CLI (advanced):
-   If `az` is missing, Microsoft To Do / Graph setup offers an explicit install action on supported
-   Debian/Ubuntu amd64 or arm64 systems. It adds Microsoft's signed Azure CLI
-   apt source only after confirmation. A 32-bit Raspberry Pi image is not
-   offered this package install because the documented package architectures do
-   not include armhf. The registration uses a temporary Azure CLI profile and
-   removes it after the action; Dash-Go does not keep its administrator session.
-
-Manual private-registration path
---------------------------------
-1. In Microsoft Entra admin center, create an App registration owned by you.
-2. Select accounts in any organizational directory and personal Microsoft
-   accounts.
-3. Under Authentication, enable Allow public client flows.
-4. Add Microsoft Graph delegated permissions:
-   - Tasks.ReadWrite
-   - offline_access
-   - openid
-   - profile
-5. Do not create or save a client secret. Dash-Go uses device-code sign-in.
-6. Copy the Application (client) ID.
-7. Re-run ~/install.sh, choose Microsoft To Do / Graph setup, then
-   choose Optional Microsoft To Do sync and enter that client ID. On the dashboard open Dashboard Control >
-   Lists / optional Microsoft To Do and choose Link Microsoft account. Complete
-   the code on the phone or computer signed into the same Microsoft To Do account.
-8. After linking, refresh Microsoft lists and map the To Do/Grocery icons to
-   the remote lists you want to mirror.
-
-Security boundary
------------------
-- Dash-Go runtime never receives Microsoft app-management permission such as
-  Application.ReadWrite.All. The advanced Azure CLI choice is a user-started,
-  temporary administrator action under the operator's own Microsoft account.
-  Azure CLI, when explicitly installed, remains a separate system package and
-  is not used by the Dash-Go runtime after registration.
-- The client ID is not secret. The Microsoft refresh token is written only by
-  the local dashboard control server to ~/.dashboard-todo.json with 0600 mode.
-- Local Lists remain available if Microsoft is offline, unlinked, or later
-  disabled. Choosing local-only pauses cloud sync without deleting local tasks.
-TODO_APP_GUIDE
-  chmod 600 "$guide" 2>/dev/null || true
-  ok "Microsoft To Do setup guide written to $guide"
-}
 refresh_holidays_for_installer(){
   local holiday_log="$LOG_DIR/holiday-refresh-install.log"
   mkdir -p "$LOG_DIR" 2>/dev/null || true
@@ -2669,60 +2346,6 @@ refresh_holidays_for_installer(){
   fi
   warn "Holiday calendar refresh failed (will retry via cron; details: $holiday_log)"
   return 1
-}
-
-configure_app_setup(){
-  while :; do
-    say "Microsoft To Do / Graph setup"
-    echo "Local To Do and Grocery are the default: they save on this device and"
-    echo "need neither a Microsoft account nor a network connection. Microsoft"
-    echo "To Do is optional and mirrors only after local writes are safely saved."
-    echo
-    echo "  1) Use local To Do + Grocery only  recommended/default"
-    echo "  2) Enable optional Microsoft To Do sync  enter a private client ID"
-    echo "  3) Create private Microsoft Graph app  Azure CLI registration (advanced)"
-    echo "  4) Microsoft Graph registration guide  write/show setup instructions"
-    echo "  5) Back to installer"
-    echo
-    read -rp "  Choose [1-5, Enter=5]: " app_choice
-    app_choice="${app_choice:-5}"
-    case "$app_choice" in
-      1)
-        if write_todo_app_settings local ""; then
-          ok "Local To Do and Grocery are active; local lists are the source of truth."
-        else
-          warn "Could not safely write local Lists settings."
-        fi
-        ;;
-      2)
-        echo "Microsoft To Do is opt-in. Keep a private public-client app registration"
-        echo "under your ownership; do not enter a client secret because Dash-Go never uses one."
-        echo "The dashboard will still save locally first and Microsoft remains a mirror."
-        read -rp "  Application (client) ID [blank cancels]: " todo_client_id
-        if [ -z "${todo_client_id:-}" ]; then
-          echo "No client ID entered; local Lists remain unchanged."
-        elif ! valid_microsoft_client_id "$todo_client_id"; then
-          warn "That does not look like an Application (client) ID UUID. Nothing changed."
-        elif write_todo_app_settings microsoft "$todo_client_id"; then
-          ok "Optional Microsoft To Do sync is prepared."
-          echo "   Next: Dashboard Control > Settings > Lists / optional Microsoft To Do > Link Microsoft account."
-          echo "   Then refresh Microsoft lists and map each launcher icon as desired."
-        else
-          warn "Could not safely write Microsoft To Do settings."
-        fi
-        ;;
-      3)
-        register_todo_private_app_with_azure_cli || true
-        ;;
-      4)
-        write_todo_app_registration_guide
-        echo
-        sed -n '1,260p' "$HOME/Dash-Go_Microsoft_To_Do_Setup.txt"
-        ;;
-      5|q|Q|quit|Quit|exit|Exit) return 0;;
-      *) warn "Choose 1, 2, 3, 4, or 5.";;
-    esac
-  done
 }
 
 validate_download(){
@@ -4804,7 +4427,7 @@ make_repair_backup(){
   # keys, and Control PIN settings must survive a repair or archive restore.
   for f in .dashboard-update.env .dashboard-update-profile.json .dashboard-control.env \
            .dashboard-weather.env .dashboard-message.env .dashboard-radar.env \
-           .dashboard-todo.json .dashboard-default-calendars .dashboard-disabled-calendars; do
+           .dashboard-default-calendars .dashboard-disabled-calendars; do
     [ -f "$HOME/$f" ] && cp -p "$HOME/$f" "$tmp/home/$f" 2>/dev/null || true
   done
   if [ -f "$HOME/.config/dash-go/apprise/routes.json" ]; then
@@ -4821,7 +4444,7 @@ make_repair_backup(){
   "created": "$(date -Is 2>/dev/null || date)",
   "version": "$(cat "$DASH/VERSION" 2>/dev/null || echo unknown)",
   "target": "${REPAIR_TARGET:-latest}",
-  "contents": ["config including local To Do/Grocery caches", "calendars", "VERSION", "manifest.json", "calendar preference files", "dashboard environment credentials, Microsoft To Do token, and PIN configuration", "optional Dash-Go system wiring snapshot"]
+  "contents": ["config including local To Do/Grocery caches", "calendars", "VERSION", "manifest.json", "calendar preference files", "dashboard environment credentials and PIN configuration", "optional Dash-Go system wiring snapshot"]
 }
 EOFREPAIRBACKUP
   if ( umask 077; cd "$tmp" && tar -czf "$backup" . ); then
@@ -4883,7 +4506,7 @@ restore_repair_user_data(){
       cp -p "$tmp/home/$f" "$HOME/$f" 2>/dev/null || true
     fi
   done
-  for f in .dashboard-update.env .dashboard-update-profile.json .dashboard-control.env .dashboard-weather.env .dashboard-message.env .dashboard-radar.env .dashboard-todo.json; do
+  for f in .dashboard-update.env .dashboard-update-profile.json .dashboard-control.env .dashboard-weather.env .dashboard-message.env .dashboard-radar.env; do
     if [ -f "$tmp/home/$f" ]; then
       cp -p "$tmp/home/$f" "$HOME/$f" 2>/dev/null || true
       chmod 600 "$HOME/$f" 2>/dev/null || true
@@ -4968,7 +4591,7 @@ repair_restore_missing_from_tar(){
     cp -a "$tmp/dashboard/config/todo/." "$CONFIG_DIR/todo/" 2>/dev/null || true
     repair_log "fallback local Lists restored: config/todo"
   fi
-  for f in .dashboard-update.env .dashboard-update-profile.json .dashboard-control.env .dashboard-weather.env .dashboard-message.env .dashboard-radar.env .dashboard-todo.json; do
+  for f in .dashboard-update.env .dashboard-update-profile.json .dashboard-control.env .dashboard-weather.env .dashboard-message.env .dashboard-radar.env; do
     if [ -f "$tmp/home/$f" ] && [ ! -f "$HOME/$f" ]; then
       cp -p "$tmp/home/$f" "$HOME/$f" 2>/dev/null || true
       chmod 600 "$HOME/$f" 2>/dev/null || true
@@ -5113,7 +4736,7 @@ restore_from_directory(){
   for f in .dashboard-default-calendars .dashboard-disabled-calendars; do
     [ -f "$src/home/$f" ] && cp -p "$src/home/$f" "$HOME/$f" 2>/dev/null || true
   done
-  for f in .dashboard-update.env .dashboard-update-profile.json .dashboard-control.env .dashboard-weather.env .dashboard-message.env .dashboard-radar.env .dashboard-todo.json; do
+  for f in .dashboard-update.env .dashboard-update-profile.json .dashboard-control.env .dashboard-weather.env .dashboard-message.env .dashboard-radar.env; do
     if [ -f "$src/home/$f" ]; then
       cp -p "$src/home/$f" "$HOME/$f" 2>/dev/null || true
       chmod 600 "$HOME/$f" 2>/dev/null || true
@@ -5668,22 +5291,21 @@ OPT_CALENDARS=8
 OPT_ICAL=9
 OPT_VDIR=10
 OPT_MESSAGES=11
-OPT_TODO=12
-OPT_THEME=13
-OPT_SEASONAL=14
-OPT_PIN=15
-OPT_SERVICE=16
-OPT_SSH=17
-OPT_DOCTOR=18
-OPT_TOUR=19
-OPT_DEMO=20
-OPT_CUSTOM=21
-OPT_NOTIFICATIONS=22
-OPT_TERMINAL=23
-OPT_REMOVE=24
-OPT_EXIT=25
+OPT_THEME=12
+OPT_SEASONAL=13
+OPT_PIN=14
+OPT_SERVICE=15
+OPT_SSH=16
+OPT_DOCTOR=17
+OPT_TOUR=18
+OPT_DEMO=19
+OPT_CUSTOM=20
+OPT_NOTIFICATIONS=21
+OPT_TERMINAL=22
+OPT_REMOVE=23
+OPT_EXIT=24
 
-DO_SYSTEM=0 DO_PKGS=0 DO_FILES=0 DO_FONTS=0 DO_CUSTOM=0 DO_WEATHER=0 DO_RADAR=0 DO_WEATHER_DISPLAY=0 DO_MESSAGE_SOURCES=0 DO_APP_SETUP=0 DO_ICAL=0 DO_VDIR=0 DO_SERVICE=0 DO_AUTOLOGIN=0 DO_AUTOSTART=0 DO_CALENDARS=0 DO_PIN=0 DO_SSH=0 DOC_AT_END=0 DO_DEMO=0
+DO_SYSTEM=0 DO_PKGS=0 DO_FILES=0 DO_FONTS=0 DO_CUSTOM=0 DO_WEATHER=0 DO_RADAR=0 DO_WEATHER_DISPLAY=0 DO_MESSAGE_SOURCES=0 DO_ICAL=0 DO_VDIR=0 DO_SERVICE=0 DO_AUTOLOGIN=0 DO_AUTOSTART=0 DO_CALENDARS=0 DO_PIN=0 DO_SSH=0 DOC_AT_END=0 DO_DEMO=0
 EXPRESS_MODE=0
 MODE=""
 # Detect whether this looks like a first install and default accordingly.
@@ -5747,7 +5369,6 @@ installer_selected_tasks(){
   [ "$DO_WEATHER" = 1 ] && printf '%s\n' "Weather source configuration"
   [ "$DO_RADAR" = 1 ] && printf '%s\n' "Weather radar provider"
   [ "$DO_MESSAGE_SOURCES" = 1 ] && printf '%s\n' "Message sources"
-  [ "$DO_APP_SETUP" = 1 ] && printf '%s\n' "Microsoft To Do setup"
   [ "$DO_CALENDARS" = 1 ] && printf '%s\n' "Built-in/default calendars"
   [ "$DO_ICAL" = 1 ] && printf '%s\n' "Add a read-only calendar link"
   [ "$DO_VDIR" = 1 ] && printf '%s\n' "Connect a personal calendar (view-only or two-way)"
@@ -5777,7 +5398,6 @@ while [ -z "$MODE" ]; do
   printf '  %2s) %-28s %s\n' "$OPT_ICAL" "Read-only calendar link" "show events only; Dash-Go can never change that calendar"
   printf '  %2s) %-28s %s\n' "$OPT_VDIR" "Personal calendar sync" "secure sign-in; choose view-only or two-way sync"
   printf '  %2s) %-28s %s\n' "$OPT_MESSAGES" "Message sources" "quotes, jokes, facts, prompts, API refresh"
-  printf '  %2s) %-28s %s\n' "$OPT_TODO" "Microsoft To Do" "connect a Microsoft account for shared to-do lists (guided)"
   printf '  %2s) %-28s %s\n' "$OPT_THEME" "Theme" "pick from built-in color schemes"
   printf '  %2s) %-28s %s\n' "$OPT_SEASONAL" "Seasonal themes" "holiday auto-theming on or off"
   echo
@@ -5800,12 +5420,12 @@ while [ -z "$MODE" ]; do
   printf '  %2s) %-28s %s\n' "$OPT_REMOVE" "Remove Dash-Go" "uninstall from this device — offers to save a backup first"
   printf '  %2s) %-28s %s\n' "$OPT_EXIT" "Exit installer" "close without changing anything"
   echo
-  read -rp "  Choose [1-25, q=exit; Enter=$DEFMODE]: " MODE
+  read -rp "  Choose [1-24, q=exit; Enter=$DEFMODE]: " MODE
   MODE="$(normalize_menu_choice "${MODE:-$DEFMODE}")"
 
 case "$MODE" in
     q|Q|quit|exit) ok "installer closed without making changes"; exit 0 ;;
-    [1-9]|1[0-9]|2[0-5]) : ;;
+    [1-9]|1[0-9]|2[0-4]) : ;;
     *) warn "Choose a listed action or q to exit."; MODE="" ;;
   esac
 done
@@ -5827,7 +5447,6 @@ custom_questionnaire(){
     "Weather source configuration (guided provider menu)"
     "Weather radar provider (on-demand; no background polling)"
     "Message sources (quotes, jokes, facts, prompts)"
-    "Microsoft To Do / Graph setup"
     "Built-in/default calendars"
     "Add a read-only calendar link"
     "Connect a personal calendar (view-only or two-way)"
@@ -5841,7 +5460,7 @@ custom_questionnaire(){
   local index=0 answer total=${#task_labels[@]}
   # This questionnaire is deliberately stateful: b revisits and replaces the
   # previous answer instead of leaving a stale "yes" selected behind.
-  DO_SYSTEM=0 DO_PKGS=0 DO_FILES=0 DO_FONTS=0 DO_CUSTOM=0 DO_WEATHER=0 DO_RADAR=0 DO_WEATHER_DISPLAY=0 DO_MESSAGE_SOURCES=0 DO_APP_SETUP=0 DO_ICAL=0 DO_VDIR=0 DO_SERVICE=0 DO_AUTOLOGIN=0 DO_AUTOSTART=0 DO_CALENDARS=0 DO_PIN=0 DO_SSH=0 DOC_AT_END=0
+  DO_SYSTEM=0 DO_PKGS=0 DO_FILES=0 DO_FONTS=0 DO_CUSTOM=0 DO_WEATHER=0 DO_RADAR=0 DO_WEATHER_DISPLAY=0 DO_MESSAGE_SOURCES=0 DO_ICAL=0 DO_VDIR=0 DO_SERVICE=0 DO_AUTOLOGIN=0 DO_AUTOSTART=0 DO_CALENDARS=0 DO_PIN=0 DO_SSH=0 DOC_AT_END=0
   echo "Custom mode — choose the tasks you want. Type y or n; b goes back; q returns to the menu without selecting anything."
   while [ "$index" -lt "$total" ]; do
     read -rp "  [$((index+1))/$total] ${task_labels[$index]}? [y/N, b=back, q=cancel] " answer || return 2
@@ -5872,15 +5491,14 @@ custom_questionnaire(){
       5) DO_WEATHER=1;;
       6) DO_RADAR=1;;
       7) DO_MESSAGE_SOURCES=1;;
-      8) DO_APP_SETUP=1;;
-      9) DO_CALENDARS=1;;
-      10) DO_ICAL=1;;
-      11) DO_VDIR=1;;
-      12) DO_PIN=1;;
-      13) DO_SERVICE=1;;
-      14) DO_AUTOLOGIN=1; DO_AUTOSTART=1;;
-      15) DO_SSH=1;;
-      16) DOC_AT_END=1;;
+      8) DO_CALENDARS=1;;
+      9) DO_ICAL=1;;
+      10) DO_VDIR=1;;
+      11) DO_PIN=1;;
+      12) DO_SERVICE=1;;
+      13) DO_AUTOLOGIN=1; DO_AUTOSTART=1;;
+      14) DO_SSH=1;;
+      15) DOC_AT_END=1;;
     esac
   done
   return 0
@@ -5907,7 +5525,6 @@ case "$MODE" in
   "$OPT_ICAL") DO_ICAL=1;;
   "$OPT_VDIR") DO_VDIR=1;;
   "$OPT_MESSAGES") DO_MESSAGE_SOURCES=1;;
-  "$OPT_TODO") DO_APP_SETUP=1;;
   "$OPT_THEME") # Theme-only: hand off to the deployed set-theme.sh (interactive) and exit.
      if [ -x "$BIN_DIR/set-theme.sh" ]; then
        "$BIN_DIR/set-theme.sh"
@@ -5982,8 +5599,8 @@ case "$MODE" in
 
  HOUSEHOLD TOOLS
    * Local To Do, Grocery, Routines, Chore Wheel, Maintenance, Family Board,
-     and People remain useful offline. Microsoft To Do and notifications are
-     opt-in enhancements, never required for normal household use.
+     and People work offline on this device. Phone/email notifications are an
+     opt-in enhancement, never required for normal household use.
 
  MAINTENANCE
    * Update the app keeps your saved settings/calendars. Doctor explains
@@ -6036,7 +5653,7 @@ esac
 # The Go control-server helper owns installer JSON, PIN, and geocoding writes.
 # A focused first-run/custom selection might otherwise reach those prompts before
 # a payload exists, so transparently add the safe app-file refresh it requires.
-if [ "$DO_FILES" != "1" ] && { [ "$DO_CUSTOM" = "1" ] || [ "$DO_WEATHER_DISPLAY" = "1" ] || [ "$DO_WEATHER" = "1" ] || [ "$DO_RADAR" = "1" ] || [ "$DO_MESSAGE_SOURCES" = "1" ] || [ "$DO_APP_SETUP" = "1" ] || [ "$DO_PIN" = "1" ] || [ "$DO_VDIR" = "1" ]; }; then
+if [ "$DO_FILES" != "1" ] && { [ "$DO_CUSTOM" = "1" ] || [ "$DO_WEATHER_DISPLAY" = "1" ] || [ "$DO_WEATHER" = "1" ] || [ "$DO_RADAR" = "1" ] || [ "$DO_MESSAGE_SOURCES" = "1" ] || [ "$DO_PIN" = "1" ] || [ "$DO_VDIR" = "1" ]; }; then
   if [ ! -x "$BIN_DIR/dashboard-control-server" ]; then
     warn "This setup choice needs the current Dash-Go helper. Enabling Update the app first; your existing settings and calendars will be kept."
     DO_FILES=1
@@ -7397,10 +7014,6 @@ if [ "$DO_MESSAGE_SOURCES" = "1" ]; then
   prompt_message_sources
 fi
 
-if [ "$DO_APP_SETUP" = "1" ]; then
-  configure_app_setup
-fi
-
 # ---------------------------------------------------------------------
 # Permissions + initial calendar data (always — cheap and idempotent).
 say "Permissions"
@@ -8005,7 +7618,7 @@ fi  # end DO_SSH
 # ---------------------------------------------------------------------
 # If we updated what surf displays (app files) or the device settings,
 # restart the running kiosk so the changes appear now without a manual reboot.
-if [ "$APP_FILES_OK" = "1" ] || [ "$DO_CUSTOM" = "1" ] || [ "$DO_WEATHER" = "1" ] || [ "$DO_RADAR" = "1" ] || [ "$DO_WEATHER_DISPLAY" = "1" ] || [ "$DO_MESSAGE_SOURCES" = "1" ] || [ "$DO_APP_SETUP" = "1" ] || [ "$DEMO_MODE_OK" = "1" ]; then
+if [ "$APP_FILES_OK" = "1" ] || [ "$DO_CUSTOM" = "1" ] || [ "$DO_WEATHER" = "1" ] || [ "$DO_RADAR" = "1" ] || [ "$DO_WEATHER_DISPLAY" = "1" ] || [ "$DO_MESSAGE_SOURCES" = "1" ] || [ "$DEMO_MODE_OK" = "1" ]; then
   restart_kiosk
 fi
 
@@ -8101,7 +7714,6 @@ fi
 [ "$DO_WEATHER" = "1" ] && echo "   * Weather providers updated."
 [ "$DO_RADAR" = "1" ] && echo "   * Weather radar provider updated (on-demand only)."
 [ "$DO_MESSAGE_SOURCES" = "1" ] && echo "   * Message sources checked/updated."
-[ "$DO_APP_SETUP" = "1" ] && echo "   * Microsoft To Do / Graph setup updated; local Lists remain the default source."
 if [ "$DO_DEMO" = "1" ] && [ "$DEMO_MODE_OK" = "1" ]; then
   echo "   * Demo Mode enabled — the screen shows Chicago sample data and a DEMO MODE badge."
 elif [ "$DO_DEMO" = "1" ]; then

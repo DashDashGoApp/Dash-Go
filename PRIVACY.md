@@ -26,7 +26,7 @@ Dash-Go can store the following information locally, depending on enabled featur
 - Private Family Message Board records and personal-inbox PIN verifiers.
 - Local weather, map, radar, message, and provider-backoff caches.
 - Operational data such as update status, health checks, action history, and troubleshooting logs.
-- Optional integration settings and secrets, such as calendar credentials, provider API keys, Microsoft authorization data, and notification routes.
+- Optional integration settings and secrets, such as calendar credentials, provider API keys, and notification routes.
 
 Sensitive settings and secrets are kept outside browser-served dashboard content and use owner-only local file permissions where Dash-Go manages those files.
 
@@ -38,12 +38,11 @@ Dash-Go does not include a mechanism to sell household data, use it for advertis
 
 ## Optional network connections
 
-An administrator may enable optional services for calendars, tasks, weather, maps, radar, notifications, online message content, and font downloads.
+An administrator may enable optional services for calendars, weather, maps, radar, notifications, online message content, and font downloads.
 
 When an optional service is enabled, the relevant provider may receive information needed to fulfill that request. Examples include:
 
 - Calendar feed URLs or CalDAV credentials and calendar data.
-- Microsoft authorization information and task-list changes.
 - Location coordinates for weather, air quality, radar, map, or geocoding requests.
 - Event location text when geocoding or a map preview is requested.
 - API keys supplied for a selected provider.

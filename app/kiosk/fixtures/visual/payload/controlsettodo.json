@@ -1,5 +1,5 @@
 {
-  "_note": "F22m: the Settings page's LISTS card (control-todo.js) in its UNLINKED state. Synthetic local lists only; Microsoft linking is Do-Not-Port (D31).",
+  "_note": "F22m: the Settings page's LISTS card (control-todo.js) (local lists only since 2.0.1). Synthetic local lists.",
   "state": "control",
   "status": {
     "wifi": {},
@@ -161,9 +161,6 @@
   },
   "todo": {
     "source": "local",
-    "state": "local",
-    "syncMode": "local",
-    "syncActive": false,
     "dashboardDock": false,
     "dashboardDockSlots": {
       "todo": true,

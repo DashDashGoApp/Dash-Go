@@ -47,7 +47,6 @@ function statusPayload(){
       {id:"local-grocery",displayName:"Grocery",origin:"local"},
     ],
     groceryMemory:[],
-    syncActive:false,
   };
 }
 function response(payload){return {ok:true,json:async()=>payload};}
@@ -62,7 +61,6 @@ const sandbox={
     const value=String(url);
     if(value==="/api/todo/status")return response(statusPayload());
     if(/\/api\/todo\/lists\/[^/]+\/tasks$/.test(value))return response({tasks:[]});
-    if(/\/api\/todo\/lists\/[^/]+\/sync$/.test(value))return response({inboundSync:{running:false}});
     throw new Error("unexpected Lists test request: "+value);
   },
 };

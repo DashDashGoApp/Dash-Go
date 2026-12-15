@@ -30,7 +30,7 @@ choose_menu(){
     MODE="$(normalize_menu_choice "${raw:-1}")"
     case "$MODE" in
       q|Q|quit|exit) printf 'exit\n'; return 0 ;;
-      [1-9]|1[0-9]|2[0-5]) printf '%s\n' "$MODE"; return 0 ;;
+      [1-9]|1[0-9]|2[0-4]) printf '%s\n' "$MODE"; return 0 ;;
       *) : ;;
     esac
   done

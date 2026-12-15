@@ -4,7 +4,7 @@
 //! * `renderFilters` paints for every lists slot, and the pill row appears only when
 //!   `hasAssignmentUI()` — an ACTIVE person exists or a task already carries an assignment.
 //! * `setAssignment` (`:88-106`) posts `{personId}` to `…/tasks/<id>/assignment` and paints
-//!   `<title> · Responsibility saved locally.`; the save is LOCAL, so no Microsoft payload moves.
+//!   `<title> · Responsibility saved locally.`.
 //! * A picker choice that equals the current assignment returns without a request (`:90`).
 use crate::kiosk::apps::lists::{Act, ListsApp};
 use crate::scene_build::lists_body::{Kind, Prompt};
@@ -21,12 +21,6 @@ impl Default for People {
 
 fn idx(tag: &str) -> Option<usize> { tag.split_once(':').and_then(|(_, n)| n.parse().ok()) }
 
-/// `usesMicrosoftTaskSync()` (`lists-people.js:27-30`) — the picker's note is painted only then.
-fn ms_sync(app: &ListsApp) -> bool {
-    let Some(status) = app.st.status.as_ref() else { return false };
-    status.sync_active && app.st.origin == "microsoft"
-}
-
 /// One responsibility hit. `None` when the tag is not a people control.
 pub fn tap(app: &mut ListsApp, tag: &str) -> Option<Act> {
     let (what, rest) = tag.split_once(':').unwrap_or((tag, ""));
@@ -40,9 +34,6 @@ pub fn tap(app: &mut ListsApp, tag: &str) -> Option<Act> {
             let task = app.st.tasks.get(i)?;
             let title = task.label().to_string();
             let mut p = Prompt::new(Kind::Users, format!("Who is responsible for \u{201c}{title}\u{201d}?"), "Cancel");
-            if ms_sync(app) {
-                p.detail = Some("Responsibility stays on Dash-Go and does not change Microsoft To Do.".into());
-            }
             p.selected = task.person_id.clone();
             p.task = Some(task.id.clone());
             app.st.prompt = Some(p);

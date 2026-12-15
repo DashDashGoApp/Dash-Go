@@ -10,23 +10,30 @@ The complete license texts named below are provided in `third_party_licenses/`.
 
 | Component | Version | License | Purpose |
 |---|---:|---|---|
-| `github.com/unraid/apprise-go` | `v0.2.6` | BSD 2-Clause | Optional household notification delivery |
-| `github.com/gomarkdown/markdown` | `v0.0.0-20260724235538-61af6e1e6971` | BSD 2-Clause | Markdown conversion used by Apprise-Go |
+| `github.com/unraid/apprise-go` | `v0.4.1` | BSD 2-Clause | Optional household notification delivery |
+| `github.com/Azure/go-amqp` | `v1.7.0` | MIT | AMQP 1.0 transport used by Apprise-Go |
+| `github.com/ProtonMail/go-crypto` | `v1.5.2` | BSD 3-Clause | OpenPGP support used by Apprise-Go |
+| `github.com/cloudflare/circl` | `v1.6.5` | BSD 3-Clause | Cryptographic primitives used by Apprise-Go's OpenPGP support |
+| `github.com/gomarkdown/markdown` | `v0.0.0-20261124143954-1814b856890d` | BSD 2-Clause | Markdown conversion used by Apprise-Go |
+| `github.com/rabbitmq/amqp091-go` | `v1.17.0` | BSD 2-Clause | AMQP 0-9-1 transport used by Apprise-Go |
 | `github.com/tdewolff/minify/v2` | `v2.24.13` | MIT | Deterministic generated JavaScript minification with identifiers retained |
 | `github.com/tdewolff/parse/v2` | `v2.8.12` | MIT | ECMAScript parsing used by the generated-bundle minifier |
 | `golang.org/x/crypto` | `v0.60.0` | BSD 3-Clause | Cryptographic support used by Apprise-Go |
-| `golang.org/x/mod` | `v0.36.0` | BSD 3-Clause | Go module metadata support in the resolved Go module graph |
+| `golang.org/x/mod` | `v0.42.0` | BSD 3-Clause | Go module metadata support in the resolved Go module graph |
 | `golang.org/x/net` | `v0.64.0` | BSD 3-Clause | HTML-processing support used by Apprise-Go |
-| `golang.org/x/sync` | `v0.21.0` | BSD 3-Clause | Concurrency support in the resolved Go module graph |
-| `golang.org/x/sys` | `v0.48.0` | BSD 3-Clause | Low-level operating-system support in the resolved Go module graph |
-| `golang.org/x/term` | `v0.46.0` | BSD 3-Clause | Terminal support in the resolved Go module graph |
-| `golang.org/x/text` | `v0.42.0` | BSD 3-Clause | International text processing support in the resolved Go module graph |
-| `golang.org/x/tools` | `v0.45.0` | BSD 3-Clause | Go tooling support in the resolved Go module graph |
+| `golang.org/x/sync` | `v0.25.0` | BSD 3-Clause | Concurrency support in the resolved Go module graph |
+| `golang.org/x/sys` | `v0.50.0` | BSD 3-Clause | Low-level operating-system support in the resolved Go module graph |
+| `golang.org/x/text` | `v0.44.0` | BSD 3-Clause | International text processing support in the resolved Go module graph |
+| `golang.org/x/tools` | `v0.52.0` | BSD 3-Clause | Go tooling support in the resolved Go module graph |
 | `gopkg.in/yaml.v3` | `v3.0.1` | MIT AND Apache-2.0 | YAML configuration parsing used by Apprise-Go |
+| `mellium.im/reader` | `v0.1.0` | BSD 2-Clause | XML reader support used by Apprise-Go's XMPP delivery |
+| `mellium.im/sasl` | `v0.3.2` | BSD 2-Clause | SASL authentication used by Apprise-Go's XMPP delivery |
+| `mellium.im/xmlstream` | `v0.15.4` | BSD 2-Clause | XML stream support used by Apprise-Go's XMPP delivery |
+| `mellium.im/xmpp` | `v0.23.0` | BSD 2-Clause | XMPP delivery used by Apprise-Go |
 
 ### Apprise-Go
 
-Copyright (c) 2025, Chris Caron `<lead2gold@gmail.com>`
+Copyright (c) 2025-2026, Chris Caron `<lead2gold@gmail.com>`
 
 Apprise-Go is used as an optional Go notification-routing library. It is licensed under the BSD 2-Clause License.
 
@@ -50,7 +57,15 @@ Copyright (c) 2015 Taco de Wolff
 
 Copyright 2009 The Go Authors.
 
-`golang.org/x/crypto`, `golang.org/x/mod`, `golang.org/x/net`, `golang.org/x/sync`, `golang.org/x/sys`, `golang.org/x/term`, `golang.org/x/text`, and `golang.org/x/tools` are licensed under the BSD 3-Clause License.
+`golang.org/x/crypto`, `golang.org/x/mod`, `golang.org/x/net`, `golang.org/x/sync`, `golang.org/x/sys`, `golang.org/x/text`, and `golang.org/x/tools` are licensed under the BSD 3-Clause License.
+
+### Apprise-Go transport and crypto dependencies (from Apprise-Go v0.4.x)
+
+- `github.com/Azure/go-amqp`: Copyright (C) 2017 Kale Blankenship, portions Copyright (C) Microsoft Corporation; MIT License.
+- `github.com/ProtonMail/go-crypto`: Copyright (c) 2009 The Go Authors; BSD 3-Clause License.
+- `github.com/cloudflare/circl`: Copyright (c) 2019 Cloudflare; BSD 3-Clause License.
+- `github.com/rabbitmq/amqp091-go`: Copyright (c) 2021 VMware, Inc. or its affiliates, Copyright (c) 2012-2021 Sean Treadway, SoundCloud Ltd.; BSD 2-Clause License.
+- `mellium.im/reader`, `mellium.im/sasl`, `mellium.im/xmlstream`, `mellium.im/xmpp`: Copyright © The Mellium Contributors; BSD 2-Clause License.
 
 ### YAML v3
 

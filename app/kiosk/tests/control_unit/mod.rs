@@ -88,8 +88,7 @@ pub const UNITS: [Unit; 36] = [
     // F22j-b: the Location and People cards, each OPENED so its lazy body is painted and gated.
     Unit { scene: "controlsetloc", payload: "controlset", wh: "1920x1080", tab: Tab::Settings, locked: false, health_open: false, display_open: None, display: false, system_open: None },
     Unit { scene: "controlsetpeople", payload: "controlset", wh: "1920x1080", tab: Tab::Settings, locked: false, health_open: false, display_open: None, display: false, system_open: None },
-    // F22m: the Lists card's LOCAL half, the `Optional Microsoft To Do` account group painted
-    // inert (D31) exactly as the unlinked 1.5.26 card shows it (`control-todo.js:191-215`).
+    // F22m: the Lists card (`control-todo.js`), local only since 2.0.1.
     Unit { scene: "controlsettodo", payload: "controlsettodo", wh: "1920x1080", tab: Tab::Settings, locked: false, health_open: false, display_open: None, display: false, system_open: None },
     // F22n: the Household Schedules rule EDITOR open on a new payday (`hscEditRule` +
     // `hscNewPayday`, `control-household-schedules.js:85`).

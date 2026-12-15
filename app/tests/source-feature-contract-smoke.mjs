@@ -65,7 +65,7 @@ const runAll=read("tests/run-all.sh");
 assert.match(runAll,/GOEXPERIMENT=jsonv2/);
 const todoTypes=read("internal/todo/todo_types.go");
 assert.match(todoTypes,/type todoDateTimeTimeZone struct/);
-assert.match(todoTypes,/json:"_syncFailed,omitzero"/);
+assert.doesNotMatch(todoTypes,/_syncFailed|_pending|_cloudIgnored/);
 
 const aqi=read("internal/weather/weather_aqi.go");
 assert.match(aqi,/weatherAQICacheTTL = 30 \* time\.Minute/);

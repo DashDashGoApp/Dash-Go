@@ -18,8 +18,7 @@ import (
 )
 
 // todo_store.go owns local Lists settings, list/index metadata, cache persistence,
-// and the status payload. Task mutation, Graph transport, and migration each live
-// in their own runtime-focused domain files.
+// and the status payload. Task mutation and archives live in their own files.
 
 func todoDefaultLists() []todoListInfo {
 	return []todoListInfo{
@@ -31,26 +30,12 @@ func todoDefaultMap() map[string]string {
 	return map[string]string{"todo": todoLocalTodoListID, "grocery": todoLocalGroceryListID}
 }
 
-func todoListOriginOf(item todoListInfo) string {
-	switch strings.ToLower(strings.TrimSpace(item.Origin)) {
-	case todoListOriginMicrosoft:
-		return todoListOriginMicrosoft
-	case todoListOriginLocal:
-		return todoListOriginLocal
-	}
-	if strings.HasPrefix(strings.TrimSpace(item.ID), "local-") {
-		return todoListOriginLocal
-	}
-	// Older releases persisted Graph list records before `origin` existed. Their
-	// non-local IDs retain Microsoft behavior for compatibility; queueing still
-	// requires a successful lookup in the explicit active-list index.
-	return todoListOriginMicrosoft
-}
-
+// normalizeTodoListInfo trims a list record and marks it local: since 2.0.1
+// every list is local (RetireMicrosoftSync converted the rest).
 func normalizeTodoListInfo(item todoListInfo) todoListInfo {
 	item.ID = strings.TrimSpace(item.ID)
 	item.DisplayName = strings.TrimSpace(item.DisplayName)
-	item.Origin = todoListOriginOf(item)
+	item.Origin = todoListOriginLocal
 	return item
 }
 
@@ -64,19 +49,6 @@ func (a *Service) todoListInfoByID(id string) (todoListInfo, bool) {
 	return todoListInfo{}, false
 }
 
-func (a *Service) todoListCloudSyncEnabled(listID string) bool {
-	item, ok := a.todoListInfoByID(listID)
-	return ok && todoListOriginOf(item) == todoListOriginMicrosoft && a.todoCloudSyncEnabled()
-}
-
-func (a *Service) todoHasMappedMicrosoftList() bool {
-	for _, listID := range a.todoMap() {
-		if item, ok := a.todoListInfoByID(listID); ok && todoListOriginOf(item) == todoListOriginMicrosoft {
-			return true
-		}
-	}
-	return false
-}
 func (a *Service) todoSettings() map[string]any {
 	settings := a.loadSettings()
 	raw, _ := settings["todo"].(map[string]any)
@@ -84,9 +56,6 @@ func (a *Service) todoSettings() map[string]any {
 	maps.Copy(out, raw)
 	if _, ok := out["map"].(map[string]any); !ok {
 		out["map"] = map[string]any{}
-	}
-	if _, ok := out["cadence"].(map[string]any); !ok {
-		out["cadence"] = map[string]any{}
 	}
 	return out
 }
@@ -201,23 +170,6 @@ func (a *Service) todoDashboardDockSummary() todoDashboardDockSummary {
 	}
 	return summary
 }
-func (a *Service) todoSyncMode() string {
-	mode := strings.ToLower(jsonutil.StringValue(a.todoSettings()["syncMode"]))
-	if mode == todoSyncMicrosoft || mode == todoSyncLocal {
-		return mode
-	}
-	// beta.3 compatibility: a linked token before syncMode existed was opt-in.
-	if a.readTodoTokenStore().RefreshToken != "" {
-		return todoSyncMicrosoft
-	}
-	return todoSyncLocal
-}
-func (a *Service) todoCloudSyncEnabled() bool {
-	return a.todoSyncMode() == todoSyncMicrosoft && a.readTodoTokenStore().RefreshToken != ""
-}
-func (a *Service) todoClientID() string {
-	return jsonutil.StringValue(a.todoSettings()["clientId"])
-}
 func (a *Service) todoMap() map[string]string {
 	raw, _ := a.todoSettings()["map"].(map[string]any)
 	out := map[string]string{}
@@ -311,25 +263,14 @@ func (a *Service) todoUpsertListInfo(item todoListInfo) error {
 	idx.Lists = append(idx.Lists, item)
 	return a.writeTodoListsIndex(idx)
 }
-func (a *Service) todoRemoveActiveList(listID string) error {
-	idx := a.readTodoListsIndex()
-	kept := make([]todoListInfo, 0, len(idx.Lists))
-	for _, item := range idx.Lists {
-		if item.ID != listID {
-			kept = append(kept, item)
-		}
-	}
-	idx.Lists = kept
-	return a.writeTodoListsIndex(idx)
-}
 func (a *Service) readTodoListCache(listID string) todoListCache {
-	cache := todoListCache{Version: 1, ListID: listID, Tasks: []todoTask{}, PendingOps: []todoPendingOp{}}
+	cache := todoListCache{Version: 1, ListID: listID, Tasks: []todoTask{}}
 	b, err := os.ReadFile(a.todoListPath(listID))
 	if err != nil {
 		return cache
 	}
 	if err := json.Unmarshal(b, &cache); err != nil {
-		return todoListCache{Version: 1, ListID: listID, Tasks: []todoTask{}, PendingOps: []todoPendingOp{}}
+		return todoListCache{Version: 1, ListID: listID, Tasks: []todoTask{}}
 	}
 	if cache.Version == 0 {
 		cache.Version = 1
@@ -340,9 +281,6 @@ func (a *Service) readTodoListCache(listID string) todoListCache {
 	if cache.Tasks == nil {
 		cache.Tasks = []todoTask{}
 	}
-	if cache.PendingOps == nil {
-		cache.PendingOps = []todoPendingOp{}
-	}
 	return cache
 }
 func (a *Service) writeTodoListCache(cache todoListCache) error {
@@ -351,49 +289,11 @@ func (a *Service) writeTodoListCache(cache todoListCache) error {
 	}
 	return fileio.WriteJSON(a.todoListPath(cache.ListID), cache)
 }
-func (a *Service) todoBlockedWriteStatuses() []todoBlockedWriteStatus {
-	statuses := make([]todoBlockedWriteStatus, 0)
-	for _, raw := range a.readTodoListsIndex().Lists {
-		item := normalizeTodoListInfo(raw)
-		if item.ID == "" || todoListOriginOf(item) != todoListOriginMicrosoft {
-			continue
-		}
-		count := todoBlockedPendingCount(a.readTodoListCache(item.ID))
-		if count == 0 {
-			continue
-		}
-		statuses = append(statuses, todoBlockedWriteStatus{ListID: item.ID, Title: item.DisplayName, Count: count})
-	}
-	slices.SortStableFunc(statuses, func(left, right todoBlockedWriteStatus) int {
-		return compareFoldedText(left.Title, right.Title)
-	})
-	return statuses
-}
-
 func (a *Service) todoStatusPayload() map[string]any {
-	token := a.readTodoTokenStore()
-	settings := a.todoSettings()
-	syncMode := a.todoSyncMode()
-	state := todoSyncLocal
-	if syncMode == todoSyncMicrosoft {
-		state = "unlinked"
-	}
-	if token.RefreshToken != "" && syncMode == todoSyncMicrosoft {
-		state = "linked"
-	}
-	a.todoMu.Lock()
-	pending := a.todoAuthState
-	a.todoMu.Unlock()
-	if pending.State == "pending" {
-		state = "pending"
-	}
 	a.todoPurgeExpiredArchives()
 	return map[string]any{
-		"dashboardDock": a.todoDashboardDockEnabled(), "dashboardDockSlots": a.todoDashboardDockSlots(), "source": "local", "state": state, "syncMode": syncMode,
-		"syncActive": a.todoCloudSyncEnabled(), "account": token.Account, "clientId": settings["clientId"],
-		"map": a.todoMap(), "dockMap": a.todoDashboardDockMap(), "cadence": settings["cadence"], "inboundSync": a.todoInboundSyncStatus(),
-		"people": a.todoHouseholdPeople(), "manualListSync": a.todoManualListSyncStatuses(), "lists": a.readTodoListsIndex().Lists,
-		"blockedWrites": a.todoBlockedWriteStatuses(),
-		"archives":      a.todoArchiveStatus(), "groceryMemory": a.todoGroceryMemory(), "auth": pending, "linkedAt": token.LinkedAt, "accessExpiresAt": token.AccessExpiresAt,
+		"dashboardDock": a.todoDashboardDockEnabled(), "dashboardDockSlots": a.todoDashboardDockSlots(), "source": todoListOriginLocal,
+		"map": a.todoMap(), "dockMap": a.todoDashboardDockMap(), "people": a.todoHouseholdPeople(), "lists": a.readTodoListsIndex().Lists,
+		"archives": a.todoArchiveStatus(), "groceryMemory": a.todoGroceryMemory(),
 	}
 }

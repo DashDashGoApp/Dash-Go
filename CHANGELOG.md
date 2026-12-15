@@ -1,3 +1,53 @@
+## [2.0.1] — 2026-12-15
+
+Dash-Go 2.0.1 removes the optional Microsoft To Do synchronization, because
+Microsoft is retiring the To Do apps on 30 June 2027, and updates the
+notification library to Apprise-Go 0.4.1. To Do and Grocery stay exactly where
+they were: local lists on the dashboard.
+
+### Removals
+
+- **Microsoft To Do synchronization.** Dashboard Control no longer offers
+  Microsoft sign-in, a list source switch, list migration between Local and
+  Microsoft, or **Sync now**; the Lists app no longer shows Microsoft sync
+  states; the Bottom Lists dock no longer shows a sync warning. The server no
+  longer contacts `login.microsoftonline.com` or `graph.microsoft.com`, and its
+  Microsoft-only routes answer `unknown todo endpoint`.
+- **Installer Microsoft To Do setup.** Menu option 12 (Microsoft To Do / Graph
+  setup), the client-ID prompt, the Azure CLI install and Entra app-registration
+  path, and the setup guide are gone. The options after it move up by one:
+  Theme is now 12 and Exit is 24.
+
+### Improvements
+
+- **Apprise-Go 0.4.1** (from 0.2.6): provider behavior synced to upstream
+  Apprise 2.1.0, notification attachments, HTML and Markdown message formats,
+  and the upstream provider fixes in between.
+
+### Upgrade notes
+
+- **Synced lists become local lists, automatically.** On the first server start
+  after the update, every list that was synchronized with Microsoft To Do
+  becomes a local list with the same name, launcher mapping, items, and
+  responsibility assignments the dashboard last held. A change that was still
+  waiting to be sent to Microsoft is already applied to the local copy. Items
+  that only existed in Microsoft and had not yet reached the dashboard stay in
+  your Microsoft account; Microsoft has said it will offer an export before
+  the apps retire.
+- **The saved Microsoft sign-in is deleted.** The update removes
+  `~/.dashboard-todo.json` (refresh token, access token, account, application
+  ID) and the Microsoft settings from `settings.json`. Backups no longer carry
+  that file, and restoring an older backup does not bring it back. The private
+  Entra app registration, if you created one, lives in your Microsoft tenant;
+  delete it there if you no longer want it. An Azure CLI package or apt source
+  that the 2.0.0 installer added for that registration is left in place.
+- **Apprise routes.** Apprise-Go 0.3.0 removed the `msteams://` and
+  `popcorn://` services, matching upstream Apprise. A Family Message Board
+  route that uses either one stops delivering; replace it with another
+  service.
+- The arm64 control-server binary is about 5.8 MB larger, from the transports
+  Apprise-Go 0.4 links in (AMQP, XMPP, OpenPGP).
+
 ## [2.0.0] — 2026-12-14
 
 Dash-Go 2.0.0 replaces the browser display with a native kiosk. `dashgo-kiosk`

@@ -112,7 +112,7 @@ fn built(wh_profile: &str, tasks: &[Task], show_completed: bool, rp: &mut Replay
     let shell = appshell::build(&spec, (vw, vh), profile, rp);
     let extra = Extra { panel: shell.panel, ..Extra::default() };
     let view = View {
-        title: "To Do", origin: "local", sync_active: false, tasks, show_completed,
+        title: "To Do", tasks, show_completed,
         status: "To Do · Saved locally on this dashboard", prompt: None, extra: &extra,
     };
     let body = lists_body::build(&shell.body_key, shell.body, &view, None, rp);

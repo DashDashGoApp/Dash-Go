@@ -4,7 +4,7 @@
 let _chalkboardLoading = null;
 let APP_LAUNCHER_LAST_FOCUS = null;
 let _listsLoading = null;
-let TODO_STATUS = {source:"local",state:"local",syncMode:"local",map:{todo:"local-todo",grocery:"local-grocery"},lists:[{id:"local-todo",displayName:"To Do"},{id:"local-grocery",displayName:"Grocery"}]};
+let TODO_STATUS = {source:"local",map:{todo:"local-todo",grocery:"local-grocery"},lists:[{id:"local-todo",displayName:"To Do"},{id:"local-grocery",displayName:"Grocery"}]};
 let TODO_STATUS_AT = 0;
 
 function appSvgElement(name,attrs){
@@ -237,7 +237,7 @@ function appendListsScript(src,dataName){return loadDashboardLazyAsset("script",
 function loadChalkboardAssets(){
   if(window.openChalkboardImpl) return Promise.resolve();
   if(_chalkboardLoading) return _chalkboardLoading;
-  const version=CONFIG.version||"2.0.0";
+  const version=CONFIG.version||"2.0.1";
   _chalkboardLoading=appendLauncherStyle("ui/chalkboard.css?v="+version,"chalkboard").then(()=>appendLauncherScript("ui/chalkboard.js?v="+version,"chalkboard-script"));
   _chalkboardLoading.catch(()=>{_chalkboardLoading=null;});return _chalkboardLoading;
 }
@@ -250,7 +250,7 @@ function openChalkboard(){
 function loadListsAssets(){
   if(window.openListsImpl&&window.DashGoGroceryQuickAdd&&window.DashGoListsPeople) return Promise.resolve();
   if(_listsLoading) return _listsLoading;
-  const version=CONFIG.version||"2.0.0";
+  const version=CONFIG.version||"2.0.1";
   _listsLoading=appendLauncherStyle("ui/lists.css?v="+version,"listsapp").then(()=>appendListsScript("ui/lists-core.js?v="+version,"listsapp-core-script")).then(()=>appendListsScript("ui/lists-actions.js?v="+version,"listsapp-actions-script")).then(()=>appendListsScript("ui/lists-people.js?v="+version,"lists-people-script")).then(()=>appendListsScript("ui/lists-grocery.js?v="+version,"lists-grocery-script"));
   _listsLoading.catch(()=>{_listsLoading=null;});return _listsLoading;
 }

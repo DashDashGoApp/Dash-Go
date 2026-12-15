@@ -72,10 +72,10 @@ const sandbox={
         {id:"local-todo",displayName:"To Do",origin:"local"},
         {id:"local-grocery",displayName:"Grocery",origin:"local"},
       ],
-      groceryMemory:[],syncActive:false,
+      groceryMemory:[],
     });
     if(method==="GET"&&/\/api\/todo\/lists\/[^/]+\/tasks$/.test(value))return response({tasks:serverTasks.map(task=>({...task}))});
-    if(method==="POST"&&/\/api\/todo\/lists\/[^/]+\/sync$/.test(value))return response({inboundSync:{running:false}});
+    if(/\/api\/todo\/lists\/[^/]+\/sync(-now)?$/.test(value))throw new Error("2.0.1: Lists must not call the retired Microsoft sync route");
     if(method==="POST"&&/\/api\/todo\/lists\/[^/]+\/tasks\/batch$/.test(value)){
       const body=JSON.parse(options.body||"{}");
       batches.push(body);

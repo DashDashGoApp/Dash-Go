@@ -1,6 +1,5 @@
-//! F22m — the Settings page's LISTS card writes (`set:todo:*`), the LOCAL half of
-//! `renderCtrlTodo` (`control-todo.js:124-289`). Microsoft linking is Do-Not-Port (`D31`); every
-//! route here is one the unlinked card itself offers:
+//! F22m — the Settings page's LISTS card writes (`set:todo:*`), `renderCtrlTodo`
+//! (`control-todo.js`). 2.0.1 retired Microsoft To Do; every route here is a local one:
 //!
 //! * `set:todo:dock:on|off` → `setTodoDashboardDockVisible` — `POST /api/todo/dock {enabled}`
 //!   (`:266-276`), then the DASHBOARD ticker must re-read its own `/api/todo/dock`
@@ -8,7 +7,6 @@
 //!   reload flag, which is what `refresh::Pickup` turns into a full dashboard load.
 //! * `set:todo:slot:<slot>` → `setTodoDashboardDockSlots` — `POST /api/todo/dock/slots {slots}`
 //!   (`:277-288`); the last visible slot cannot be hidden (`:166-169`).
-//! * `set:todo:src:local|microsoft` → `POST /api/todo/source {syncMode}` (`:179,184`).
 //! * `set:todo:save:<slot>` → `todoMapSelect`'s `Save mapping` — `POST /api/todo/map {<slot>:id}`
 //!   (`:314-320`).
 //! * `set:todo:create` → `POST /api/todo/lists {displayName}` (`:249-260`); the name is the live
@@ -30,9 +28,6 @@ pub(crate) fn tap(c: &mut Control, rest: &str, now_ms: i64) -> Option<Act> {
     }
     if let Some(slot) = rest.strip_prefix("slot:") {
         return Some(slot_toggle(c, slot, now_ms));
-    }
-    if let Some(mode) = rest.strip_prefix("src:") {
-        return Some(source(c, mode));
     }
     if let Some(slot) = rest.strip_prefix("save:") {
         return Some(save_mapping(c, slot));
@@ -86,26 +81,6 @@ fn slot_toggle(c: &mut Control, slot: &str, _now_ms: i64) -> Act {
     let (st, sg) = model.get("dashboardDockSlots").map(|_| api::dock_slots(&v)).unwrap_or((nt, ng));
     c.msg = format!("Bottom Lists dock now follows {}.", api::slots_named(st, sg));
     c.reload_calendars = true;
-    merge_status(c, &v);
-    super::control::load(c, 4);
-    Act::Rebuild
-}
-
-/// `POST /api/todo/source {syncMode}` (`:179,184`).
-fn source(c: &mut Control, mode: &str) -> Act {
-    if mode != "local" && mode != "microsoft" {
-        return Act::None;
-    }
-    let v = match api::todo_source(&mut c.auth, mode) {
-        Ok(v) => v,
-        Err(e) => return relock(c, e, "Could not update the list source."),
-    };
-    c.msg = if mode == "local" {
-        "Local Lists are active. Existing Microsoft tokens were left untouched."
-    } else {
-        "Microsoft sync is prepared. Enter a client ID and link the account below."
-    }
-    .into();
     merge_status(c, &v);
     super::control::load(c, 4);
     Act::Rebuild
