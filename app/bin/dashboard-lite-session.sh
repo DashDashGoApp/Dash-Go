@@ -1,5 +1,7 @@
 #!/bin/bash
-# Dash-Go — minimal X11/Openbox session for lite and balanced profiles.
+# Dash-Go — minimal X11/Openbox session for the one dashboard tier (openbox is
+# the session on every board; Pi Zero-class boards additionally tighten the
+# allocator below).
 # Used by LightDM as the dashboard-openbox xsession. It avoids the full LXDE
 # desktop stack and starts only a tiny window manager plus the dashboard kiosk loop.
 set -u
@@ -19,28 +21,22 @@ log(){ printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >> "$LOG_FILE" 2>/de
 
 log "openbox session starting for user=$(id -un 2>/dev/null || echo unknown) display=$DISPLAY"
 
-# Kiosk/lite profile: avoid spawning desktop helper services that are not
+# Kiosk session: avoid spawning desktop helper services that are not
 # useful on the touchscreen appliance and cost RAM on Pi Zero-class devices.
 export NO_AT_BRIDGE=1
 export GTK_MODULES=
 export GIO_USE_VFS=local
 export GIO_USE_VOLUME_MONITOR=unix
 
+# Runtime tier is DERIVED from the board; there is no stored performance
+# profile. Same rule and DASHGO_DEVICE_MODEL seam as the Go server.
 session_dashboard_profile(){
-  local cfg="$DASH/config/config.local.js" profile=""
-  if [ -r "$cfg" ]; then
-    profile="$(sed -nE 's/.*profile[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' "$cfg" | head -1 | tr '[:upper:]' '[:lower:]')"
-  fi
-  if [ -z "$profile" ]; then
-    case "$(tr -d '\000' </proc/device-tree/model 2>/dev/null || true)" in
-      *"Zero"*|*"Zero 2"*) profile="lite" ;;
-      *) profile="balanced" ;;
-    esac
-  fi
-  printf '%s\n' "$profile"
+  local model
+  model="${DASHGO_DEVICE_MODEL-$(tr -d '\000' </proc/device-tree/model 2>/dev/null || true)}"
+  case "$model" in *"Zero"*) printf '%s\n' lite ;; *) printf '%s\n' balanced ;; esac
 }
 session_is_lite_profile(){
-  case "$(session_dashboard_profile)" in lite|zero2|low|low-power) return 0;; *) return 1;; esac
+  case "$(session_dashboard_profile)" in lite) return 0;; *) return 1;; esac
 }
 if session_is_lite_profile; then
   # Match kiosk.sh's Lite allocator bounds for session-owned WebKit helpers.

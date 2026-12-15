@@ -7,6 +7,13 @@
 : "${CONFIG_DIR:=$DASH/config}"
 : "${SUDO:=sudo}"
 
+# The kiosk runtime decision is shared with the launcher (bin/dashboard-kiosk-lib.sh) so the
+# nightly Surf restart below can be scheduled only on a device that actually runs Surf.
+if [ -r "$BIN_DIR/dashboard-kiosk-lib.sh" ]; then
+  # shellcheck disable=SC1090
+  . "$BIN_DIR/dashboard-kiosk-lib.sh"
+fi
+
 _dash_common_ok(){ if declare -F ok >/dev/null 2>&1; then ok "$*"; else printf '   %s\n' "$*"; fi; }
 _dash_common_warn(){ if declare -F warn >/dev/null 2>&1; then warn "$*"; else printf '!! %s\n' "$*"; fi; }
 
@@ -94,60 +101,18 @@ lxsession_autostart_dir(){
   esac
 }
 
-mem_total_mb(){
-  awk '/^MemTotal:/ {printf "%d\n", int(($2+1023)/1024); exit}' /proc/meminfo 2>/dev/null || echo 0
-}
-
-cpu_count(){
-  local n
-  n="$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || echo 1)"
-  printf '%s\n' "${n:-1}"
-}
-
-classify_device_profile(){
-  local model arch mem cpu
-  model="${DEVICE_MODEL:-$(read_device_model)}"
-  arch="${DASH_ARCH:-$(uname -m 2>/dev/null || echo unknown)}"
-  mem="$(mem_total_mb)"
-  cpu="$(cpu_count)"
-  case "$mem" in ''|*[!0-9]*) mem=0;; esac
-  case "$cpu" in ''|*[!0-9]*) cpu=1;; esac
-
-  case "$model" in
-    *"Raspberry Pi Zero"*|*"Raspberry Pi Model A"*|*"Raspberry Pi Model B"*|*"Raspberry Pi 1"*|*"Raspberry Pi 2"*|*"Raspberry Pi 3 Model A"*|*"Raspberry Pi 3A"*) echo lite; return 0;;
-    *"Raspberry Pi 3 Model B"*|*"Raspberry Pi 3B"*) echo balanced; return 0;;
-  esac
-
-  if [ "$mem" -gt 0 ] && [ "$mem" -lt 900 ]; then echo lite; return 0; fi
-  if [ "$mem" -ge 4096 ] && [ "$cpu" -ge 4 ]; then
-    case "$arch" in x86_64|amd64|aarch64|arm64) echo enhanced; return 0;; esac
-  fi
-  if [ "$mem" -ge 2250 ] && [ "$cpu" -ge 2 ]; then echo enhanced; return 0; fi
-  if [ "$mem" -ge 900 ]; then echo balanced; return 0; fi
-  echo balanced
-}
-
+# Runtime tier is DERIVED from the board: the performance-profile setting is
+# gone, so nothing here reads config.local.js or settings.json. Same rule and
+# DASHGO_DEVICE_MODEL seam as the Go server; only Pi Zero-class boards keep the
+# low-memory runtime (quieter calendar cron, staggered helpers).
 dashboard_profile(){
-  local p f
-  p="${PROFILE:-}"
-  if [ -z "$p" ]; then
-    f="$CONFIG_DIR/config.local.js"
-    if [ -f "$f" ]; then
-      p="$(sed -nE 's/.*profile[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' "$f" | head -1 | tr '[:upper:]' '[:lower:]')"
-    fi
-  fi
-  [ -n "$p" ] || p="$(classify_device_profile)"
-  p="$(printf '%s\n' "$p" | tr '[:upper:]' '[:lower:]')"
-  case "$p" in maximum) p="enhanced";; standard|default) p="balanced";; zero2|low|low-power) p="lite";; esac
-  printf '%s\n' "$p"
+  local model
+  model="${DASHGO_DEVICE_MODEL-$(read_device_model 2>/dev/null || true)}"
+  case "$model" in *"Zero"*) printf '%s\n' lite;; *) printf '%s\n' balanced;; esac
 }
 
 profile_is_lite(){
-  case "$(dashboard_profile)" in lite|zero2|low|low-power) return 0;; *) return 1;; esac
-}
-
-profile_prefers_openbox_session(){
-  case "$(dashboard_profile)" in lite|zero2|low|low-power|balanced) return 0;; *) return 1;; esac
+  case "$(dashboard_profile)" in lite) return 0;; *) return 1;; esac
 }
 
 # LightDM reads vendor drop-ins, then /etc drop-ins, then lightdm.conf. Keep
@@ -445,7 +410,7 @@ write_scoped_system_update_sudoers(){
 # restart is preserved unless a caller explicitly requests on/off.
 dashboard_cron_event_spec(){
   case "$(dashboard_profile)" in
-    lite|zero2|low|low-power) printf '%s\n' '*/20 * * * *' ;;
+    lite) printf '%s\n' '*/20 * * * *' ;;
     *) printf '%s\n' '*/10 * * * *' ;;
   esac
 }
@@ -489,6 +454,21 @@ dashboard_cron_owned_filter(){
   ' "$source"
 }
 
+# R1b: the nightly `pkill -x surf` existed to recycle WebKit's memory leak. A device on the
+# NATIVE kiosk has no surf to recycle, so the line is not part of its schedule at all (owner
+# ruling: "We can remove the nightly restart for the new ui. This was to fight webkit leak and
+# we no longer have to deal with that"). One resolver, shared with kiosk.sh and Doctor: no
+# second copy of "which runtime is this device" may exist.
+# A runtime fallback to web that happens AFTER a reconcile leaves the line absent until the
+# next reconcile — it recycles nothing urgent, and the reconcile is a boot/update/doctor event.
+dashboard_cron_nightly_runtime_ok(){
+  if declare -F kiosk_runtime_effective >/dev/null 2>&1; then
+    [ "$(kiosk_runtime_effective 2>/dev/null)" = web ]
+  else
+    return 0    # trimmed install without the resolver: keep the pre-2.0.0 schedule
+  fi
+}
+
 dashboard_cron_expected_lines(){
   local cron="${1:-}" nightly_mode="${2:-preserve}" lowprio cadence nightly=0
   lowprio="$BIN_DIR/dashboard-lowprio.sh"
@@ -510,7 +490,8 @@ dashboard_cron_expected_lines(){
   [ -x "$BIN_DIR/dashboard-control-server" ] && printf '%s %s %s/dashboard-control-server --gen-events-cache >/dev/null 2>&1\n' "$cadence" "$lowprio" "$BIN_DIR"
   [ -x "$BIN_DIR/dashboard-housekeeping.sh" ] && printf '7 3 * * * %s %s/dashboard-housekeeping.sh >/dev/null 2>&1\n' "$lowprio" "$BIN_DIR"
   [ -x "$BIN_DIR/dashboard-health-guard.sh" ] && printf '*/30 * * * * %s/dashboard-health-guard.sh >/dev/null 2>&1\n' "$BIN_DIR"
-  [ "$nightly" = 1 ] && printf '%s\n' '55 1 * * * pkill -x surf >/dev/null 2>&1 # dashboard-nightly-browser-restart'
+  [ "$nightly" = 1 ] && dashboard_cron_nightly_runtime_ok &&
+    printf '%s\n' '55 1 * * * pkill -x surf >/dev/null 2>&1 # dashboard-nightly-browser-restart'
 }
 
 dashboard_cron_reconcile(){

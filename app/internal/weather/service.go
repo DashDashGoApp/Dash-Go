@@ -63,6 +63,17 @@ type Service struct {
 	weatherParseValid bool
 	weatherParseValue any
 	aqiMu             sync.Mutex
+	// alerts is the /api/weather alerts cache (one location, one TTL window).
+	alerts alertsState
+	// tileMu guards the shared raster-tile cache (`/api/map/tile` plus the
+	// keyless radar layers) and the lazily resolved User-Agent.
+	tileMu             sync.Mutex
+	tiles              map[string]tileCacheEntry
+	tileOrder          []string
+	tileBytes          int
+	tileUserAgentValue string
+	// radarFrames is the RainViewer frame-index cache (one TTL window).
+	radarFrames radarFramesCache
 }
 
 func New(cfg ServiceConfig) *Service {
@@ -80,6 +91,7 @@ func New(cfg ServiceConfig) *Service {
 		clearProviderBackoffFn:   cfg.ClearProviderBackoff,
 		networkLikelyAvailableFn: cfg.NetworkLikelyAvailable,
 		radarRequestTimes:        map[string][]time.Time{},
+		tiles:                    map[string]tileCacheEntry{},
 	}
 }
 

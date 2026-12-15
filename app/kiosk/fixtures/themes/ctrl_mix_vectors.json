@@ -1,0 +1,1027 @@
+{
+ "engine": "WebKitGTK 2.52.6",
+ "paletteVars": [
+  "--bg",
+  "--panel",
+  "--fg",
+  "--dim",
+  "--dimmer",
+  "--line",
+  "--line-soft",
+  "--today",
+  "--sat",
+  "--sun",
+  "--accent",
+  "--pay",
+  "--endtime",
+  "--altweek",
+  "--todaywash"
+ ],
+ "source": "app/ui/css/control/tokens.css @ v1.5.26",
+ "synthetic": true,
+ "themes": {
+  "basic": {
+   "applied": true,
+   "ctrl": {
+    "--ctrl-accent-bg": {
+     "color": "color(srgb 0.605692 0.792284 0.686666 / 0.2005)",
+     "raw": "color-mix(in srgb,#8fc4a6 18%,rgba(255,255,255,0.025))"
+    },
+    "--ctrl-accent-bg-strong": {
+     "color": "color(srgb 0.584993 0.78138 0.670218 / 0.3175)",
+     "raw": "color-mix(in srgb,#8fc4a6 30%,rgba(255,255,255,0.025))"
+    },
+    "--ctrl-accent-border": {
+     "color": "color(srgb 0.465412 0.609255 0.541804)",
+     "raw": "color-mix(in srgb,#8fc4a6 68%,#43454f)"
+    },
+    "--ctrl-danger-armed-bg": {
+     "color": "color(srgb 0.315216 0.231216 0.23898)",
+     "raw": "color-mix(in srgb,#d99a9a 34%,#0a0a0d)"
+    },
+    "--ctrl-danger-armed-fg": {
+     "color": "rgb(232, 232, 234)",
+     "raw": "#e8e8ea"
+    },
+    "--ctrl-danger-bg": {
+     "color": "color(srgb 0.874068 0.665286 0.665286 / 0.142)",
+     "raw": "color-mix(in srgb,#d99a9a 12%,rgba(255,255,255,0.025))"
+    },
+    "--ctrl-danger-border": {
+     "color": "color(srgb 0.545098 0.430588 0.45098)",
+     "raw": "color-mix(in srgb,#d99a9a 48%,#43454f)"
+    },
+    "--ctrl-danger-fg": {
+     "color": "rgb(217, 154, 154)",
+     "raw": "#d99a9a"
+    },
+    "--ctrl-fill": {
+     "color": "rgba(255, 255, 255, 0.024)",
+     "raw": "rgba(255,255,255,0.025)"
+    },
+    "--ctrl-fill-quiet": {
+     "color": "color(srgb 0.18807 0.18807 0.198012 / 0.142)",
+     "raw": "color-mix(in srgb,rgba(255,255,255,0.025) 88%,#0a0a0d)"
+    },
+    "--ctrl-line": {
+     "color": "rgb(67, 69, 79)",
+     "raw": "#43454f"
+    },
+    "--ctrl-line-soft": {
+     "color": "rgb(48, 50, 57)",
+     "raw": "#303239"
+    },
+    "--ctrl-safe-repair-armed-bg": {
+     "color": "color(srgb 0.234039 0.21051 0.147922)",
+     "raw": "color-mix(in srgb,#d9c074 24%,#0a0a0d)"
+    },
+    "--ctrl-safe-repair-armed-border": {
+     "color": "color(srgb 0.686275 0.617882 0.414275)",
+     "raw": "color-mix(in srgb,#d9c074 72%,#43454f)"
+    },
+    "--ctrl-safe-repair-bg": {
+     "color": "color(srgb 0.878351 0.798319 0.555022 / 0.1225)",
+     "raw": "color-mix(in srgb,#d9c074 10%,rgba(255,255,255,0.025))"
+    },
+    "--ctrl-safe-repair-border": {
+     "color": "color(srgb 0.545098 0.502118 0.379451)",
+     "raw": "color-mix(in srgb,#d9c074 48%,#43454f)"
+    },
+    "--ctrl-state-bad-bg": {
+     "color": "color(srgb 0.876052 0.670559 0.670559 / 0.13225)",
+     "raw": "color-mix(in srgb,#d99a9a 11%,rgba(255,255,255,0.025))"
+    },
+    "--ctrl-state-bad-border": {
+     "color": "color(srgb 0.545098 0.430588 0.45098)",
+     "raw": "color-mix(in srgb,#d99a9a 48%,#43454f)"
+    },
+    "--ctrl-state-ok-bg": {
+     "color": "color(srgb 0.641457 0.811124 0.715086 / 0.1225)",
+     "raw": "color-mix(in srgb,#8fc4a6 10%,rgba(255,255,255,0.025))"
+    },
+    "--ctrl-state-ok-border": {
+     "color": "color(srgb 0.387922 0.479765 0.453098)",
+     "raw": "color-mix(in srgb,#8fc4a6 42%,#43454f)"
+    },
+    "--ctrl-state-warn-bg": {
+     "color": "color(srgb 0.876052 0.794507 0.54661 / 0.13225)",
+     "raw": "color-mix(in srgb,#d9c074 11%,rgba(255,255,255,0.025))"
+    },
+    "--ctrl-state-warn-border": {
+     "color": "color(srgb 0.545098 0.502118 0.379451)",
+     "raw": "color-mix(in srgb,#d9c074 48%,#43454f)"
+    },
+    "--ctrl-warn-bg": {
+     "color": "color(srgb 0.86827 0.781606 0.518145 / 0.181)",
+     "raw": "color-mix(in srgb,#d9c074 16%,rgba(255,255,255,0.025))"
+    },
+    "--ctrl-warn-border": {
+     "color": "color(srgb 0.545098 0.502118 0.379451)",
+     "raw": "color-mix(in srgb,#d9c074 48%,#43454f)"
+    },
+    "--ctrl-warn-fg": {
+     "color": "rgb(217, 192, 116)",
+     "raw": "#d9c074"
+    }
+   },
+   "palette": {
+    "--accent": "#8fc4a6",
+    "--altweek": "rgba(255,255,255,0.022)",
+    "--bg": "#0a0a0d",
+    "--dim": "#8a8a93",
+    "--dimmer": "#5a5a62",
+    "--endtime": "#9a8fb0",
+    "--fg": "#e8e8ea",
+    "--line": "#43454f",
+    "--line-soft": "#303239",
+    "--panel": "rgba(255,255,255,0.025)",
+    "--pay": "#cda76a",
+    "--sat": "#8bb4d4",
+    "--sun": "#d99a9a",
+    "--today": "#d9c074",
+    "--todaywash": "rgba(217,192,116,0.12)"
+   }
+  },
+  "daylight": {
+   "applied": true,
+   "ctrl": {
+    "--ctrl-accent-bg": {
+     "color": "color(srgb 0.151949 0.393686 0.495403 / 0.2169)",
+     "raw": "color-mix(in srgb,#2b728f 18%,rgba(18,34,45,0.045))"
+    },
+    "--ctrl-accent-bg-strong": {
+     "color": "color(srgb 0.159312 0.417248 0.524266 / 0.3315)",
+     "raw": "color-mix(in srgb,#2b728f 30%,rgba(18,34,45,0.045))"
+    },
+    "--ctrl-accent-border": {
+     "color": "color(srgb 0.341804 0.544941 0.631059)",
+     "raw": "color-mix(in srgb,#2b728f 68%,#b5c0c7)"
+    },
+    "--ctrl-danger-armed-bg": {
+     "color": "color(srgb 0.84 0.750353 0.740863)",
+     "raw": "color-mix(in srgb,#a85d52 34%,#eef2f4)"
+    },
+    "--ctrl-danger-armed-fg": {
+     "color": "rgb(29, 37, 43)",
+     "raw": "#1d252b"
+    },
+    "--ctrl-danger-bg": {
+     "color": "color(srgb 0.51287 0.307298 0.285567 / 0.1596)",
+     "raw": "color-mix(in srgb,#a85d52 12%,rgba(18,34,45,0.045))"
+    },
+    "--ctrl-danger-border": {
+     "color": "color(srgb 0.685333 0.566588 0.560157)",
+     "raw": "color-mix(in srgb,#a85d52 48%,#b5c0c7)"
+    },
+    "--ctrl-danger-fg": {
+     "color": "rgb(168, 93, 82)",
+     "raw": "#a85d52"
+    },
+    "--ctrl-fill": {
+     "color": "rgba(18, 34, 45, 0.043)",
+     "raw": "rgba(18,34,45,0.045)"
+    },
+    "--ctrl-fill-quiet": {
+     "color": "color(srgb 0.719269 0.746631 0.763232 / 0.1596)",
+     "raw": "color-mix(in srgb,rgba(18,34,45,0.045) 88%,#eef2f4)"
+    },
+    "--ctrl-line": {
+     "color": "rgb(181, 192, 199)",
+     "raw": "#b5c0c7"
+    },
+    "--ctrl-line-soft": {
+     "color": "rgb(213, 221, 226)",
+     "raw": "#d5dde2"
+    },
+    "--ctrl-safe-repair-armed-bg": {
+     "color": "color(srgb 0.879686 0.819137 0.751686)",
+     "raw": "color-mix(in srgb,#b5681a 24%,#eef2f4)"
+    },
+    "--ctrl-safe-repair-armed-border": {
+     "color": "color(srgb 0.709804 0.504471 0.291922)",
+     "raw": "color-mix(in srgb,#b5681a 72%,#b5c0c7)"
+    },
+    "--ctrl-safe-repair-bg": {
+     "color": "color(srgb 0.525546 0.328714 0.123439 / 0.1405)",
+     "raw": "color-mix(in srgb,#b5681a 10%,rgba(18,34,45,0.045))"
+    },
+    "--ctrl-safe-repair-border": {
+     "color": "color(srgb 0.709804 0.587294 0.454745)",
+     "raw": "color-mix(in srgb,#b5681a 48%,#b5c0c7)"
+    },
+    "--ctrl-state-bad-bg": {
+     "color": "color(srgb 0.501817 0.30295 0.28284 / 0.15005)",
+     "raw": "color-mix(in srgb,#a85d52 11%,rgba(18,34,45,0.045))"
+    },
+    "--ctrl-state-bad-border": {
+     "color": "color(srgb 0.685333 0.566588 0.560157)",
+     "raw": "color-mix(in srgb,#a85d52 48%,#b5c0c7)"
+    },
+    "--ctrl-state-ok-bg": {
+     "color": "color(srgb 0.140367 0.356625 0.450003 / 0.1405)",
+     "raw": "color-mix(in srgb,#2b728f 10%,rgba(18,34,45,0.045))"
+    },
+    "--ctrl-state-ok-border": {
+     "color": "color(srgb 0.48251 0.624471 0.688157)",
+     "raw": "color-mix(in srgb,#2b728f 42%,#b5c0c7)"
+    },
+    "--ctrl-state-warn-bg": {
+     "color": "color(srgb 0.53919 0.334573 0.121848 / 0.15005)",
+     "raw": "color-mix(in srgb,#b5681a 11%,rgba(18,34,45,0.045))"
+    },
+    "--ctrl-state-warn-border": {
+     "color": "color(srgb 0.709804 0.587294 0.454745)",
+     "raw": "color-mix(in srgb,#b5681a 48%,#b5c0c7)"
+    },
+    "--ctrl-warn-bg": {
+     "color": "color(srgb 0.587648 0.355384 0.1162 / 0.1978)",
+     "raw": "color-mix(in srgb,#b5681a 16%,rgba(18,34,45,0.045))"
+    },
+    "--ctrl-warn-border": {
+     "color": "color(srgb 0.709804 0.587294 0.454745)",
+     "raw": "color-mix(in srgb,#b5681a 48%,#b5c0c7)"
+    },
+    "--ctrl-warn-fg": {
+     "color": "rgb(181, 104, 26)",
+     "raw": "#b5681a"
+    }
+   },
+   "palette": {
+    "--accent": "#2b728f",
+    "--altweek": "rgba(18,34,45,0.028)",
+    "--bg": "#eef2f4",
+    "--dim": "#53616a",
+    "--dimmer": "#77838a",
+    "--endtime": "#5e6b72",
+    "--fg": "#1d252b",
+    "--line": "#b5c0c7",
+    "--line-soft": "#d5dde2",
+    "--panel": "rgba(18,34,45,0.045)",
+    "--pay": "#8a6f2f",
+    "--sat": "#347ea8",
+    "--sun": "#a85d52",
+    "--today": "#b5681a",
+    "--todaywash": "rgba(181,104,26,0.13)"
+   }
+  },
+  "lunar": {
+   "applied": true,
+   "ctrl": {
+    "--ctrl-accent-bg": {
+     "color": "color(srgb 0.882797 0.268122 0.228906 / 0.221)",
+     "raw": "color-mix(in srgb,#e0443a 18%,rgba(230,70,60,0.05))"
+    },
+    "--ctrl-accent-bg-strong": {
+     "color": "color(srgb 0.88089 0.267486 0.22827 / 0.335)",
+     "raw": "color-mix(in srgb,#e0443a 30%,rgba(230,70,60,0.05))"
+    },
+    "--ctrl-accent-border": {
+     "color": "color(srgb 0.702745 0.241569 0.207373)",
+     "raw": "color-mix(in srgb,#e0443a 68%,#54302a)"
+    },
+    "--ctrl-danger-armed-bg": {
+     "color": "color(srgb 0.355922 0.108863 0.092941)",
+     "raw": "color-mix(in srgb,#e8463c 34%,#120605)"
+    },
+    "--ctrl-danger-armed-fg": {
+     "color": "rgb(247, 230, 223)",
+     "raw": "#f7e6df"
+    },
+    "--ctrl-danger-bg": {
+     "color": "color(srgb 0.9077 0.27451 0.235294 / 0.164)",
+     "raw": "color-mix(in srgb,#e8463c 12%,rgba(230,70,60,0.05))"
+    },
+    "--ctrl-danger-border": {
+     "color": "color(srgb 0.608 0.229647 0.198588)",
+     "raw": "color-mix(in srgb,#e8463c 48%,#54302a)"
+    },
+    "--ctrl-danger-fg": {
+     "color": "rgb(232, 70, 60)",
+     "raw": "#e8463c"
+    },
+    "--ctrl-fill": {
+     "color": "rgba(230, 70, 60, 0.05)",
+     "raw": "rgba(230,70,60,0.05)"
+    },
+    "--ctrl-fill-quiet": {
+     "color": "color(srgb 0.293639 0.090866 0.077475 / 0.164)",
+     "raw": "color-mix(in srgb,rgba(230,70,60,0.05) 88%,#120605)"
+    },
+    "--ctrl-line": {
+     "color": "rgb(84, 48, 42)",
+     "raw": "#54302a"
+    },
+    "--ctrl-line-soft": {
+     "color": "rgb(59, 33, 29)",
+     "raw": "#3b211d"
+    },
+    "--ctrl-safe-repair-armed-bg": {
+     "color": "color(srgb 0.293647 0.212706 0.084549)",
+     "raw": "color-mix(in srgb,#ffcf4a 24%,#120605)"
+    },
+    "--ctrl-safe-repair-armed-border": {
+     "color": "color(srgb 0.812235 0.637176 0.255059)",
+     "raw": "color-mix(in srgb,#ffcf4a 72%,#54302a)"
+    },
+    "--ctrl-safe-repair-bg": {
+     "color": "color(srgb 0.969574 0.64503 0.273158 / 0.145)",
+     "raw": "color-mix(in srgb,#ffcf4a 10%,rgba(230,70,60,0.05))"
+    },
+    "--ctrl-safe-repair-border": {
+     "color": "color(srgb 0.651294 0.487529 0.224941)",
+     "raw": "color-mix(in srgb,#ffcf4a 48%,#54302a)"
+    },
+    "--ctrl-state-bad-bg": {
+     "color": "color(srgb 0.907545 0.27451 0.235294 / 0.1545)",
+     "raw": "color-mix(in srgb,#e8463c 11%,rgba(230,70,60,0.05))"
+    },
+    "--ctrl-state-bad-border": {
+     "color": "color(srgb 0.608 0.229647 0.198588)",
+     "raw": "color-mix(in srgb,#e8463c 48%,#54302a)"
+    },
+    "--ctrl-state-ok-bg": {
+     "color": "color(srgb 0.885734 0.269101 0.229885 / 0.145)",
+     "raw": "color-mix(in srgb,#e0443a 10%,rgba(230,70,60,0.05))"
+    },
+    "--ctrl-state-ok-border": {
+     "color": "color(srgb 0.56 0.221176 0.191059)",
+     "raw": "color-mix(in srgb,#e0443a 42%,#54302a)"
+    },
+    "--ctrl-state-warn-bg": {
+     "color": "color(srgb 0.971762 0.657021 0.274383 / 0.1545)",
+     "raw": "color-mix(in srgb,#ffcf4a 11%,rgba(230,70,60,0.05))"
+    },
+    "--ctrl-state-warn-border": {
+     "color": "color(srgb 0.651294 0.487529 0.224941)",
+     "raw": "color-mix(in srgb,#ffcf4a 48%,#54302a)"
+    },
+    "--ctrl-warn-bg": {
+     "color": "color(srgb 0.979616 0.700058 0.278781 / 0.202)",
+     "raw": "color-mix(in srgb,#ffcf4a 16%,rgba(230,70,60,0.05))"
+    },
+    "--ctrl-warn-border": {
+     "color": "color(srgb 0.651294 0.487529 0.224941)",
+     "raw": "color-mix(in srgb,#ffcf4a 48%,#54302a)"
+    },
+    "--ctrl-warn-fg": {
+     "color": "rgb(255, 207, 74)",
+     "raw": "#ffcf4a"
+    }
+   },
+   "palette": {
+    "--accent": "#e0443a",
+    "--altweek": "rgba(230,70,60,0.04)",
+    "--bg": "#120605",
+    "--dim": "#bd8a82",
+    "--dimmer": "#7e5048",
+    "--endtime": "#c88a6a",
+    "--fg": "#f7e6df",
+    "--line": "#54302a",
+    "--line-soft": "#3b211d",
+    "--panel": "rgba(230,70,60,0.05)",
+    "--pay": "#ffc94a",
+    "--sat": "#e8a85e",
+    "--sun": "#e8463c",
+    "--today": "#ffcf4a",
+    "--todaywash": "rgba(255,207,74,0.12)"
+   }
+  },
+  "midnight": {
+   "applied": true,
+   "ctrl": {
+    "--ctrl-accent-bg": {
+     "color": "color(srgb 0.431698 0.483931 0.911805 / 0.2169)",
+     "raw": "color-mix(in srgb,#6a78e8 18%,rgba(130,140,235,0.045))"
+    },
+    "--ctrl-accent-bg-strong": {
+     "color": "color(srgb 0.42463 0.478041 0.910922 / 0.3315)",
+     "raw": "color-mix(in srgb,#6a78e8 30%,rgba(130,140,235,0.045))"
+    },
+    "--ctrl-accent-border": {
+     "color": "color(srgb 0.341647 0.384 0.736627)",
+     "raw": "color-mix(in srgb,#6a78e8 68%,#2f335e)"
+    },
+    "--ctrl-danger-armed-bg": {
+     "color": "color(srgb 0.288706 0.202118 0.339765)",
+     "raw": "color-mix(in srgb,#c98ad8 34%,#080714)"
+    },
+    "--ctrl-danger-armed-fg": {
+     "color": "rgb(224, 226, 247)",
+     "raw": "#e0e2f7"
+    },
+    "--ctrl-danger-bg": {
+     "color": "color(srgb 0.719151 0.543123 0.865546 / 0.1596)",
+     "raw": "color-mix(in srgb,#c98ad8 12%,rgba(130,140,235,0.045))"
+    },
+    "--ctrl-danger-border": {
+     "color": "color(srgb 0.474196 0.363765 0.598275)",
+     "raw": "color-mix(in srgb,#c98ad8 48%,#2f335e)"
+    },
+    "--ctrl-danger-fg": {
+     "color": "rgb(201, 138, 216)",
+     "raw": "#c98ad8"
+    },
+    "--ctrl-fill": {
+     "color": "rgba(130, 140, 235, 0.043)",
+     "raw": "rgba(130,140,235,0.045)"
+    },
+    "--ctrl-fill-quiet": {
+     "color": "color(srgb 0.150081 0.156863 0.287631 / 0.1596)",
+     "raw": "color-mix(in srgb,rgba(130,140,235,0.045) 88%,#080714)"
+    },
+    "--ctrl-line": {
+     "color": "rgb(47, 51, 94)",
+     "raw": "#2f335e"
+    },
+    "--ctrl-line-soft": {
+     "color": "rgb(32, 34, 68)",
+     "raw": "#202244"
+    },
+    "--ctrl-safe-repair-armed-bg": {
+     "color": "color(srgb 0.181961 0.162039 0.277961)",
+     "raw": "color-mix(in srgb,#a896e8 24%,#080714)"
+    },
+    "--ctrl-safe-repair-armed-border": {
+     "color": "color(srgb 0.525961 0.479529 0.758274)",
+     "raw": "color-mix(in srgb,#a896e8 72%,#2f335e)"
+    },
+    "--ctrl-safe-repair-bg": {
+     "color": "color(srgb 0.615868 0.576931 0.913195 / 0.1405)",
+     "raw": "color-mix(in srgb,#a896e8 10%,rgba(130,140,235,0.045))"
+    },
+    "--ctrl-safe-repair-border": {
+     "color": "color(srgb 0.412078 0.386353 0.628392)",
+     "raw": "color-mix(in srgb,#a896e8 48%,#2f335e)"
+    },
+    "--ctrl-state-bad-bg": {
+     "color": "color(srgb 0.713919 0.54327 0.866946 / 0.15005)",
+     "raw": "color-mix(in srgb,#c98ad8 11%,rgba(130,140,235,0.045))"
+    },
+    "--ctrl-state-bad-border": {
+     "color": "color(srgb 0.474196 0.363765 0.598275)",
+     "raw": "color-mix(in srgb,#c98ad8 48%,#2f335e)"
+    },
+    "--ctrl-state-ok-bg": {
+     "color": "color(srgb 0.442816 0.493197 0.913195 / 0.1405)",
+     "raw": "color-mix(in srgb,#6a78e8 10%,rgba(130,140,235,0.045))"
+    },
+    "--ctrl-state-ok-border": {
+     "color": "color(srgb 0.28149 0.313647 0.595922)",
+     "raw": "color-mix(in srgb,#6a78e8 42%,#2f335e)"
+    },
+    "--ctrl-state-warn-bg": {
+     "color": "color(srgb 0.619049 0.577768 0.912944 / 0.15005)",
+     "raw": "color-mix(in srgb,#a896e8 11%,rgba(130,140,235,0.045))"
+    },
+    "--ctrl-state-warn-border": {
+     "color": "color(srgb 0.412078 0.386353 0.628392)",
+     "raw": "color-mix(in srgb,#a896e8 48%,#2f335e)"
+    },
+    "--ctrl-warn-bg": {
+     "color": "color(srgb 0.630346 0.580741 0.912052 / 0.1978)",
+     "raw": "color-mix(in srgb,#a896e8 16%,rgba(130,140,235,0.045))"
+    },
+    "--ctrl-warn-border": {
+     "color": "color(srgb 0.412078 0.386353 0.628392)",
+     "raw": "color-mix(in srgb,#a896e8 48%,#2f335e)"
+    },
+    "--ctrl-warn-fg": {
+     "color": "rgb(168, 150, 232)",
+     "raw": "#a896e8"
+    }
+   },
+   "palette": {
+    "--accent": "#6a78e8",
+    "--altweek": "rgba(130,140,235,0.035)",
+    "--bg": "#080714",
+    "--dim": "#7d80b8",
+    "--dimmer": "#4d5080",
+    "--endtime": "#8088c0",
+    "--fg": "#e0e2f7",
+    "--line": "#2f335e",
+    "--line-soft": "#202244",
+    "--panel": "rgba(130,140,235,0.045)",
+    "--pay": "#bdb27c",
+    "--sat": "#7b8ce8",
+    "--sun": "#c98ad8",
+    "--today": "#a896e8",
+    "--todaywash": "rgba(168,150,232,0.12)"
+   }
+  },
+  "paper": {
+   "applied": true,
+   "ctrl": {
+    "--ctrl-accent-bg": {
+     "color": "color(srgb 0.094703 0.415719 0.34487 / 0.2169)",
+     "raw": "color-mix(in srgb,#197a63 18%,rgba(20,28,34,0.045))"
+    },
+    "--ctrl-accent-bg-strong": {
+     "color": "color(srgb 0.096176 0.443403 0.364014 / 0.3315)",
+     "raw": "color-mix(in srgb,#197a63 30%,rgba(20,28,34,0.045))"
+    },
+    "--ctrl-accent-border": {
+     "color": "color(srgb 0.296314 0.566275 0.509961)",
+     "raw": "color-mix(in srgb,#197a63 68%,#b7c0c4)"
+    },
+    "--ctrl-danger-armed-bg": {
+     "color": "color(srgb 0.855529 0.711922 0.683451)",
+     "raw": "color-mix(in srgb,#a84646 34%,#f4efe4)"
+    },
+    "--ctrl-danger-armed-fg": {
+     "color": "rgb(31, 37, 39)",
+     "raw": "#1f2527"
+    },
+    "--ctrl-danger-bg": {
+     "color": "color(srgb 0.514816 0.233643 0.239481 / 0.1596)",
+     "raw": "color-mix(in srgb,#a84646 12%,rgba(20,28,34,0.045))"
+    },
+    "--ctrl-danger-border": {
+     "color": "color(srgb 0.689412 0.523294 0.531451)",
+     "raw": "color-mix(in srgb,#a84646 48%,#b7c0c4)"
+    },
+    "--ctrl-danger-fg": {
+     "color": "rgb(168, 70, 70)",
+     "raw": "#a84646"
+    },
+    "--ctrl-fill": {
+     "color": "rgba(20, 28, 34, 0.043)",
+     "raw": "rgba(20,28,34,0.045)"
+    },
+    "--ctrl-fill-quiet": {
+     "color": "color(srgb 0.738906 0.731947 0.705352 / 0.1596)",
+     "raw": "color-mix(in srgb,rgba(20,28,34,0.045) 88%,#f4efe4)"
+    },
+    "--ctrl-line": {
+     "color": "rgb(183, 192, 196)",
+     "raw": "#b7c0c4"
+    },
+    "--ctrl-line-soft": {
+     "color": "rgb(213, 221, 223)",
+     "raw": "#d5dddf"
+    },
+    "--ctrl-safe-repair-armed-bg": {
+     "color": "color(srgb 0.883451 0.812078 0.696471)",
+     "raw": "color-mix(in srgb,#a66a12 24%,#f4efe4)"
+    },
+    "--ctrl-safe-repair-armed-border": {
+     "color": "color(srgb 0.669647 0.510118 0.266039)",
+     "raw": "color-mix(in srgb,#a66a12 72%,#b7c0c4)"
+    },
+    "--ctrl-safe-repair-bg": {
+     "color": "color(srgb 0.48594 0.327514 0.088675 / 0.1405)",
+     "raw": "color-mix(in srgb,#a66a12 10%,rgba(20,28,34,0.045))"
+    },
+    "--ctrl-safe-repair-border": {
+     "color": "color(srgb 0.685647 0.591059 0.433569)",
+     "raw": "color-mix(in srgb,#a66a12 48%,#b7c0c4)"
+    },
+    "--ctrl-state-bad-bg": {
+     "color": "color(srgb 0.50391 0.230548 0.236828 / 0.15005)",
+     "raw": "color-mix(in srgb,#a84646 11%,rgba(20,28,34,0.045))"
+    },
+    "--ctrl-state-bad-border": {
+     "color": "color(srgb 0.689412 0.523294 0.531451)",
+     "raw": "color-mix(in srgb,#a84646 48%,#b7c0c4)"
+    },
+    "--ctrl-state-ok-bg": {
+     "color": "color(srgb 0.092387 0.372172 0.314758 / 0.1405)",
+     "raw": "color-mix(in srgb,#197a63 10%,rgba(20,28,34,0.045))"
+    },
+    "--ctrl-state-ok-border": {
+     "color": "color(srgb 0.457412 0.637647 0.608863)",
+     "raw": "color-mix(in srgb,#197a63 42%,#b7c0c4)"
+    },
+    "--ctrl-state-warn-bg": {
+     "color": "color(srgb 0.498161 0.334043 0.087336 / 0.15005)",
+     "raw": "color-mix(in srgb,#a66a12 11%,rgba(20,28,34,0.045))"
+    },
+    "--ctrl-state-warn-border": {
+     "color": "color(srgb 0.685647 0.591059 0.433569)",
+     "raw": "color-mix(in srgb,#a66a12 48%,#b7c0c4)"
+    },
+    "--ctrl-warn-bg": {
+     "color": "color(srgb 0.541565 0.357231 0.082579 / 0.1978)",
+     "raw": "color-mix(in srgb,#a66a12 16%,rgba(20,28,34,0.045))"
+    },
+    "--ctrl-warn-border": {
+     "color": "color(srgb 0.685647 0.591059 0.433569)",
+     "raw": "color-mix(in srgb,#a66a12 48%,#b7c0c4)"
+    },
+    "--ctrl-warn-fg": {
+     "color": "rgb(166, 106, 18)",
+     "raw": "#a66a12"
+    }
+   },
+   "palette": {
+    "--accent": "#197a63",
+    "--altweek": "rgba(20,28,34,0.030)",
+    "--bg": "#f4efe4",
+    "--dim": "#576166",
+    "--dimmer": "#798287",
+    "--endtime": "#5e6a70",
+    "--fg": "#1f2527",
+    "--line": "#b7c0c4",
+    "--line-soft": "#d5dddf",
+    "--panel": "rgba(20,28,34,0.045)",
+    "--pay": "#936614",
+    "--sat": "#176f8f",
+    "--sun": "#a84646",
+    "--today": "#a66a12",
+    "--todaywash": "rgba(166,106,18,0.13)"
+   }
+  },
+  "softmorning": {
+   "applied": true,
+   "ctrl": {
+    "--ctrl-accent-bg": {
+     "color": "color(srgb 0.219868 0.494476 0.374485 / 0.2169)",
+     "raw": "color-mix(in srgb,#3d8a68 18%,rgba(32,68,54,0.045))"
+    },
+    "--ctrl-accent-bg-strong": {
+     "color": "color(srgb 0.228409 0.515092 0.389211 / 0.3315)",
+     "raw": "color-mix(in srgb,#3d8a68 30%,rgba(32,68,54,0.045))"
+    },
+    "--ctrl-accent-border": {
+     "color": "color(srgb 0.393569 0.61898 0.51702)",
+     "raw": "color-mix(in srgb,#3d8a68 68%,#b8c8bf)"
+    },
+    "--ctrl-danger-armed-bg": {
+     "color": "color(srgb 0.858745 0.764863 0.733333)",
+     "raw": "color-mix(in srgb,#b86458 34%,#edf4ee)"
+    },
+    "--ctrl-danger-armed-fg": {
+     "color": "rgb(34, 51, 43)",
+     "raw": "#22332b"
+    },
+    "--ctrl-danger-bg": {
+     "color": "color(srgb 0.573669 0.36102 0.312015 / 0.1596)",
+     "raw": "color-mix(in srgb,#b86458 12%,rgba(32,68,54,0.045))"
+    },
+    "--ctrl-danger-border": {
+     "color": "color(srgb 0.721569 0.596078 0.555137)",
+     "raw": "color-mix(in srgb,#b86458 48%,#b8c8bf)"
+    },
+    "--ctrl-danger-fg": {
+     "color": "rgb(184, 100, 88)",
+     "raw": "#b86458"
+    },
+    "--ctrl-fill": {
+     "color": "rgba(32, 68, 54, 0.043)",
+     "raw": "rgba(32,68,54,0.045)"
+    },
+    "--ctrl-fill-quiet": {
+     "color": "color(srgb 0.729943 0.785611 0.754297 / 0.1596)",
+     "raw": "color-mix(in srgb,rgba(32,68,54,0.045) 88%,#edf4ee)"
+    },
+    "--ctrl-line": {
+     "color": "rgb(184, 200, 191)",
+     "raw": "#b8c8bf"
+    },
+    "--ctrl-line-soft": {
+     "color": "rgb(209, 221, 214)",
+     "raw": "#d1ddd6"
+    },
+    "--ctrl-safe-repair-armed-bg": {
+     "color": "color(srgb 0.872 0.842039 0.741333)",
+     "raw": "color-mix(in srgb,#b07a22 24%,#edf4ee)"
+    },
+    "--ctrl-safe-repair-armed-border": {
+     "color": "color(srgb 0.69898 0.564078 0.305725)",
+     "raw": "color-mix(in srgb,#b07a22 72%,#b8c8bf)"
+    },
+    "--ctrl-safe-repair-bg": {
+     "color": "color(srgb 0.527416 0.417389 0.155942 / 0.1405)",
+     "raw": "color-mix(in srgb,#b07a22 10%,rgba(32,68,54,0.045))"
+    },
+    "--ctrl-safe-repair-border": {
+     "color": "color(srgb 0.70651 0.63749 0.45349)",
+     "raw": "color-mix(in srgb,#b07a22 48%,#b8c8bf)"
+    },
+    "--ctrl-state-bad-bg": {
+     "color": "color(srgb 0.562469 0.358662 0.30951 / 0.15005)",
+     "raw": "color-mix(in srgb,#b86458 11%,rgba(32,68,54,0.045))"
+    },
+    "--ctrl-state-bad-border": {
+     "color": "color(srgb 0.721569 0.596078 0.555137)",
+     "raw": "color-mix(in srgb,#b86458 48%,#b8c8bf)"
+    },
+    "--ctrl-state-ok-bg": {
+     "color": "color(srgb 0.206434 0.462047 0.351322 / 0.1405)",
+     "raw": "color-mix(in srgb,#3d8a68 10%,rgba(32,68,54,0.045))"
+    },
+    "--ctrl-state-ok-border": {
+     "color": "color(srgb 0.51898 0.682196 0.605726)",
+     "raw": "color-mix(in srgb,#3d8a68 42%,#b8c8bf)"
+    },
+    "--ctrl-state-warn-bg": {
+     "color": "color(srgb 0.53947 0.421909 0.154268 / 0.15005)",
+     "raw": "color-mix(in srgb,#b07a22 11%,rgba(32,68,54,0.045))"
+    },
+    "--ctrl-state-warn-border": {
+     "color": "color(srgb 0.70651 0.63749 0.45349)",
+     "raw": "color-mix(in srgb,#b07a22 48%,#b8c8bf)"
+    },
+    "--ctrl-warn-bg": {
+     "color": "color(srgb 0.58228 0.437963 0.148322 / 0.1978)",
+     "raw": "color-mix(in srgb,#b07a22 16%,rgba(32,68,54,0.045))"
+    },
+    "--ctrl-warn-border": {
+     "color": "color(srgb 0.70651 0.63749 0.45349)",
+     "raw": "color-mix(in srgb,#b07a22 48%,#b8c8bf)"
+    },
+    "--ctrl-warn-fg": {
+     "color": "rgb(176, 122, 34)",
+     "raw": "#b07a22"
+    }
+   },
+   "palette": {
+    "--accent": "#3d8a68",
+    "--altweek": "rgba(32,68,54,0.028)",
+    "--bg": "#edf4ee",
+    "--dim": "#5d786b",
+    "--dimmer": "#7d9188",
+    "--endtime": "#607a70",
+    "--fg": "#22332b",
+    "--line": "#b8c8bf",
+    "--line-soft": "#d1ddd6",
+    "--panel": "rgba(32,68,54,0.045)",
+    "--pay": "#9d7a28",
+    "--sat": "#357fa0",
+    "--sun": "#b86458",
+    "--today": "#b07a22",
+    "--todaywash": "rgba(176,122,34,0.12)"
+   }
+  },
+  "sunset": {
+   "applied": true,
+   "ctrl": {
+    "--ctrl-accent-bg": {
+     "color": "color(srgb 1 0.557182 0.330051 / 0.221)",
+     "raw": "color-mix(in srgb,#ff8a4c 18%,rgba(255,160,120,0.05))"
+    },
+    "--ctrl-accent-bg-strong": {
+     "color": "color(srgb 1 0.55019 0.316067 / 0.335)",
+     "raw": "color-mix(in srgb,#ff8a4c 30%,rgba(255,160,120,0.05))"
+    },
+    "--ctrl-accent-border": {
+     "color": "color(srgb 0.792941 0.438275 0.257882)",
+     "raw": "color-mix(in srgb,#ff8a4c 68%,#5a382c)"
+    },
+    "--ctrl-danger-armed-bg": {
+     "color": "color(srgb 0.396941 0.173882 0.150039)",
+     "raw": "color-mix(in srgb,#ff6f61 34%,#160a08)"
+    },
+    "--ctrl-danger-armed-fg": {
+     "color": "rgb(253, 230, 218)",
+     "raw": "#fde6da"
+    },
+    "--ctrl-danger-bg": {
+     "color": "color(srgb 1 0.486848 0.404591 / 0.164)",
+     "raw": "color-mix(in srgb,#ff6f61 12%,rgba(255,160,120,0.05))"
+    },
+    "--ctrl-danger-border": {
+     "color": "color(srgb 0.663529 0.323137 0.272314)",
+     "raw": "color-mix(in srgb,#ff6f61 48%,#5a382c)"
+    },
+    "--ctrl-danger-fg": {
+     "color": "rgb(255, 111, 97)",
+     "raw": "#ff6f61"
+    },
+    "--ctrl-fill": {
+     "color": "rgba(255, 160, 120, 0.05)",
+     "raw": "rgba(255,160,120,0.05)"
+    },
+    "--ctrl-fill-quiet": {
+     "color": "color(srgb 0.33142 0.197035 0.149211 / 0.164)",
+     "raw": "color-mix(in srgb,rgba(255,160,120,0.05) 88%,#160a08)"
+    },
+    "--ctrl-line": {
+     "color": "rgb(90, 56, 44)",
+     "raw": "#5a382c"
+    },
+    "--ctrl-line-soft": {
+     "color": "rgb(63, 38, 29)",
+     "raw": "#3f261d"
+    },
+    "--ctrl-safe-repair-armed-bg": {
+     "color": "color(srgb 0.305569 0.212392 0.096314)",
+     "raw": "color-mix(in srgb,#ffc24d 24%,#160a08)"
+    },
+    "--ctrl-safe-repair-armed-border": {
+     "color": "color(srgb 0.818824 0.609255 0.265725)",
+     "raw": "color-mix(in srgb,#ffc24d 72%,#5a382c)"
+    },
+    "--ctrl-safe-repair-bg": {
+     "color": "color(srgb 1 0.719405 0.354293 / 0.145)",
+     "raw": "color-mix(in srgb,#ffc24d 10%,rgba(255,160,120,0.05))"
+    },
+    "--ctrl-safe-repair-border": {
+     "color": "color(srgb 0.663529 0.479373 0.234667)",
+     "raw": "color-mix(in srgb,#ffc24d 48%,#5a382c)"
+    },
+    "--ctrl-state-bad-bg": {
+     "color": "color(srgb 1 0.49064 0.406371 / 0.1545)",
+     "raw": "color-mix(in srgb,#ff6f61 11%,rgba(255,160,120,0.05))"
+    },
+    "--ctrl-state-bad-border": {
+     "color": "color(srgb 0.663529 0.323137 0.272314)",
+     "raw": "color-mix(in srgb,#ff6f61 48%,#5a382c)"
+    },
+    "--ctrl-state-ok-bg": {
+     "color": "color(srgb 1 0.567951 0.351589 / 0.145)",
+     "raw": "color-mix(in srgb,#ff8a4c 10%,rgba(255,160,120,0.05))"
+    },
+    "--ctrl-state-ok-border": {
+     "color": "color(srgb 0.624706 0.354667 0.225255)",
+     "raw": "color-mix(in srgb,#ff8a4c 42%,#5a382c)"
+    },
+    "--ctrl-state-warn-bg": {
+     "color": "color(srgb 1 0.722381 0.35053 / 0.1545)",
+     "raw": "color-mix(in srgb,#ffc24d 11%,rgba(255,160,120,0.05))"
+    },
+    "--ctrl-state-warn-border": {
+     "color": "color(srgb 0.663529 0.479373 0.234667)",
+     "raw": "color-mix(in srgb,#ffc24d 48%,#5a382c)"
+    },
+    "--ctrl-warn-bg": {
+     "color": "color(srgb 1 0.733062 0.337022 / 0.202)",
+     "raw": "color-mix(in srgb,#ffc24d 16%,rgba(255,160,120,0.05))"
+    },
+    "--ctrl-warn-border": {
+     "color": "color(srgb 0.663529 0.479373 0.234667)",
+     "raw": "color-mix(in srgb,#ffc24d 48%,#5a382c)"
+    },
+    "--ctrl-warn-fg": {
+     "color": "rgb(255, 194, 77)",
+     "raw": "#ffc24d"
+    }
+   },
+   "palette": {
+    "--accent": "#ff8a4c",
+    "--altweek": "rgba(255,160,120,0.04)",
+    "--bg": "#160a08",
+    "--dim": "#c89685",
+    "--dimmer": "#8a5e4d",
+    "--endtime": "#e09070",
+    "--fg": "#fde6da",
+    "--line": "#5a382c",
+    "--line-soft": "#3f261d",
+    "--panel": "rgba(255,160,120,0.05)",
+    "--pay": "#ff9d4d",
+    "--sat": "#ffbf57",
+    "--sun": "#ff6f61",
+    "--today": "#ffc24d",
+    "--todaywash": "rgba(255,194,77,0.12)"
+   }
+  },
+  "thanksgiving": {
+   "applied": true,
+   "ctrl": {
+    "--ctrl-accent-bg": {
+     "color": "color(srgb 0.742494 0.422423 0.213001 / 0.2169)",
+     "raw": "color-mix(in srgb,#b5612f 18%,rgba(230,160,90,0.045))"
+    },
+    "--ctrl-accent-bg-strong": {
+     "color": "color(srgb 0.728063 0.403868 0.200337 / 0.3315)",
+     "raw": "color-mix(in srgb,#b5612f 30%,rgba(230,160,90,0.045))"
+    },
+    "--ctrl-accent-border": {
+     "color": "color(srgb 0.578039 0.331451 0.17302)",
+     "raw": "color-mix(in srgb,#b5612f 68%,#4c3a26)"
+    },
+    "--ctrl-danger-armed-bg": {
+     "color": "color(srgb 0.3 0.155137 0.127529)",
+     "raw": "color-mix(in srgb,#c05f54 34%,#110b06)"
+    },
+    "--ctrl-danger-armed-fg": {
+     "color": "rgb(244, 232, 216)",
+     "raw": "#f4e8d8"
+    },
+    "--ctrl-danger-bg": {
+     "color": "color(srgb 0.789916 0.435795 0.33525 / 0.1596)",
+     "raw": "color-mix(in srgb,#c05f54 12%,rgba(230,160,90,0.045))"
+    },
+    "--ctrl-danger-border": {
+     "color": "color(srgb 0.516392 0.297098 0.235608)",
+     "raw": "color-mix(in srgb,#c05f54 48%,#4c3a26)"
+    },
+    "--ctrl-danger-fg": {
+     "color": "rgb(192, 95, 84)",
+     "raw": "#c05f54"
+    },
+    "--ctrl-fill": {
+     "color": "rgba(230, 160, 90, 0.043)",
+     "raw": "rgba(230,160,90,0.045)"
+    },
+    "--ctrl-fill-quiet": {
+     "color": "color(srgb 0.27392 0.188117 0.105263 / 0.1596)",
+     "raw": "color-mix(in srgb,rgba(230,160,90,0.045) 88%,#110b06)"
+    },
+    "--ctrl-line": {
+     "color": "rgb(76, 58, 38)",
+     "raw": "#4c3a26"
+    },
+    "--ctrl-line-soft": {
+     "color": "rgb(54, 41, 27)",
+     "raw": "#36291b"
+    },
+    "--ctrl-safe-repair-armed-bg": {
+     "color": "color(srgb 0.26902 0.205961 0.107294)",
+     "raw": "color-mix(in srgb,#e8b85f 24%,#110b06)"
+    },
+    "--ctrl-safe-repair-armed-border": {
+     "color": "color(srgb 0.73851 0.583216 0.309961)",
+     "raw": "color-mix(in srgb,#e8b85f 72%,#4c3a26)"
+    },
+    "--ctrl-safe-repair-bg": {
+     "color": "color(srgb 0.907543 0.694439 0.366897 / 0.1405)",
+     "raw": "color-mix(in srgb,#e8b85f 10%,rgba(230,160,90,0.045))"
+    },
+    "--ctrl-safe-repair-border": {
+     "color": "color(srgb 0.591686 0.464627 0.256314)",
+     "raw": "color-mix(in srgb,#e8b85f 48%,#4c3a26)"
+    },
+    "--ctrl-state-bad-bg": {
+     "color": "color(srgb 0.792716 0.440585 0.335692 / 0.15005)",
+     "raw": "color-mix(in srgb,#c05f54 11%,rgba(230,160,90,0.045))"
+    },
+    "--ctrl-state-bad-border": {
+     "color": "color(srgb 0.516392 0.297098 0.235608)",
+     "raw": "color-mix(in srgb,#c05f54 48%,#4c3a26)"
+    },
+    "--ctrl-state-ok-bg": {
+     "color": "color(srgb 0.765194 0.451608 0.232922 / 0.1405)",
+     "raw": "color-mix(in srgb,#b5612f 10%,rgba(230,160,90,0.045))"
+    },
+    "--ctrl-state-ok-border": {
+     "color": "color(srgb 0.47098 0.291686 0.163843)",
+     "raw": "color-mix(in srgb,#b5612f 42%,#4c3a26)"
+    },
+    "--ctrl-state-warn-bg": {
+     "color": "color(srgb 0.90771 0.696448 0.367316 / 0.15005)",
+     "raw": "color-mix(in srgb,#e8b85f 11%,rgba(230,160,90,0.045))"
+    },
+    "--ctrl-state-warn-border": {
+     "color": "color(srgb 0.591686 0.464627 0.256314)",
+     "raw": "color-mix(in srgb,#e8b85f 48%,#4c3a26)"
+    },
+    "--ctrl-warn-bg": {
+     "color": "color(srgb 0.908305 0.703583 0.368802 / 0.1978)",
+     "raw": "color-mix(in srgb,#e8b85f 16%,rgba(230,160,90,0.045))"
+    },
+    "--ctrl-warn-border": {
+     "color": "color(srgb 0.591686 0.464627 0.256314)",
+     "raw": "color-mix(in srgb,#e8b85f 48%,#4c3a26)"
+    },
+    "--ctrl-warn-fg": {
+     "color": "rgb(232, 184, 95)",
+     "raw": "#e8b85f"
+    }
+   },
+   "palette": {
+    "--accent": "#b5612f",
+    "--altweek": "rgba(230,160,90,0.032)",
+    "--bg": "#110b06",
+    "--dim": "#b59c80",
+    "--dimmer": "#76644e",
+    "--endtime": "#a8906f",
+    "--fg": "#f4e8d8",
+    "--line": "#4c3a26",
+    "--line-soft": "#36291b",
+    "--panel": "rgba(230,160,90,0.045)",
+    "--pay": "#d8b05f",
+    "--sat": "#d08a4a",
+    "--sun": "#c05f54",
+    "--today": "#e8b85f",
+    "--todaywash": "rgba(232,184,95,0.12)"
+   }
+  }
+ },
+ "tokens": [
+  "--ctrl-line",
+  "--ctrl-line-soft",
+  "--ctrl-fill",
+  "--ctrl-fill-quiet",
+  "--ctrl-accent-bg",
+  "--ctrl-accent-bg-strong",
+  "--ctrl-accent-border",
+  "--ctrl-danger-fg",
+  "--ctrl-danger-bg",
+  "--ctrl-danger-border",
+  "--ctrl-danger-armed-bg",
+  "--ctrl-danger-armed-fg",
+  "--ctrl-safe-repair-bg",
+  "--ctrl-safe-repair-border",
+  "--ctrl-safe-repair-armed-bg",
+  "--ctrl-safe-repair-armed-border",
+  "--ctrl-warn-fg",
+  "--ctrl-warn-bg",
+  "--ctrl-warn-border",
+  "--ctrl-state-ok-border",
+  "--ctrl-state-ok-bg",
+  "--ctrl-state-warn-border",
+  "--ctrl-state-warn-bg",
+  "--ctrl-state-bad-border",
+  "--ctrl-state-bad-bg"
+ ]
+}

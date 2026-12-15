@@ -1,3 +1,149 @@
+## [2.0.0] — 2026-12-14
+
+Dash-Go 2.0.0 replaces the browser display with a native kiosk. `dashgo-kiosk`
+paints the dashboard, popups, apps, and Dashboard Control itself, from the same
+local Go server and the same settings, without a browser engine on the display
+path. On the Pi Zero 2 W reference device it uses about half the CPU and about
+half the display memory of the 1.5.26 browser display, and the display no longer
+swaps. The 1.5.26 browser display stays installed as an automatic fallback.
+
+### Features
+
+- **Native kiosk display.** `dashgo-kiosk` draws the interface on X11 and reads
+  the local server over HTTP/JSON and SSE. Layout, popups, apps, themes, touch
+  targets, and fonts follow 1.5.26, held to per-scene pixel and geometry gates
+  against WebKitGTK captures; the deliberate differences are listed in
+  `app/kiosk/docs/Dash-Go_2.0.0_Quirks.md`.
+- **Defined fallback and hang watchdog.** A native kiosk that fails to start,
+  crashes, or stops answering is relaunched; three such failures inside 24 hours
+  for the same binary switch the device to the browser display and keep it
+  there until the next update installs a new binary. A heartbeat watchdog bounds
+  a frozen display to about 25 seconds. The active runtime and the reason are
+  recorded in `cache/kiosk-runtime-status.json`, which Doctor, the updater, and
+  the post-update verifier read.
+- **OpenStreetMap interactive map.** The full-screen map and event maps are
+  drawn by the kiosk from OpenStreetMap tiles proxied and cached by the local
+  server, with OpenStreetMap attribution on the stage; the Google Maps embed is
+  gone from the native display. The map keeps its keyboard docked until the
+  search field is tapped, has full-height Search and Close buttons, and says
+  when a search finds nothing instead of showing an empty ocean.
+- **More calendar decals.** Every decor kind now has eight reviewed decals, and
+  decals also appear on lightly-booked days when the day's events leave the
+  corner clear (`standard` about every other eligible day, `subtle` about every
+  fourth). Events always take precedence over decor.
+- **One performance tier.** The Lite/Balanced/Enhanced picker is gone: every
+  device runs the Balanced look, and Pi Zero-class boards get low-memory process
+  settings automatically.
+
+### Improvements
+
+- Every calendar day opens its day popup, including days with no events, so
+  `+ Add event` is reachable from any day on a writable calendar.
+- A calendar cell never shows `+1 more` while two or more events are visible;
+  it hides one more and shows `+2 more`.
+- The day popup's `+ Add event` row and Timeline/List bar stay pinned above the
+  scrolling content, and all-day events scroll with the popup body.
+- Dashboard Control visual cleanup: readable dimmer text on every theme, one
+  radius and one control height, a consistent type scale, a visible scroll
+  thumb on small screens, and disclosures (`More device details`,
+  `Cache details`, `Provider details`, Default messages) that grow their card
+  when opened instead of overflowing it.
+- The weather popup's `Weather sources` card opens and shows each provider's
+  own high/low, rain, total, wind, and UV for the day.
+- Control > Calendars counts two-way synced calendars correctly when calendar
+  URLs differ only in letter case.
+- A locked install's message options ask for the PIN before Remove or Skip.
+
+### Bug fixes
+
+- The sidebar weather panel shows humidity again; it previously repeated the
+  feels-like and wind text in its place.
+- The wind reading no longer overlaps the feels-like temperature when both fit
+  on one line.
+- Health ages in Dashboard Control are never negative (also fixed on the
+  browser display).
+- The Chore Wheel's unassigned card shows the chore name once; it was printed
+  twice since 1.5 (also fixed on the browser display).
+- Multi-day events span every day they cover: an all-day trip draws one
+  continuous bar across its days and weeks, and the day's other events start
+  under the bars instead of being drawn over them.
+- Events after the spring daylight-saving change stay on their own day; they
+  were drawn one day early, and the day popup mixed two days, while today was
+  still before the change.
+- Long To Do and Grocery item titles wrap onto more lines instead of running
+  under the item's buttons.
+- Button labels in Family Message Board, Maintenance, and Routines sit centred
+  in their buttons.
+- The Weather sources card's row backgrounds span the full row text.
+- A data source that fails one refresh no longer blanks its part of the
+  dashboard until the next one: the calendar, weather, messages and the other
+  sections keep what they last showed, and a missed settings or theme read no
+  longer drops the display to the default settings or the basic theme for a
+  refresh interval. Seen on about 3–4 % of refreshes during the 7-day soak.
+- After a failed weather fetch the native display tries again within 15
+  seconds, backing off to every 2 minutes, as the browser display always did;
+  it previously waited a full weather interval (30 minutes by default).
+
+### Performance and reliability
+
+- Measured on the Pi Zero 2 W reference device at 1080p against 1.5.26: about
+  half the CPU, about half the display memory, and no display swap use; the
+  method and runs are in `app/kiosk/docs/Dash-Go_2.0.0_P20_Native_vs_P05.md`.
+- One display process replaces `surf` plus the WebKit web and network processes,
+  and the nightly browser restart is written only when the browser display is in
+  use.
+- Interactive map frames on the reference device dropped from about 300 ms to
+  about 35 ms; tile and geocode reads run off the display loop, and cached map
+  tiles no longer count against the upstream request budget.
+
+### Security
+
+- **The release moves to Go 1.26.12.** Advisories GO-2026-7049, GO-2026-7051 and
+  GO-2026-7052 (`net/http`: HTTPS-proxy HTTP/2 connection pooling, IDNA CPU
+  exhaustion, and excessive CPU in `ReverseProxy` when forwarding many trailers) were published after 1.5.26 with the
+  fixes in the go1.26.12 patch; the server binary embeds the standard library, so
+  the fixes ship to the device in this release.
+- `github.com/gomarkdown/markdown` (used by Apprise-Go notifications) moves to
+  `v0.0.0-20260724235538-61af6e1e6971` for GO-2026-6803 (`IsSafeURL` panic on
+  short URLs), and `golang.org/x/net` / `golang.org/x/crypto` move to v0.64.0 /
+  v0.60.0. The pinned `govulncheck` (v1.5.0) reports no known vulnerabilities,
+  reachable or not, on the release tree.
+- The native kiosk's JSON parser, `serde_json`, moves to 1.0.157 (RUSTSEC-2026-0650:
+  stack overflow when parsing deeply nested untrusted input; also
+  RUSTSEC-2026-0649 and RUSTSEC-2026-0659), and `serde` moves from the yanked
+  1.0.229 to 1.0.230. The pinned `cargo-audit` reports no advisories.
+- The radar tile proxy's RainViewer host check matches `rainviewer.com` and its
+  subdomains only; a look-alike domain such as `evilrainviewer.com` in a
+  tampered frame index is refused instead of fetched.
+
+### Upgrade notes
+
+- 2.0.0 is an ordinary update from any release at or above `1.4.0`. Settings,
+  calendars, private-calendar mappings, provider keys, app data, schedules, and
+  PINs are kept. Message rotation state, message category preferences, and
+  disabled weather sources are imported once from the browser's local store.
+- The retired performance `profile` setting is removed on upgrade; every value
+  it used to control is kept as saved.
+- A 2.x release must declare the native kiosk runtime in its manifest; the
+  installer and updater refuse a 2.x bundle that does not. The release bundle
+  carries the kiosk for all five architectures, so it is larger than 1.5.26's.
+- A failed 2.0.0 update rolls back to the 1.5.x browser display automatically.
+  To choose the browser display deliberately, set `kioskRuntime: "web"` in
+  `config/config.local.js` and reboot.
+- A 1.5.x device is updated by its own 1.5.x updater, whose kiosk launcher keeps
+  running until the session restarts. The 2.0.0 post-update check ends that old
+  launcher so the session starts the 2.0.0 one, and the display moves to the
+  native kiosk without a reboot. From 2.0.0 on, the updater's last line names
+  the display runtime in use.
+
+### Known issues
+
+- On the native display, weather providers cannot be excluded by double-tapping
+  their row in the `Weather sources` card; exclusions made on the browser
+  display are imported but do not affect the native display's forecast.
+- The first tap of a triple tap no longer pulses the moon, weather panel, or
+  health pill; the triple taps themselves work as before.
+
 ## [1.5.26] — 2026-11-16
 
 Dash-Go 1.5.26 is a correctness point release for the calendar recurrence

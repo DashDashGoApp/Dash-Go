@@ -48,13 +48,23 @@ touch "${DASHGO_CURL_WATCH:?}"
 exit 1
 CURL
   chmod +x "$TMP/fakebin/curl"
+  # Since 1.5.8 an interactive run makes ONE visible device check before its first question
+  # (`run_startup_preflight`, installer "An interactive run gets one visible device check").
+  # The pre-1.5.8 leg here asserted the opposite ("q exits without the internet preflight") and
+  # had failed for every non-root run since, keeping the release gate red. The contract it now
+  # pins: offline, the check runs FIRST, names the failing item, changes nothing, and stops
+  # before the menu.
   set +e
   printf 'q\n' | HOME="$TMP/home" DASHGO_CURL_WATCH="$TMP/curl.called" PATH="$TMP/fakebin:$PATH" bash "$INSTALL" >"$TMP/exit.out" 2>&1
   status=$?
   set -e
-  [ "$status" -eq 0 ] || { cat "$TMP/exit.out" >&2; echo "FAIL: q must exit successfully, got $status" >&2; exit 1; }
-  grep -Fq 'installer closed without making changes' "$TMP/exit.out" || { cat "$TMP/exit.out" >&2; echo 'FAIL: q exit acknowledgement missing' >&2; exit 1; }
-  [ ! -e "$TMP/curl.called" ] || { echo 'FAIL: exit menu choice ran the internet preflight' >&2; exit 1; }
+  [ "$status" -ne 0 ] || { cat "$TMP/exit.out" >&2; echo 'FAIL: an unreachable release host must stop the interactive installer' >&2; exit 1; }
+  [ -e "$TMP/curl.called" ] || { cat "$TMP/exit.out" >&2; echo 'FAIL: the startup device check did not probe the release host' >&2; exit 1; }
+  grep -Fq 'Checking your device' "$TMP/exit.out" || { cat "$TMP/exit.out" >&2; echo 'FAIL: startup device check heading missing' >&2; exit 1; }
+  grep -Fq 'Dash-Go release host is not reachable' "$TMP/exit.out" || { cat "$TMP/exit.out" >&2; echo 'FAIL: the unreachable release host is not named' >&2; exit 1; }
+  grep -Fq 'Nothing was changed.' "$TMP/exit.out" || { cat "$TMP/exit.out" >&2; echo 'FAIL: the failed check must say nothing was changed' >&2; exit 1; }
+  ! grep -Fq 'Dash-Go (pronounced' "$TMP/exit.out" || { cat "$TMP/exit.out" >&2; echo 'FAIL: the welcome/menu ran despite a failed device check' >&2; exit 1; }
+  [ ! -e "$TMP/home/dashboard" ] || { echo 'FAIL: a failed device check created dashboard state' >&2; exit 1; }
 
   help_out="$(HOME="$TMP/home" bash "$INSTALL" --help)"
   [ "$(printf '%s\n' "$help_out" | grep -c '^Interactive menu:$')" -eq 1 ] || { echo 'FAIL: installer help must have one Interactive menu heading' >&2; exit 1; }

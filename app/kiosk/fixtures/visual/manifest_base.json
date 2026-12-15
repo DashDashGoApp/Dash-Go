@@ -1,0 +1,196 @@
+{
+ "_comment": "T3 visual-gate V3 scene manifest. Display lists are committed (owner-keyed, sanitized:true, synthetic payloads per the payload/ files). WebKit PNGs are rig-local at 'png' (never committed) \u2014 'pngSha256' pins the exact frame the display list was dumped with. Determinism: two back-to-back captures per scene, byte-identical display lists + equal PNG sha256.",
+ "engine": "WebKitGTK 2.52.6",
+ "pinDay": "2026-11-19",
+ "crops": [
+  {
+   "crop": "1_calendar_week_rows",
+   "scene": "scenes/dash_1920x1080_base.json",
+   "cropRect": [
+    0,
+    45,
+    1537,
+    908
+   ],
+   "payload": "payload/dash.json",
+   "viewport": {
+    "w": 1920,
+    "h": 1080,
+    "dpr": 1
+   },
+   "profile": "balanced",
+   "items": 399,
+   "ownedItems": 399,
+   "determinism": {
+    "consecutive": 2,
+    "displayListByteIdentical": true,
+    "pngSha256Identical": true
+   },
+   "png": "png/dash_1920x1080_base.png",
+   "pngCommitted": "png/dash_1920x1080_base.png",
+   "pngSha256": "d176d32d8634d75cc07d13ef96b875ec35ea517d1015e7593d85d02562f4fea9"
+  },
+  {
+   "crop": "2_event_chips_plusNmore",
+   "scene": "scenes/dash_1920x1080_base.json",
+   "cropRect": [
+    878,
+    465,
+    220,
+    209
+   ],
+   "payload": "payload/dash.json",
+   "viewport": {
+    "w": 1920,
+    "h": 1080,
+    "dpr": 1
+   },
+   "profile": "balanced",
+   "items": 399,
+   "ownedItems": 399,
+   "determinism": {
+    "consecutive": 2,
+    "displayListByteIdentical": true,
+    "pngSha256Identical": true
+   },
+   "png": "png/dash_1920x1080_base.png",
+   "pngCommitted": "png/dash_1920x1080_base.png",
+   "pngSha256": "d176d32d8634d75cc07d13ef96b875ec35ea517d1015e7593d85d02562f4fea9"
+  },
+  {
+   "crop": "3_agenda_list",
+   "scene": "scenes/dash_1920x1080_base.json",
+   "cropRect": [
+    1540,
+    0,
+    380,
+    594
+   ],
+   "payload": "payload/dash.json",
+   "viewport": {
+    "w": 1920,
+    "h": 1080,
+    "dpr": 1
+   },
+   "profile": "balanced",
+   "items": 399,
+   "ownedItems": 399,
+   "determinism": {
+    "consecutive": 2,
+    "displayListByteIdentical": true,
+    "pngSha256Identical": true
+   },
+   "png": "png/dash_1920x1080_base.png",
+   "pngCommitted": "png/dash_1920x1080_base.png",
+   "pngSha256": "d176d32d8634d75cc07d13ef96b875ec35ea517d1015e7593d85d02562f4fea9"
+  },
+  {
+   "crop": "4_sidebar_nowwx_14day",
+   "scene": "scenes/dash_1920x1080_base.json",
+   "cropRect": [
+    1540,
+    594,
+    380,
+    486
+   ],
+   "payload": "payload/dash.json",
+   "viewport": {
+    "w": 1920,
+    "h": 1080,
+    "dpr": 1
+   },
+   "profile": "balanced",
+   "items": 399,
+   "ownedItems": 399,
+   "determinism": {
+    "consecutive": 2,
+    "displayListByteIdentical": true,
+    "pngSha256Identical": true
+   },
+   "png": "png/dash_1920x1080_base.png",
+   "pngCommitted": "png/dash_1920x1080_base.png",
+   "pngSha256": "d176d32d8634d75cc07d13ef96b875ec35ea517d1015e7593d85d02562f4fea9"
+  },
+  {
+   "crop": "5_day_popup_timeline",
+   "scene": "scenes/day_1920x1080_base.json",
+   "cropRect": [
+    470,
+    65,
+    980,
+    950
+   ],
+   "payload": "payload/day.json",
+   "viewport": {
+    "w": 1920,
+    "h": 1080,
+    "dpr": 1
+   },
+   "profile": "balanced",
+   "items": 458,
+   "ownedItems": 458,
+   "determinism": {
+    "consecutive": 2,
+    "displayListByteIdentical": true,
+    "pngSha256Identical": true
+   },
+   "png": "png/day_1920x1080_base.png",
+   "pngCommitted": "png/day_1920x1080_base.png",
+   "pngSha256": "0d20e7a4b2471dd26e0072106e4afda4ce2bf1ee2967b84d56645b53b52334ad"
+  },
+  {
+   "crop": "6a_launcher_grid",
+   "scene": "scenes/launcher_1920x1080_base.json",
+   "cropRect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "payload": "payload/launcher.json",
+   "viewport": {
+    "w": 1920,
+    "h": 1080,
+    "dpr": 1
+   },
+   "profile": "balanced",
+   "items": 441,
+   "ownedItems": 441,
+   "determinism": {
+    "consecutive": 2,
+    "displayListByteIdentical": true,
+    "pngSha256Identical": true
+   },
+   "png": "png/launcher_1920x1080_base.png",
+   "pngCommitted": "png/launcher_1920x1080_base.png",
+   "pngSha256": "e54d4b7d5d8e2d4ae75c3ec0af9570852f706172aba4d036264efd33f2a81e12"
+  },
+  {
+   "crop": "6b_osk_keyboard",
+   "scene": "scenes/osk_1920x1080_base.json",
+   "cropRect": [
+    0,
+    24,
+    1920,
+    1056
+   ],
+   "payload": "payload/osk.json",
+   "viewport": {
+    "w": 1920,
+    "h": 1080,
+    "dpr": 1
+   },
+   "profile": "balanced",
+   "items": 494,
+   "ownedItems": 494,
+   "determinism": {
+    "consecutive": 2,
+    "displayListByteIdentical": true,
+    "pngSha256Identical": true
+   },
+   "png": "png/osk_1920x1080_base.png",
+   "pngCommitted": "png/osk_1920x1080_base.png",
+   "pngSha256": "a3066f6dfa6afd298f6415dc1112baae13b3041cb611fba6093cc6e27eb991da"
+  }
+ ]
+}

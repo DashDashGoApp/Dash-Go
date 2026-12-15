@@ -1,0 +1,107 @@
+{
+ "status": {
+  "map": {
+   "todo": "local-todo",
+   "grocery": "local-grocery"
+  },
+  "lists": [
+   {
+    "id": "local-todo",
+    "displayName": "To Do",
+    "origin": "local"
+   },
+   {
+    "id": "local-grocery",
+    "displayName": "Grocery",
+    "origin": "local"
+   }
+  ],
+  "syncActive": false,
+  "people": [
+   {
+    "id": "p1",
+    "name": "Ada Sample",
+    "state": "active"
+   },
+   {
+    "id": "p2",
+    "name": "Robin Sample",
+    "state": "active"
+   }
+  ],
+  "groceryMemory": [
+   {
+    "key": "porridge oats",
+    "title": "Porridge oats",
+    "uses": 3,
+    "lastUsed": 0,
+    "pinned": true
+   },
+   {
+    "key": "tinned pears",
+    "title": "Tinned pears",
+    "uses": 1
+   },
+   {
+    "key": "still water",
+    "title": "Still water",
+    "uses": 0
+   },
+   {
+    "key": "dish soap",
+    "title": "Dish soap",
+    "uses": 2
+   },
+   {
+    "key": "linseed oil",
+    "title": "Linseed oil",
+    "uses": 6
+   },
+   {
+    "key": "oat milk",
+    "title": "Oat milk",
+    "uses": 2
+   },
+   {
+    "key": "fennel seed",
+    "title": "Fennel seed",
+    "uses": 0,
+    "hidden": true
+   }
+  ]
+ },
+ "tasks": [
+  {
+   "id": "g1",
+   "title": "Porridge oats",
+   "status": "notStarted",
+   "importance": "normal"
+  },
+  {
+   "id": "g2",
+   "title": "Tinned pears",
+   "status": "notStarted",
+   "importance": "normal",
+   "dashgoAssignment": {
+    "personId": "p1",
+    "personNameSnapshot": "Ada Sample"
+   }
+  },
+  {
+   "id": "g3",
+   "title": "Dish soap",
+   "status": "completed",
+   "importance": "normal",
+   "dashgoAssignment": {
+    "personId": "p2",
+    "personNameSnapshot": "Robin Sample"
+   }
+  },
+  {
+   "id": "g4",
+   "title": "Still water",
+   "status": "notStarted",
+   "importance": "normal"
+  }
+ ]
+}

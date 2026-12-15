@@ -6,8 +6,10 @@ STATUS_FILE="$CACHE_DIR/maintenance-status.json"; LOG_FILE="$LOG_DIR/maintenance
 mkdir -p "$CACHE_DIR" "$LOG_DIR"
 log(){ printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG_FILE"; }
 write_status(){ "$BIN_DIR/dashboard-control-server" --write-status --kind maintenance --file "$STATUS_FILE" --state "$1" --label "${2:-maintenance}" --detail "${3:-}" --rc "${4:-}" >/dev/null 2>&1 || true; }
-profile(){ sed -nE 's/.*profile[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' "$DASH/config/config.local.js" 2>/dev/null | head -1 | tr '[:upper:]' '[:lower:]'; }
-is_low(){ case "$(profile)" in lite|zero2|low|low-power) return 0;; *) return 1;; esac; }
+# Runtime tier is DERIVED from the board; there is no stored performance
+# profile (same DASHGO_DEVICE_MODEL seam as the Go server).
+profile(){ model="${DASHGO_DEVICE_MODEL-$(tr -d '\000' </proc/device-tree/model 2>/dev/null || true)}"; case "$model" in *"Zero"*) printf '%s\n' lite;; *) printf '%s\n' balanced;; esac; }
+is_low(){ case "$(profile)" in lite) return 0;; *) return 1;; esac; }
 lowprio(){ if [ -x "$BIN_DIR/dashboard-lowprio.sh" ]; then "$BIN_DIR/dashboard-lowprio.sh" "$@"; elif command -v nice >/dev/null 2>&1; then nice -n 10 "$@"; else "$@"; fi; }
 run_task(){ task="$1"; shift || true; case "$task" in
  system-update) lowprio "$BIN_DIR/dashboard-system-update.sh" "$@";;

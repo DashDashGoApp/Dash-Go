@@ -1,0 +1,4394 @@
+{
+ "generatedBy": "app/kiosk/tools/recorder/record_keydown.mjs + cases_keydown.mjs",
+ "rows": [
+  {
+   "id": "prompt_enter",
+   "k0": "row1",
+   "surface": "lists_prompt",
+   "pre": "text prompt open, value \"eggs\", Lists open",
+   "glue": "finish(v) wrapper = lists-actions.js:92-96 `clearListsPrompt(entry);resolve(v)` — the enclosing factory (promptText / confirmListsAction) is out of keydown scope",
+   "sources": [
+    "lists-actions.js:99"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_prompt"
+   ],
+   "hits": [
+    {
+     "surface": "lists_prompt",
+     "source": "lists-actions.js:99",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "DomRemove:lists-prompt",
+    "Resolve(\"eggs\")"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "promptCleared": true,
+    "composeOpen": false
+   }
+  },
+  {
+   "id": "prompt_enter_empty",
+   "k0": "row1",
+   "surface": "lists_prompt",
+   "pre": "text prompt open, value empty",
+   "glue": "finish(v) wrapper = lists-actions.js:92-96 `clearListsPrompt(entry);resolve(v)` — the enclosing factory (promptText / confirmListsAction) is out of keydown scope",
+   "sources": [
+    "lists-actions.js:99"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_prompt"
+   ],
+   "hits": [
+    {
+     "surface": "lists_prompt",
+     "source": "lists-actions.js:99",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "DomRemove:lists-prompt",
+    "Resolve(\"\")"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "promptCleared": true,
+    "composeOpen": false
+   }
+  },
+  {
+   "id": "prompt_escape",
+   "k0": "row1",
+   "surface": "lists_prompt",
+   "pre": "text prompt open, initial \"milk\", typed \"eggs\"",
+   "glue": "finish(v) wrapper = lists-actions.js:92-96 `clearListsPrompt(entry);resolve(v)` — the enclosing factory (promptText / confirmListsAction) is out of keydown scope",
+   "sources": [
+    "lists-actions.js:99"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_prompt"
+   ],
+   "hits": [
+    {
+     "surface": "lists_prompt",
+     "source": "lists-actions.js:99",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "DomRemove:lists-prompt",
+    "Resolve(\"milk\")"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "promptCleared": true,
+    "composeOpen": false
+   }
+  },
+  {
+   "id": "prompt_other",
+   "k0": "row1-neg",
+   "surface": "lists_prompt",
+   "pre": "text prompt open; a key the prompt ignores",
+   "glue": "finish(v) wrapper = lists-actions.js:92-96 `clearListsPrompt(entry);resolve(v)` — the enclosing factory (promptText / confirmListsAction) is out of keydown scope",
+   "sources": [
+    "lists-actions.js:99"
+   ],
+   "event": {
+    "key": "a",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_prompt"
+   ],
+   "hits": [
+    {
+     "surface": "lists_prompt",
+     "source": "lists-actions.js:99",
+     "phase": "capture"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": {
+    "promptCleared": false,
+    "composeOpen": false
+   }
+  },
+  {
+   "id": "prompt_shift_enter",
+   "k0": "row1",
+   "surface": "lists_prompt",
+   "pre": "text prompt open, Shift held (no modifier guard)",
+   "glue": "finish(v) wrapper = lists-actions.js:92-96 `clearListsPrompt(entry);resolve(v)` — the enclosing factory (promptText / confirmListsAction) is out of keydown scope",
+   "sources": [
+    "lists-actions.js:99"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_prompt"
+   ],
+   "hits": [
+    {
+     "surface": "lists_prompt",
+     "source": "lists-actions.js:99",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "DomRemove:lists-prompt",
+    "Resolve(\"eggs\")"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "promptCleared": true,
+    "composeOpen": false
+   }
+  },
+  {
+   "id": "confirm_enter",
+   "k0": "row2",
+   "surface": "lists_prompt",
+   "pre": "confirm modal open",
+   "glue": "finish(v) wrapper = lists-actions.js:92-96 `clearListsPrompt(entry);resolve(v)` — the enclosing factory (promptText / confirmListsAction) is out of keydown scope",
+   "sources": [
+    "lists-actions.js:139"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_prompt"
+   ],
+   "hits": [
+    {
+     "surface": "lists_prompt",
+     "source": "lists-actions.js:139",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "DomRemove:lists-prompt",
+    "Resolve(true)"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "promptCleared": true,
+    "composeOpen": false
+   }
+  },
+  {
+   "id": "confirm_escape",
+   "k0": "row2",
+   "surface": "lists_prompt",
+   "pre": "confirm modal open",
+   "glue": "finish(v) wrapper = lists-actions.js:92-96 `clearListsPrompt(entry);resolve(v)` — the enclosing factory (promptText / confirmListsAction) is out of keydown scope",
+   "sources": [
+    "lists-actions.js:139"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_prompt"
+   ],
+   "hits": [
+    {
+     "surface": "lists_prompt",
+     "source": "lists-actions.js:139",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "DomRemove:lists-prompt",
+    "Resolve(false)"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "promptCleared": true,
+    "composeOpen": false
+   }
+  },
+  {
+   "id": "confirm_other",
+   "k0": "row2-neg",
+   "surface": "lists_prompt",
+   "pre": "confirm modal open; Backspace is not handled",
+   "glue": "finish(v) wrapper = lists-actions.js:92-96 `clearListsPrompt(entry);resolve(v)` — the enclosing factory (promptText / confirmListsAction) is out of keydown scope",
+   "sources": [
+    "lists-actions.js:139"
+   ],
+   "event": {
+    "key": "Backspace",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_prompt"
+   ],
+   "hits": [
+    {
+     "surface": "lists_prompt",
+     "source": "lists-actions.js:139",
+     "phase": "capture"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": {
+    "promptCleared": false,
+    "composeOpen": false
+   }
+  },
+  {
+   "id": "shell_escape_open",
+   "k0": "row3",
+   "surface": "lists_shell",
+   "pre": "Lists open, prompt null",
+   "glue": null,
+   "sources": [
+    "lists-actions.js:337"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_shell"
+   ],
+   "hits": [
+    {
+     "surface": "lists_shell",
+     "source": "lists-actions.js:337",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseLists"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "shell_escape_prompt",
+   "k0": "row3",
+   "surface": "lists_shell",
+   "pre": "Lists open, prompt open",
+   "glue": null,
+   "sources": [
+    "lists-actions.js:337"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_shell"
+   ],
+   "hits": [
+    {
+     "surface": "lists_shell",
+     "source": "lists-actions.js:337",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "shell_escape_closed",
+   "k0": "row3",
+   "surface": "lists_shell",
+   "pre": "Lists closed, prompt null",
+   "glue": null,
+   "sources": [
+    "lists-actions.js:337"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_shell"
+   ],
+   "hits": [
+    {
+     "surface": "lists_shell",
+     "source": "lists-actions.js:337",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "shell_enter_open",
+   "k0": "row3",
+   "surface": "lists_shell",
+   "pre": "Lists open, prompt null",
+   "glue": null,
+   "sources": [
+    "lists-actions.js:337"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_shell"
+   ],
+   "hits": [
+    {
+     "surface": "lists_shell",
+     "source": "lists-actions.js:337",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "picker_escape",
+   "k0": "row4",
+   "surface": "lists_person_picker",
+   "pre": "person picker open",
+   "glue": "cancel() = lists-people.js:73 `closePicker(entry,undefined)` (factory choosePerson out of keydown scope)",
+   "sources": [
+    "lists-people.js:77"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_person_picker"
+   ],
+   "hits": [
+    {
+     "surface": "lists_person_picker",
+     "source": "lists-people.js:77",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "DomRemove:picker-wrap",
+    "Resolve"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "promptCleared": true,
+    "wrapRemoved": true,
+    "closed": true
+   }
+  },
+  {
+   "id": "picker_enter",
+   "k0": "row4-neg",
+   "surface": "lists_person_picker",
+   "pre": "person picker open; Enter is not handled by the picker",
+   "glue": null,
+   "sources": [
+    "lists-people.js:77"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "lists_person_picker"
+   ],
+   "hits": [
+    {
+     "surface": "lists_person_picker",
+     "source": "lists-people.js:77",
+     "phase": "capture"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "familyboard_escape_confirm",
+   "k0": "row5",
+   "surface": "familyboard",
+   "pre": "familyboard open, state.confirm truthy",
+   "glue": null,
+   "sources": [
+    "family-board.js:171"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "familyboard"
+   ],
+   "hits": [
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "Render"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "familyboard_escape_form",
+   "k0": "row5",
+   "surface": "familyboard",
+   "pre": "familyboard open, state.form truthy",
+   "glue": null,
+   "sources": [
+    "family-board.js:171"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "familyboard"
+   ],
+   "hits": [
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "Render"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "familyboard_escape_inboxPrompt",
+   "k0": "row5",
+   "surface": "familyboard",
+   "pre": "familyboard open, state.inboxPrompt truthy",
+   "glue": null,
+   "sources": [
+    "family-board.js:171"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "familyboard"
+   ],
+   "hits": [
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "Render"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "familyboard_escape_inboxDraft",
+   "k0": "row5",
+   "surface": "familyboard",
+   "pre": "familyboard open, state.inboxDraft truthy",
+   "glue": null,
+   "sources": [
+    "family-board.js:171"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "familyboard"
+   ],
+   "hits": [
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "Render"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "familyboard_escape_inboxConfirm",
+   "k0": "row5",
+   "surface": "familyboard",
+   "pre": "familyboard open, state.inboxConfirm truthy",
+   "glue": null,
+   "sources": [
+    "family-board.js:171"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "familyboard"
+   ],
+   "hits": [
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "Render"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "familyboard_escape_none",
+   "k0": "row5",
+   "surface": "familyboard",
+   "pre": "familyboard open, state.none all null",
+   "glue": null,
+   "sources": [
+    "family-board.js:171"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "familyboard"
+   ],
+   "hits": [
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseApp"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "familyboard_escape_closed",
+   "k0": "row5-neg",
+   "surface": "familyboard",
+   "pre": "familyboard closed (isOpen false)",
+   "glue": null,
+   "sources": [
+    "family-board.js:171"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "familyboard"
+   ],
+   "hits": [
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "familyboard_enter_open",
+   "k0": "row5-neg",
+   "surface": "familyboard",
+   "pre": "familyboard open, Enter (handler is Escape-only)",
+   "glue": null,
+   "sources": [
+    "family-board.js:171"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "familyboard"
+   ],
+   "hits": [
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "maintenance_escape_confirm",
+   "k0": "row6",
+   "surface": "maintenance",
+   "pre": "maintenance open, state.confirm truthy",
+   "glue": null,
+   "sources": [
+    "maintenance.js:189"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "maintenance"
+   ],
+   "hits": [
+    {
+     "surface": "maintenance",
+     "source": "maintenance.js:189",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "Render"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "maintenance_escape_form",
+   "k0": "row6",
+   "surface": "maintenance",
+   "pre": "maintenance open, state.form truthy",
+   "glue": null,
+   "sources": [
+    "maintenance.js:189"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "maintenance"
+   ],
+   "hits": [
+    {
+     "surface": "maintenance",
+     "source": "maintenance.js:189",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "Render"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "maintenance_escape_none",
+   "k0": "row6",
+   "surface": "maintenance",
+   "pre": "maintenance open, state.none all null",
+   "glue": null,
+   "sources": [
+    "maintenance.js:189"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "maintenance"
+   ],
+   "hits": [
+    {
+     "surface": "maintenance",
+     "source": "maintenance.js:189",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseApp"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "maintenance_escape_closed",
+   "k0": "row6-neg",
+   "surface": "maintenance",
+   "pre": "maintenance closed (isOpen false)",
+   "glue": null,
+   "sources": [
+    "maintenance.js:189"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "maintenance"
+   ],
+   "hits": [
+    {
+     "surface": "maintenance",
+     "source": "maintenance.js:189",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "maintenance_enter_open",
+   "k0": "row6-neg",
+   "surface": "maintenance",
+   "pre": "maintenance open, Enter (handler is Escape-only)",
+   "glue": null,
+   "sources": [
+    "maintenance.js:189"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "maintenance"
+   ],
+   "hits": [
+    {
+     "surface": "maintenance",
+     "source": "maintenance.js:189",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "routines_escape_confirm",
+   "k0": "row7",
+   "surface": "routines",
+   "pre": "routines open, state.confirm truthy",
+   "glue": null,
+   "sources": [
+    "routines.js:67"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "routines"
+   ],
+   "hits": [
+    {
+     "surface": "routines",
+     "source": "routines.js:67",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "Render"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "routines_escape_form",
+   "k0": "row7",
+   "surface": "routines",
+   "pre": "routines open, state.form truthy",
+   "glue": null,
+   "sources": [
+    "routines.js:67"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "routines"
+   ],
+   "hits": [
+    {
+     "surface": "routines",
+     "source": "routines.js:67",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "Render"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "routines_escape_none",
+   "k0": "row7",
+   "surface": "routines",
+   "pre": "routines open, state.none all null",
+   "glue": null,
+   "sources": [
+    "routines.js:67"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "routines"
+   ],
+   "hits": [
+    {
+     "surface": "routines",
+     "source": "routines.js:67",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseApp"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "routines_escape_closed",
+   "k0": "row7-neg",
+   "surface": "routines",
+   "pre": "routines closed (isOpen false)",
+   "glue": null,
+   "sources": [
+    "routines.js:67"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "routines"
+   ],
+   "hits": [
+    {
+     "surface": "routines",
+     "source": "routines.js:67",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "routines_enter_open",
+   "k0": "row7-neg",
+   "surface": "routines",
+   "pre": "routines open, Enter (handler is Escape-only)",
+   "glue": null,
+   "sources": [
+    "routines.js:67"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "routines"
+   ],
+   "hits": [
+    {
+     "surface": "routines",
+     "source": "routines.js:67",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "chorewheel_escape_confirm",
+   "k0": "row8",
+   "surface": "chorewheel",
+   "pre": "chorewheel open, state.confirm truthy",
+   "glue": null,
+   "sources": [
+    "chore-wheel.js:280"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "chorewheel"
+   ],
+   "hits": [
+    {
+     "surface": "chorewheel",
+     "source": "chore-wheel.js:280",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "Render"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": false,
+    "inbox": false
+   }
+  },
+  {
+   "id": "chorewheel_escape_form",
+   "k0": "row8",
+   "surface": "chorewheel",
+   "pre": "chorewheel open, state.form truthy",
+   "glue": null,
+   "sources": [
+    "chore-wheel.js:280"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "chorewheel"
+   ],
+   "hits": [
+    {
+     "surface": "chorewheel",
+     "source": "chore-wheel.js:280",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseApp"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "confirm": false,
+    "form": true,
+    "inbox": false
+   }
+  },
+  {
+   "id": "chorewheel_escape_closed",
+   "k0": "row8-neg",
+   "surface": "chorewheel",
+   "pre": "chorewheel closed (isOpen false)",
+   "glue": null,
+   "sources": [
+    "chore-wheel.js:280"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "chorewheel"
+   ],
+   "hits": [
+    {
+     "surface": "chorewheel",
+     "source": "chore-wheel.js:280",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "chorewheel_enter_open",
+   "k0": "row8-neg",
+   "surface": "chorewheel",
+   "pre": "chorewheel open, Enter (handler is Escape-only)",
+   "glue": null,
+   "sources": [
+    "chore-wheel.js:280"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "chorewheel"
+   ],
+   "hits": [
+    {
+     "surface": "chorewheel",
+     "source": "chore-wheel.js:280",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "pin_digit_0",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad open, value \"12\", key 0",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "0",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "pin_keypad"
+   ],
+   "hits": [
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "Draw(3)"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "120",
+    "notice": ""
+   }
+  },
+  {
+   "id": "pin_digit_5",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad open, value \"12\", key 5",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "5",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "pin_keypad"
+   ],
+   "hits": [
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "Draw(3)"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "125",
+    "notice": ""
+   }
+  },
+  {
+   "id": "pin_digit_9",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad open, value \"12\", key 9",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "9",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "pin_keypad"
+   ],
+   "hits": [
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "Draw(3)"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "129",
+    "notice": ""
+   }
+  },
+  {
+   "id": "pin_backspace",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad open, value \"1234\"",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "Backspace",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "pin_keypad"
+   ],
+   "hits": [
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "Draw(3)"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "123",
+    "notice": ""
+   }
+  },
+  {
+   "id": "pin_backspace_empty",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad open, value empty",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "Backspace",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "pin_keypad"
+   ],
+   "hits": [
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "Draw(0)"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "",
+    "notice": ""
+   }
+  },
+  {
+   "id": "pin_enter_ok",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad open, 4 digits (valid)",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "pin_keypad"
+   ],
+   "hits": [
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "CloseKeypad",
+    "Commit(\"1234\")"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "1234",
+    "notice": ""
+   }
+  },
+  {
+   "id": "pin_enter_short",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad open, 3 digits (invalid: notice, stays open)",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "pin_keypad"
+   ],
+   "hits": [
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "PinNotice(\"Enter 4–8 digits, or tap Cancel.\")"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "123",
+    "notice": "Enter 4–8 digits, or tap Cancel."
+   }
+  },
+  {
+   "id": "pin_escape",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad open",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "pin_keypad"
+   ],
+   "hits": [
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "CloseKeypad"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "12",
+    "notice": ""
+   }
+  },
+  {
+   "id": "pin_digit_overflow",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad open, already 8 digits (maxlength notice)",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "7",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "pin_keypad"
+   ],
+   "hits": [
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "PinNotice(\"A personal inbox PIN can have at most 8 digits.\")"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "12345678",
+    "notice": "A personal inbox PIN can have at most 8 digits."
+   }
+  },
+  {
+   "id": "pin_other_key",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad open, non-digit key ignored",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "a",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "pin_keypad"
+   ],
+   "hits": [
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "12",
+    "notice": ""
+   }
+  },
+  {
+   "id": "pin_digit_closed",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad not live (listener removed)",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "5",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [],
+   "hits": [],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "12",
+    "notice": ""
+   }
+  },
+  {
+   "id": "pin_digit_shift",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad open, Shift held (no modifier guard)",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "5",
+    "ctrl": false,
+    "alt": false,
+    "shift": true,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "pin_keypad"
+   ],
+   "hits": [
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "Draw(3)"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "125",
+    "notice": ""
+   }
+  },
+  {
+   "id": "pin_escape_repeat",
+   "k0": "row9",
+   "surface": "pin_keypad",
+   "pre": "PIN keypad open, auto-repeat Escape",
+   "glue": null,
+   "sources": [
+    "js/control-people-pin-keypad.js:103"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": true
+   },
+   "target": "document",
+   "live": [
+    "pin_keypad"
+   ],
+   "hits": [
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "CloseKeypad"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": {
+    "value": "12",
+    "notice": ""
+   }
+  },
+  {
+   "id": "map_enter",
+   "k0": "row10",
+   "surface": "map_search",
+   "pre": "#mapsearch focused (readonly; physical typing impossible)",
+   "glue": null,
+   "sources": [
+    "js/map-interactive.js:157"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "mapsearch",
+   "live": [
+    "map_search"
+   ],
+   "hits": [
+    {
+     "surface": "map_search",
+     "source": "js/map-interactive.js:157",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "RunSearch"
+   ],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "map_other",
+   "k0": "row10-neg",
+   "surface": "map_search",
+   "pre": "#mapsearch focused (readonly; physical typing impossible)",
+   "glue": null,
+   "sources": [
+    "js/map-interactive.js:157"
+   ],
+   "event": {
+    "key": "a",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "mapsearch",
+   "live": [
+    "map_search"
+   ],
+   "hits": [
+    {
+     "surface": "map_search",
+     "source": "js/map-interactive.js:157",
+     "phase": "target"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "map_backspace",
+   "k0": "row10-neg",
+   "surface": "map_search",
+   "pre": "#mapsearch focused (readonly; physical typing impossible)",
+   "glue": null,
+   "sources": [
+    "js/map-interactive.js:157"
+   ],
+   "event": {
+    "key": "Backspace",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "mapsearch",
+   "live": [
+    "map_search"
+   ],
+   "hits": [
+    {
+     "surface": "map_search",
+     "source": "js/map-interactive.js:157",
+     "phase": "target"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "ctlaltt_pass",
+   "k0": "row11",
+   "surface": "control_terminal",
+   "pre": "Control unlocked, terminal available",
+   "glue": "lazyOpenCtrl() stub (1.5.26 loader promise; out of keydown scope)",
+   "sources": [
+    "js/control-lazy-loader.js:97"
+   ],
+   "event": {
+    "key": "t",
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "control_terminal"
+   ],
+   "hits": [
+    {
+     "surface": "control_terminal",
+     "source": "js/control-lazy-loader.js:97",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "LazyOpenCtrl",
+    "OpenTerminal"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "ctlaltt_upper",
+   "k0": "row11",
+   "surface": "control_terminal",
+   "pre": "Control unlocked; handler lowercases key",
+   "glue": "lazyOpenCtrl() stub (1.5.26 loader promise; out of keydown scope)",
+   "sources": [
+    "js/control-lazy-loader.js:97"
+   ],
+   "event": {
+    "key": "T",
+    "ctrl": true,
+    "alt": true,
+    "shift": true,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "control_terminal"
+   ],
+   "hits": [
+    {
+     "surface": "control_terminal",
+     "source": "js/control-lazy-loader.js:97",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "LazyOpenCtrl",
+    "OpenTerminal"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "ctlaltt_locked",
+   "k0": "row11",
+   "surface": "control_terminal",
+   "pre": "Control locked, no token",
+   "glue": "lazyOpenCtrl() stub (1.5.26 loader promise; out of keydown scope)",
+   "sources": [
+    "js/control-lazy-loader.js:97"
+   ],
+   "event": {
+    "key": "t",
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "control_terminal"
+   ],
+   "hits": [
+    {
+     "surface": "control_terminal",
+     "source": "js/control-lazy-loader.js:97",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "LazyOpenCtrl",
+    "Msg(\"Unlock Dashboard Control, then tap Open terminal.\")"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "ctlaltt_noc",
+   "k0": "row11",
+   "surface": "control_terminal",
+   "pre": "modifier guard rejects (Ctrl only)",
+   "glue": "lazyOpenCtrl() stub (1.5.26 loader promise; out of keydown scope)",
+   "sources": [
+    "js/control-lazy-loader.js:97"
+   ],
+   "event": {
+    "key": "t",
+    "ctrl": true,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "control_terminal"
+   ],
+   "hits": [
+    {
+     "surface": "control_terminal",
+     "source": "js/control-lazy-loader.js:97",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "ctlaltt_altonly",
+   "k0": "row11",
+   "surface": "control_terminal",
+   "pre": "modifier guard rejects (Alt only)",
+   "glue": "lazyOpenCtrl() stub (1.5.26 loader promise; out of keydown scope)",
+   "sources": [
+    "js/control-lazy-loader.js:97"
+   ],
+   "event": {
+    "key": "t",
+    "ctrl": false,
+    "alt": true,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "control_terminal"
+   ],
+   "hits": [
+    {
+     "surface": "control_terminal",
+     "source": "js/control-lazy-loader.js:97",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "ctlaltt_other",
+   "k0": "row11",
+   "surface": "control_terminal",
+   "pre": "modifier guard accepts, key does not",
+   "glue": "lazyOpenCtrl() stub (1.5.26 loader promise; out of keydown scope)",
+   "sources": [
+    "js/control-lazy-loader.js:97"
+   ],
+   "event": {
+    "key": "r",
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "control_terminal"
+   ],
+   "hits": [
+    {
+     "surface": "control_terminal",
+     "source": "js/control-lazy-loader.js:97",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "launcher_escape",
+   "k0": "row12",
+   "surface": "app_launcher",
+   "pre": "app_launcher open, key Escape",
+   "glue": null,
+   "sources": [
+    "js/app-launcher.js:366"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "app_launcher"
+   ],
+   "hits": [
+    {
+     "surface": "app_launcher",
+     "source": "js/app-launcher.js:366",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseLauncher"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "launcher_enter",
+   "k0": "row12-neg",
+   "surface": "app_launcher",
+   "pre": "app_launcher open, key Enter",
+   "glue": null,
+   "sources": [
+    "js/app-launcher.js:366"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "app_launcher"
+   ],
+   "hits": [
+    {
+     "surface": "app_launcher",
+     "source": "js/app-launcher.js:366",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "launcher_escape_closed",
+   "k0": "row12-neg",
+   "surface": "app_launcher",
+   "pre": "app_launcher closed, key Escape",
+   "glue": null,
+   "sources": [
+    "js/app-launcher.js:366"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "app_launcher"
+   ],
+   "hits": [
+    {
+     "surface": "app_launcher",
+     "source": "js/app-launcher.js:366",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "fit_escape",
+   "k0": "row13",
+   "surface": "fit_sheet",
+   "pre": "fit_sheet open, key Escape",
+   "glue": null,
+   "sources": [
+    "js/dashboard-fit.js:295"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "fit_sheet"
+   ],
+   "hits": [
+    {
+     "surface": "fit_sheet",
+     "source": "js/dashboard-fit.js:295",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseFitSheet"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "fit_escape_closed",
+   "k0": "row13-neg",
+   "surface": "fit_sheet",
+   "pre": "fit_sheet closed, key Escape",
+   "glue": null,
+   "sources": [
+    "js/dashboard-fit.js:295"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "fit_sheet"
+   ],
+   "hits": [
+    {
+     "surface": "fit_sheet",
+     "source": "js/dashboard-fit.js:295",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "radar_escape",
+   "k0": "row14",
+   "surface": "radar",
+   "pre": "radar open, event target document",
+   "glue": null,
+   "sources": [
+    "js/radar-overlay.js:85",
+    "js/radar-overlay.js:226"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "radar"
+   ],
+   "hits": [
+    {
+     "surface": "radar",
+     "source": "js/radar-overlay.js:226",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseRadar"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "radar_any_in_root",
+   "k0": "row14",
+   "surface": "radar",
+   "pre": "radar open, event target #radarfull",
+   "glue": null,
+   "sources": [
+    "js/radar-overlay.js:85",
+    "js/radar-overlay.js:226"
+   ],
+   "event": {
+    "key": "x",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "radarfull",
+   "live": [
+    "radar"
+   ],
+   "hits": [
+    {
+     "surface": "radar",
+     "source": "js/radar-overlay.js:85",
+     "phase": "target"
+    },
+    {
+     "surface": "radar",
+     "source": "js/radar-overlay.js:226",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "RadarIdle"
+   ],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "radar_any_outside",
+   "k0": "row14-neg",
+   "surface": "radar",
+   "pre": "radar open, event target document",
+   "glue": null,
+   "sources": [
+    "js/radar-overlay.js:85",
+    "js/radar-overlay.js:226"
+   ],
+   "event": {
+    "key": "x",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "radar"
+   ],
+   "hits": [
+    {
+     "surface": "radar",
+     "source": "js/radar-overlay.js:226",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "radar_escape_closed",
+   "k0": "row14-neg",
+   "surface": "radar",
+   "pre": "radar closed, event target document",
+   "glue": null,
+   "sources": [
+    "js/radar-overlay.js:85",
+    "js/radar-overlay.js:226"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "radar"
+   ],
+   "hits": [
+    {
+     "surface": "radar",
+     "source": "js/radar-overlay.js:226",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "board_escape_confirm",
+   "k0": "row15",
+   "surface": "chalkboard",
+   "pre": "chalkboard open, clearConfirm true",
+   "glue": null,
+   "sources": [
+    "chalkboard.js:57"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "chalkboard"
+   ],
+   "hits": [
+    {
+     "surface": "chalkboard",
+     "source": "chalkboard.js:57",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "ResolveConfirm(false)"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "board_escape_open",
+   "k0": "row15",
+   "surface": "chalkboard",
+   "pre": "chalkboard open, clearConfirm false",
+   "glue": null,
+   "sources": [
+    "chalkboard.js:57"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "chalkboard"
+   ],
+   "hits": [
+    {
+     "surface": "chalkboard",
+     "source": "chalkboard.js:57",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseBoard"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "board_escape_closed",
+   "k0": "row15-neg",
+   "surface": "chalkboard",
+   "pre": "chalkboard closed, clearConfirm false",
+   "glue": null,
+   "sources": [
+    "chalkboard.js:57"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "chalkboard"
+   ],
+   "hits": [
+    {
+     "surface": "chalkboard",
+     "source": "chalkboard.js:57",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "board_enter",
+   "k0": "row15-neg",
+   "surface": "chalkboard",
+   "pre": "chalkboard open, clearConfirm false",
+   "glue": null,
+   "sources": [
+    "chalkboard.js:57"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "chalkboard"
+   ],
+   "hits": [
+    {
+     "surface": "chalkboard",
+     "source": "chalkboard.js:57",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "rove_ArrowLeft_1_3",
+   "k0": "row16",
+   "surface": "event_map_row",
+   "pre": "radio row of 3, activeIndex 1",
+   "glue": null,
+   "sources": [
+    "js/event-maps.js:40"
+   ],
+   "event": {
+    "key": "ArrowLeft",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "event_map_row"
+   ],
+   "hits": [
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "Focus:b0",
+    "Click:b0"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "rove_ArrowRight_1_3",
+   "k0": "row16",
+   "surface": "event_map_row",
+   "pre": "radio row of 3, activeIndex 1",
+   "glue": null,
+   "sources": [
+    "js/event-maps.js:40"
+   ],
+   "event": {
+    "key": "ArrowRight",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "event_map_row"
+   ],
+   "hits": [
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "Focus:b2",
+    "Click:b2"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "rove_ArrowUp_1_3",
+   "k0": "row16",
+   "surface": "event_map_row",
+   "pre": "radio row of 3, activeIndex 1",
+   "glue": null,
+   "sources": [
+    "js/event-maps.js:40"
+   ],
+   "event": {
+    "key": "ArrowUp",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "event_map_row"
+   ],
+   "hits": [
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "Focus:b0",
+    "Click:b0"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "rove_ArrowDown_1_3",
+   "k0": "row16",
+   "surface": "event_map_row",
+   "pre": "radio row of 3, activeIndex 1",
+   "glue": null,
+   "sources": [
+    "js/event-maps.js:40"
+   ],
+   "event": {
+    "key": "ArrowDown",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "event_map_row"
+   ],
+   "hits": [
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "Focus:b2",
+    "Click:b2"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "rove_Home_1_3",
+   "k0": "row16",
+   "surface": "event_map_row",
+   "pre": "radio row of 3, activeIndex 1",
+   "glue": null,
+   "sources": [
+    "js/event-maps.js:40"
+   ],
+   "event": {
+    "key": "Home",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "event_map_row"
+   ],
+   "hits": [
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "Focus:b0",
+    "Click:b0"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "rove_End_1_3",
+   "k0": "row16",
+   "surface": "event_map_row",
+   "pre": "radio row of 3, activeIndex 1",
+   "glue": null,
+   "sources": [
+    "js/event-maps.js:40"
+   ],
+   "event": {
+    "key": "End",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "event_map_row"
+   ],
+   "hits": [
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "Focus:b2",
+    "Click:b2"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "rove_a_1_3",
+   "k0": "row16",
+   "surface": "event_map_row",
+   "pre": "radio row of 3, activeIndex 1",
+   "glue": null,
+   "sources": [
+    "js/event-maps.js:40"
+   ],
+   "event": {
+    "key": "a",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "event_map_row"
+   ],
+   "hits": [
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "rove_ArrowLeft_0_3",
+   "k0": "row16",
+   "surface": "event_map_row",
+   "pre": "radio row of 3, activeIndex 0",
+   "glue": null,
+   "sources": [
+    "js/event-maps.js:40"
+   ],
+   "event": {
+    "key": "ArrowLeft",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "event_map_row"
+   ],
+   "hits": [
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "Focus:b2",
+    "Click:b2"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "rove_ArrowRight_2_3",
+   "k0": "row16",
+   "surface": "event_map_row",
+   "pre": "radio row of 3, activeIndex 2",
+   "glue": null,
+   "sources": [
+    "js/event-maps.js:40"
+   ],
+   "event": {
+    "key": "ArrowRight",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "event_map_row"
+   ],
+   "hits": [
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "Focus:b0",
+    "Click:b0"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "rove_ArrowDown_-1_3",
+   "k0": "row16",
+   "surface": "event_map_row",
+   "pre": "radio row of 3, activeIndex -1",
+   "glue": null,
+   "sources": [
+    "js/event-maps.js:40"
+   ],
+   "event": {
+    "key": "ArrowDown",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "event_map_row"
+   ],
+   "hits": [
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "Focus:b1",
+    "Click:b1"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "rove_End_-1_1",
+   "k0": "row16",
+   "surface": "event_map_row",
+   "pre": "radio row of 1, activeIndex -1",
+   "glue": null,
+   "sources": [
+    "js/event-maps.js:40"
+   ],
+   "event": {
+    "key": "End",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "event_map_row"
+   ],
+   "hits": [
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "Focus:b0",
+    "Click:b0"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "pill_Enter",
+   "k0": "row17",
+   "surface": "health_pill",
+   "pre": "stale-warning pill visible",
+   "glue": null,
+   "sources": [
+    "js/health-warning-actions.js:129"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "pill",
+   "live": [
+    "health_pill"
+   ],
+   "hits": [
+    {
+     "surface": "health_pill",
+     "source": "js/health-warning-actions.js:129",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "OpenSilencePopup"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "pill_space",
+   "k0": "row17",
+   "surface": "health_pill",
+   "pre": "stale-warning pill visible",
+   "glue": null,
+   "sources": [
+    "js/health-warning-actions.js:129"
+   ],
+   "event": {
+    "key": " ",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "pill",
+   "live": [
+    "health_pill"
+   ],
+   "hits": [
+    {
+     "surface": "health_pill",
+     "source": "js/health-warning-actions.js:129",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "OpenSilencePopup"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "pill_Enter_hidden",
+   "k0": "row17-neg",
+   "surface": "health_pill",
+   "pre": "stale-warning pill hidden",
+   "glue": null,
+   "sources": [
+    "js/health-warning-actions.js:129"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "pill",
+   "live": [
+    "health_pill"
+   ],
+   "hits": [
+    {
+     "surface": "health_pill",
+     "source": "js/health-warning-actions.js:129",
+     "phase": "target"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "pill_a",
+   "k0": "row17-neg",
+   "surface": "health_pill",
+   "pre": "stale-warning pill visible",
+   "glue": null,
+   "sources": [
+    "js/health-warning-actions.js:129"
+   ],
+   "event": {
+    "key": "a",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "pill",
+   "live": [
+    "health_pill"
+   ],
+   "hits": [
+    {
+     "surface": "health_pill",
+     "source": "js/health-warning-actions.js:129",
+     "phase": "target"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "overlay_any",
+   "k0": "row18",
+   "surface": "popup_overlay_idle",
+   "pre": "{\"overlay\":true}",
+   "glue": null,
+   "sources": [
+    "js/popup-overlays.js:37"
+   ],
+   "event": {
+    "key": "x",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "OverlayIdle"
+   ],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "overlay_mapfull",
+   "k0": "row18",
+   "surface": "popup_overlay_idle",
+   "pre": "{\"mapFull\":true,\"overlay\":true}",
+   "glue": null,
+   "sources": [
+    "js/popup-overlays.js:37"
+   ],
+   "event": {
+    "key": "x",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "MapFullIdle"
+   ],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "overlay_none",
+   "k0": "row18-neg",
+   "surface": "popup_overlay_idle",
+   "pre": "{}",
+   "glue": null,
+   "sources": [
+    "js/popup-overlays.js:37"
+   ],
+   "event": {
+    "key": "x",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "overlay_escape",
+   "k0": "row18",
+   "surface": "popup_overlay_idle",
+   "pre": "{\"overlay\":true}",
+   "glue": null,
+   "sources": [
+    "js/popup-overlays.js:37"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "OverlayIdle"
+   ],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "sleep_wake",
+   "k0": "row19",
+   "surface": "display_sleep_wake",
+   "pre": "{\"sleeping\":true,\"pending\":\"none\"}",
+   "glue": null,
+   "sources": [
+    "js/settings-display-sleep.js:88"
+   ],
+   "event": {
+    "key": "x",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "display_sleep_wake"
+   ],
+   "hits": [
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "SetAwake({\"override\":true,\"reconcile\":true})"
+   ],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": {
+    "serial": 1
+   }
+  },
+  {
+   "id": "sleep_pending_off",
+   "k0": "row19",
+   "surface": "display_sleep_wake",
+   "pre": "{\"sleeping\":false,\"pending\":\"off\"}",
+   "glue": null,
+   "sources": [
+    "js/settings-display-sleep.js:88"
+   ],
+   "event": {
+    "key": "x",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "display_sleep_wake"
+   ],
+   "hits": [
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "SetAwake({\"override\":true,\"reconcile\":true})",
+    "RequestWake"
+   ],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": {
+    "serial": 1
+   }
+  },
+  {
+   "id": "sleep_awake",
+   "k0": "row19-neg",
+   "surface": "display_sleep_wake",
+   "pre": "{\"sleeping\":false,\"pending\":\"none\"}",
+   "glue": null,
+   "sources": [
+    "js/settings-display-sleep.js:88"
+   ],
+   "event": {
+    "key": "x",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "display_sleep_wake"
+   ],
+   "hits": [
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": {
+    "serial": 0
+   }
+  },
+  {
+   "id": "sleep_escape",
+   "k0": "row19",
+   "surface": "display_sleep_wake",
+   "pre": "{\"sleeping\":true,\"pending\":\"none\"}",
+   "glue": null,
+   "sources": [
+    "js/settings-display-sleep.js:88"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "display_sleep_wake"
+   ],
+   "hits": [
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    }
+   ],
+   "actions": [
+    "SetAwake({\"override\":true,\"reconcile\":true})"
+   ],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": {
+    "serial": 1
+   }
+  },
+  {
+   "id": "K1_escape_prompt_and_lists_open",
+   "k0": "row1+3",
+   "surface": "interaction",
+   "pre": "text prompt open AND Lists open (prompt clears LISTS_STATE first)",
+   "glue": "finish(v) wrapper = lists-actions.js:92-96 `clearListsPrompt(entry);resolve(v)` — the enclosing factory (promptText / confirmListsAction) is out of keydown scope",
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "lists-actions.js:99",
+    "lists-actions.js:337"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "lists_prompt",
+    "lists_shell"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "lists_prompt",
+     "source": "lists-actions.js:99",
+     "phase": "capture"
+    },
+    {
+     "surface": "lists_shell",
+     "source": "lists-actions.js:337",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "HideOsk",
+    "DomRemove:lists-prompt",
+    "Resolve(\"milk\")",
+    "CloseLists"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 2,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "K2_escape_pin_and_radar",
+   "k0": "row9+14",
+   "surface": "interaction",
+   "pre": "PIN keypad (capture) open AND radar open",
+   "glue": null,
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "js/control-people-pin-keypad.js:103",
+    "js/radar-overlay.js:226"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "pin_keypad",
+    "radar"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    },
+    {
+     "surface": "radar",
+     "source": "js/radar-overlay.js:226",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseKeypad",
+    "CloseRadar"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 2,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "K3_escape_everything_open",
+   "k0": "rows3,5,12,13,14,15",
+   "surface": "interaction",
+   "pre": "Lists+family-board(form)+chalkboard+radar+fit+launcher open, no prompt/pin",
+   "glue": "lazyOpenCtrl() stub (1.5.26 loader promise; out of keydown scope)",
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "lists-actions.js:337",
+    "family-board.js:171",
+    "chalkboard.js:57",
+    "js/radar-overlay.js:226",
+    "js/dashboard-fit.js:295",
+    "js/control-lazy-loader.js:97",
+    "js/app-launcher.js:366"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "lists_shell",
+    "familyboard",
+    "chalkboard",
+    "radar",
+    "fit_sheet",
+    "control_terminal",
+    "app_launcher"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "lists_shell",
+     "source": "lists-actions.js:337",
+     "phase": "bubble"
+    },
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    },
+    {
+     "surface": "chalkboard",
+     "source": "chalkboard.js:57",
+     "phase": "bubble"
+    },
+    {
+     "surface": "radar",
+     "source": "js/radar-overlay.js:226",
+     "phase": "bubble"
+    },
+    {
+     "surface": "fit_sheet",
+     "source": "js/dashboard-fit.js:295",
+     "phase": "bubble"
+    },
+    {
+     "surface": "control_terminal",
+     "source": "js/control-lazy-loader.js:97",
+     "phase": "bubble"
+    },
+    {
+     "surface": "app_launcher",
+     "source": "js/app-launcher.js:366",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseLists",
+    "HideOsk",
+    "Render",
+    "CloseBoard",
+    "CloseRadar",
+    "CloseFitSheet",
+    "CloseLauncher"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 6,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "K4_escape_repeat_everything",
+   "k0": "rows3,5,12,13,14,15",
+   "surface": "interaction",
+   "pre": "same, auto-repeat Escape (no repeat guard anywhere)",
+   "glue": "lazyOpenCtrl() stub (1.5.26 loader promise; out of keydown scope)",
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "lists-actions.js:337",
+    "family-board.js:171",
+    "chalkboard.js:57",
+    "js/radar-overlay.js:226",
+    "js/dashboard-fit.js:295",
+    "js/control-lazy-loader.js:97",
+    "js/app-launcher.js:366"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": true
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "lists_shell",
+    "familyboard",
+    "chalkboard",
+    "radar",
+    "fit_sheet",
+    "control_terminal",
+    "app_launcher"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "lists_shell",
+     "source": "lists-actions.js:337",
+     "phase": "bubble"
+    },
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    },
+    {
+     "surface": "chalkboard",
+     "source": "chalkboard.js:57",
+     "phase": "bubble"
+    },
+    {
+     "surface": "radar",
+     "source": "js/radar-overlay.js:226",
+     "phase": "bubble"
+    },
+    {
+     "surface": "fit_sheet",
+     "source": "js/dashboard-fit.js:295",
+     "phase": "bubble"
+    },
+    {
+     "surface": "control_terminal",
+     "source": "js/control-lazy-loader.js:97",
+     "phase": "bubble"
+    },
+    {
+     "surface": "app_launcher",
+     "source": "js/app-launcher.js:366",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseLists",
+    "HideOsk",
+    "Render",
+    "CloseBoard",
+    "CloseRadar",
+    "CloseFitSheet",
+    "CloseLauncher"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 6,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "K5_ctrlaltt_surfaces_open",
+   "k0": "row11",
+   "surface": "interaction",
+   "pre": "Ctrl+Alt+T while every surface is open",
+   "glue": "lazyOpenCtrl() stub (1.5.26 loader promise; out of keydown scope)",
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "lists-actions.js:337",
+    "family-board.js:171",
+    "chalkboard.js:57",
+    "js/radar-overlay.js:226",
+    "js/dashboard-fit.js:295",
+    "js/control-lazy-loader.js:97",
+    "js/app-launcher.js:366"
+   ],
+   "event": {
+    "key": "t",
+    "ctrl": true,
+    "alt": true,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "lists_shell",
+    "familyboard",
+    "chalkboard",
+    "radar",
+    "fit_sheet",
+    "control_terminal",
+    "app_launcher"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "lists_shell",
+     "source": "lists-actions.js:337",
+     "phase": "bubble"
+    },
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    },
+    {
+     "surface": "chalkboard",
+     "source": "chalkboard.js:57",
+     "phase": "bubble"
+    },
+    {
+     "surface": "radar",
+     "source": "js/radar-overlay.js:226",
+     "phase": "bubble"
+    },
+    {
+     "surface": "fit_sheet",
+     "source": "js/dashboard-fit.js:295",
+     "phase": "bubble"
+    },
+    {
+     "surface": "control_terminal",
+     "source": "js/control-lazy-loader.js:97",
+     "phase": "bubble"
+    },
+    {
+     "surface": "app_launcher",
+     "source": "js/app-launcher.js:366",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "LazyOpenCtrl",
+    "OpenTerminal"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "K6_edit_ArrowLeft_plain",
+   "k0": "D37-Q7",
+   "surface": "interaction",
+   "pre": "caret keys on a non-readOnly household field, no prompt/pin",
+   "glue": null,
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "lists-actions.js:337",
+    "family-board.js:171",
+    "js/radar-overlay.js:226"
+   ],
+   "event": {
+    "key": "ArrowLeft",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "lists_shell",
+    "familyboard",
+    "radar"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "lists_shell",
+     "source": "lists-actions.js:337",
+     "phase": "bubble"
+    },
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    },
+    {
+     "surface": "radar",
+     "source": "js/radar-overlay.js:226",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "K7_edit_keys_with_prompt",
+   "k0": "D37-Q7+row1",
+   "surface": "interaction",
+   "pre": "Delete with the Lists text prompt open (prompt is Enter/Escape only)",
+   "glue": "finish(v) wrapper = lists-actions.js:92-96 `clearListsPrompt(entry);resolve(v)` — the enclosing factory (promptText / confirmListsAction) is out of keydown scope",
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "lists-actions.js:99",
+    "lists-actions.js:337"
+   ],
+   "event": {
+    "key": "Delete",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "lists_prompt",
+    "lists_shell"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "lists_prompt",
+     "source": "lists-actions.js:99",
+     "phase": "capture"
+    },
+    {
+     "surface": "lists_shell",
+     "source": "lists-actions.js:337",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "K8_backspace_pin_open",
+   "k0": "row9",
+   "surface": "interaction",
+   "pre": "Backspace with PIN keypad open over family-board",
+   "glue": null,
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "js/control-people-pin-keypad.js:103",
+    "family-board.js:171"
+   ],
+   "event": {
+    "key": "Backspace",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "pin_keypad",
+    "familyboard"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    },
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "Draw(1)"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "K9_space_everything",
+   "k0": "neg",
+   "surface": "interaction",
+   "pre": "Space while every surface is open",
+   "glue": "lazyOpenCtrl() stub (1.5.26 loader promise; out of keydown scope)",
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "lists-actions.js:337",
+    "family-board.js:171",
+    "chalkboard.js:57",
+    "js/radar-overlay.js:226",
+    "js/dashboard-fit.js:295",
+    "js/control-lazy-loader.js:97",
+    "js/app-launcher.js:366"
+   ],
+   "event": {
+    "key": " ",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "lists_shell",
+    "familyboard",
+    "chalkboard",
+    "radar",
+    "fit_sheet",
+    "control_terminal",
+    "app_launcher"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "lists_shell",
+     "source": "lists-actions.js:337",
+     "phase": "bubble"
+    },
+    {
+     "surface": "familyboard",
+     "source": "family-board.js:171",
+     "phase": "bubble"
+    },
+    {
+     "surface": "chalkboard",
+     "source": "chalkboard.js:57",
+     "phase": "bubble"
+    },
+    {
+     "surface": "radar",
+     "source": "js/radar-overlay.js:226",
+     "phase": "bubble"
+    },
+    {
+     "surface": "fit_sheet",
+     "source": "js/dashboard-fit.js:295",
+     "phase": "bubble"
+    },
+    {
+     "surface": "control_terminal",
+     "source": "js/control-lazy-loader.js:97",
+     "phase": "bubble"
+    },
+    {
+     "surface": "app_launcher",
+     "source": "js/app-launcher.js:366",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [],
+   "defaultPrevented": false,
+   "preventDefaultCalls": 0,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "K10_enter_pill_and_launcher",
+   "k0": "row17+12",
+   "surface": "interaction",
+   "pre": "Enter on the health pill with the app launcher open",
+   "glue": null,
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "js/health-warning-actions.js:129",
+    "js/app-launcher.js:366"
+   ],
+   "event": {
+    "key": "Enter",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "pill",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "health_pill",
+    "app_launcher"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "health_pill",
+     "source": "js/health-warning-actions.js:129",
+     "phase": "target"
+    },
+    {
+     "surface": "app_launcher",
+     "source": "js/app-launcher.js:366",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "OpenSilencePopup"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "K11_arrow_maprow_and_radar",
+   "k0": "row16+14",
+   "surface": "interaction",
+   "pre": "ArrowRight on the event-map radio row with radar open",
+   "glue": null,
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "js/event-maps.js:40",
+    "js/radar-overlay.js:226"
+   ],
+   "event": {
+    "key": "ArrowRight",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "event_map_row",
+    "radar"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    },
+    {
+     "surface": "radar",
+     "source": "js/radar-overlay.js:226",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "Focus:b2",
+    "Click:b2"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "K12_home_end_maprow",
+   "k0": "row16",
+   "surface": "interaction",
+   "pre": "Home on the event-map radio row (radar closed)",
+   "glue": null,
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "js/event-maps.js:40"
+   ],
+   "event": {
+    "key": "Home",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "row",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "event_map_row"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "event_map_row",
+     "source": "js/event-maps.js:40",
+     "phase": "target"
+    }
+   ],
+   "actions": [
+    "Focus:b0",
+    "Click:b0"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 1,
+   "stopPropagation": false,
+   "stateAfter": null
+  },
+  {
+   "id": "K13_escape_pin_and_prompt",
+   "k0": "row1+9",
+   "surface": "interaction",
+   "pre": "PIN keypad open AND Lists text prompt open (two capture handlers)",
+   "glue": "finish(v) wrapper = lists-actions.js:92-96 `clearListsPrompt(entry);resolve(v)` — the enclosing factory (promptText / confirmListsAction) is out of keydown scope",
+   "sources": [
+    "js/popup-overlays.js:37",
+    "js/settings-display-sleep.js:88",
+    "js/control-people-pin-keypad.js:103",
+    "lists-actions.js:99",
+    "lists-actions.js:337"
+   ],
+   "event": {
+    "key": "Escape",
+    "ctrl": false,
+    "alt": false,
+    "shift": false,
+    "meta": false,
+    "repeat": false
+   },
+   "target": "document",
+   "live": [
+    "popup_overlay_idle",
+    "display_sleep_wake",
+    "pin_keypad",
+    "lists_prompt",
+    "lists_shell"
+   ],
+   "hits": [
+    {
+     "surface": "popup_overlay_idle",
+     "source": "js/popup-overlays.js:37",
+     "phase": "capture"
+    },
+    {
+     "surface": "display_sleep_wake",
+     "source": "js/settings-display-sleep.js:88",
+     "phase": "capture"
+    },
+    {
+     "surface": "pin_keypad",
+     "source": "js/control-people-pin-keypad.js:103",
+     "phase": "capture"
+    },
+    {
+     "surface": "lists_prompt",
+     "source": "lists-actions.js:99",
+     "phase": "capture"
+    },
+    {
+     "surface": "lists_shell",
+     "source": "lists-actions.js:337",
+     "phase": "bubble"
+    }
+   ],
+   "actions": [
+    "CloseKeypad",
+    "HideOsk",
+    "DomRemove:lists-prompt",
+    "Resolve(\"milk\")",
+    "CloseLists"
+   ],
+   "defaultPrevented": true,
+   "preventDefaultCalls": 3,
+   "stopPropagation": false,
+   "stateAfter": null
+  }
+ ]
+}

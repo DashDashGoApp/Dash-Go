@@ -212,8 +212,6 @@ func main() {
 			os.Exit(a.runPackageScrubCLI(os.Args[2:]))
 		case "--compliments":
 			os.Exit(a.runComplimentsCLI(os.Args[2:]))
-		case "--apply-profile-preset":
-			os.Exit(a.runApplyProfilePresetCLI(os.Args[2:]))
 		default:
 			if len(os.Args[1]) > 2 && os.Args[1][:2] == "--" {
 				fmt.Fprintf(os.Stderr, "unknown dashboard-control-server command: %s\n", os.Args[1])
@@ -254,7 +252,7 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), runtimeTerminationSignals()...)
 	defer stop()
-	if err := serveHTTPUntilSignal(ctx, a.httpServer(addr), listener, 8*time.Second); err != nil {
+	if err := serveHTTPUntilSignal(ctx, a.httpServer(addr), listener, serverShutdownGrace); err != nil {
 		log.Fatal(err)
 	}
 }

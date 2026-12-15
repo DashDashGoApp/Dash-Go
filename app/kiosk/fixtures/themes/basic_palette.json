@@ -1,0 +1,39 @@
+{
+ "generatedFrom": "v1.5.26",
+ "generator": "tools/gen_themes.mjs",
+ "source": "app/ui/css/dashboard/base.css :root (THEMES.basic is empty in v1.5.26; these are the effective basic values)",
+ "palette": {
+  "--accent": "#8fc4a6",
+  "--altweek": "rgba(255,255,255,0.022)",
+  "--bg": "#0a0a0d",
+  "--dim": "#8a8a93",
+  "--dimmer": "#5a5a62",
+  "--endtime": "#9a8fb0",
+  "--fg": "#e8e8ea",
+  "--line": "#43454f",
+  "--line-soft": "#303239",
+  "--panel": "rgba(255,255,255,0.025)",
+  "--pay": "#cda76a",
+  "--sat": "#8bb4d4",
+  "--sun": "#d99a9a",
+  "--today": "#d9c074",
+  "--todaywash": "rgba(217,192,116,0.12)"
+ },
+ "markers": {
+  "--accent": "rgb(251, 252, 4)",
+  "--altweek": "rgb(251, 252, 5)",
+  "--bg": "rgb(251, 252, 6)",
+  "--dim": "rgb(251, 252, 7)",
+  "--dimmer": "rgb(251, 252, 8)",
+  "--endtime": "rgb(251, 252, 9)",
+  "--fg": "rgb(251, 252, 10)",
+  "--line": "rgb(251, 252, 11)",
+  "--line-soft": "rgb(251, 252, 12)",
+  "--panel": "rgb(251, 252, 13)",
+  "--pay": "rgb(251, 252, 14)",
+  "--sat": "rgb(251, 252, 15)",
+  "--sun": "rgb(251, 252, 16)",
+  "--today": "rgb(251, 252, 17)",
+  "--todaywash": "rgb(251, 252, 18)"
+ }
+}

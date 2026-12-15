@@ -1,0 +1,33 @@
+{
+  "pin": [2026, 10, 19, 12, 0, 0],
+  "state": {
+    "schema": 1,
+    "revision": 12,
+    "settings": { "showUrgentAlertsOnDashboard": true },
+    "notes": [
+      { "id": "fb_1001", "text": "Pick up Sam at 4.", "priority": "normal", "pinned": false,
+        "state": "active", "expiresAt": "", "createdAt": "2026-11-17T09:10:00Z",
+        "updatedAt": "2026-11-18T18:05:00Z", "archivedAt": "", "householdAcknowledgedAt": "" },
+      { "id": "fb_1002", "text": "Water the ferns before the school run.", "priority": "urgent", "pinned": true,
+        "state": "active", "expiresAt": "2026-11-20T23:59:00Z", "createdAt": "2026-11-18T07:00:00Z",
+        "updatedAt": "2026-11-19T08:00:00Z", "archivedAt": "", "householdAcknowledgedAt": "" },
+      { "id": "fb_1003", "text": "Library books are due Friday.", "priority": "normal", "pinned": false,
+        "state": "active", "expiresAt": "", "createdAt": "2026-11-16T15:30:00Z",
+        "updatedAt": "2026-11-17T10:00:00Z", "archivedAt": "", "householdAcknowledgedAt": "" },
+      { "id": "fb_1004", "text": "Recycling went out on Tuesday.", "priority": "normal", "pinned": false,
+        "state": "archived", "expiresAt": "", "createdAt": "2026-11-10T08:00:00Z",
+        "updatedAt": "2026-11-12T19:00:00Z", "archivedAt": "2026-11-12T19:00:00Z", "householdAcknowledgedAt": "" }
+    ]
+  },
+  "summary": {
+    "showUrgentAlertsOnDashboard": true,
+    "urgentCount": 1,
+    "displayMode": "message",
+    "note": { "id": "fb_1002", "text": "Water the ferns before the school run." },
+    "nextUrgentExpiryAt": "2026-11-20T23:59:00Z"
+  },
+  "inboxes": [
+    { "id": "p1", "name": "Ari Voss", "protected": true },
+    { "id": "p2", "name": "Bea Lindqvist", "protected": false }
+  ]
+}

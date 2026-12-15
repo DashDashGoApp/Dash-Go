@@ -35,6 +35,10 @@ type ServiceConfig struct {
 	CalendarHealthEnabled func() bool
 	MessagesHealthEnabled func() bool
 	WeatherRefreshMinutes func() int
+	// RuntimeTier reports the one derived runtime tier ("lite" on a Pi
+	// Zero-class board, else "balanced"). It replaces the retired stored
+	// performance-profile name.
+	RuntimeTier           func() string
 	FontStatus            func() map[string]any
 	ProfilePayload        func() map[string]any
 	CurrentTheme          func() string
@@ -54,6 +58,7 @@ type Service struct {
 	now                                                                func() time.Time
 	loadSettings                                                       func() map[string]any
 	configString                                                       func(string, string) string
+	runtimeTier                                                        func() string
 	configRevertFile                                                   func() string
 	calendarEntries                                                    func() []map[string]any
 	calendarHealthEnabled                                              func() bool
@@ -85,7 +90,7 @@ func New(cfg ServiceConfig) *Service {
 		dashDir: cfg.DashDir, homeDir: cfg.HomeDir, configDir: cfg.ConfigDir, calendarDir: cfg.CalendarDir,
 		cacheDir: cfg.CacheDir, logDir: cfg.LogDir, binDir: cfg.BinDir, settingsFile: cfg.SettingsFile,
 		configLocal: cfg.ConfigLocal, controlEnv: cfg.ControlEnv, eventCacheVersion: cfg.EventCacheVersion, now: now,
-		loadSettings: cfg.LoadSettings, configString: cfg.ConfigString, configRevertFile: cfg.ConfigRevertFile,
+		loadSettings: cfg.LoadSettings, configString: cfg.ConfigString, runtimeTier: cfg.RuntimeTier, configRevertFile: cfg.ConfigRevertFile,
 		calendarEntries: cfg.CalendarEntries, calendarHealthEnabled: cfg.CalendarHealthEnabled,
 		messagesHealthEnabled: cfg.MessagesHealthEnabled, weatherRefreshMinutes: cfg.WeatherRefreshMinutes,
 		fontStatus: cfg.FontStatus, profilePayload: cfg.ProfilePayload, currentTheme: cfg.CurrentTheme,
@@ -96,6 +101,18 @@ func New(cfg ServiceConfig) *Service {
 }
 
 func (s *Service) nowTime() time.Time { return s.now() }
+
+// runtimeTierValue reports the derived tier, defaulting to the balanced tier
+// when no seam is wired (isolated unit fixtures).
+func (s *Service) runtimeTierValue() string {
+	if s == nil || s.runtimeTier == nil {
+		return "balanced"
+	}
+	if tier := s.runtimeTier(); tier != "" {
+		return tier
+	}
+	return "balanced"
+}
 func (s *Service) TerminalAccessFile() string {
 	return filepath.Join(s.homeDir, ".dashboard-terminal-access.env")
 }

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Display memory and drivers are Raspberry Pi OS policy, not installer defaults.
-# Dash-Go keeps its Lite profile but must not force legacy FKMS/gpu_mem settings.
+# Dash-Go keeps the Pi Zero-class low-memory runtime but must not force legacy
+# FKMS/gpu_mem settings.
 set -euo pipefail
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 CONFIG="$ROOT/base/config.txt"

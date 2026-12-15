@@ -2,39 +2,73 @@
 
 **Dash-Go** — pronounced **“Dash Dash Go”** — is a touch-first shared-household dashboard for a Raspberry Pi or small Debian kiosk. It brings calendars, weather, rotating household messages, and focused local household tools together on one calm wall-mounted display.
 
-The dashboard control server is a local Go service. The kiosk browser talks only to `127.0.0.1:8090`.
+The dashboard control server is a local Go service. Since 2.0.0 the display is a native Rust kiosk (`dashgo-kiosk`) that draws the interface itself, with the earlier browser kiosk (surf/WebKitGTK) kept as an automatic fallback. Both displays get their data only from `127.0.0.1:8090`; the one exception is the browser fallback's event map, which still embeds Google Maps (see [Maps](#maps)).
 
 ## What Dash-Go includes
 
 - Calendar month view, Agenda, day popups, multiday events, week numbers, visibility controls, and adjustable event typography.
-- Weather forecasts, alerts, map previews, and an on-demand radar overlay.
+- Weather forecasts, alerts, OpenStreetMap previews, and an on-demand radar overlay.
 - Large rotating household messages sized for the available display area.
-- Dashboard Control for display, calendars, weather, themes, performance profiles, backups, updates, diagnostics, and safe system actions.
-- Lite, Balanced, and Enhanced performance profiles.
+- A native kiosk that paints the same interface without a browser engine, with an automatic fallback to the web display when it cannot run.
+- Dashboard Control for display, calendars, weather, themes, backups, updates, diagnostics, and safe system actions.
+- One performance tier on every device: the Balanced look everywhere, with low-memory process settings selected automatically on Pi Zero-class boards.
 - Local-first Apps: Chalkboard, Weather Radar, To Do, Grocery, Family Message Board, Chore Wheel, Maintenance, and Routines.
 - Local backup, Doctor, repair, terminal access, and optional Control PIN protection.
 
+## The native kiosk (2.0.0)
+
+2.0.0 replaces the browser kiosk with a native kiosk binary, `dashgo-kiosk`. The interface is the one you already have: the same layout, popups, apps, themes, touch targets, and fonts as 1.5.26, held to per-scene pixel and geometry gates against WebKitGTK captures (the captures themselves stay in the maintainer's tree and are not part of the published source). Where 2.0.0 deliberately differs — fixed 1.5.26 quirks, the OpenStreetMap map, the `+2 more` rule, more calendar decals, the Dashboard Control cleanup — the change is listed in [`app/kiosk/docs/Dash-Go_2.0.0_Quirks.md`](app/kiosk/docs/Dash-Go_2.0.0_Quirks.md) and in the 2.0.0 section of [`CHANGELOG.md`](CHANGELOG.md). The browser kiosk is not removed — it stays installed and runs the display when the native kiosk cannot.
+
+- **No browser engine on the display path.** `dashgo-kiosk` paints the interface directly on X11 and reads its data from the same local Go server over HTTP/JSON and SSE. The dashboard server, its API, settings, calendars, and apps are unchanged.
+- **Lower memory and CPU on the same hardware.** On the same device and scene the native kiosk uses about half the CPU and about half the display memory of the 1.5.x web display, and it no longer swaps.
+- **A hang watchdog and a defined fallback.** A native kiosk that will not start, keeps crashing, or stops answering is replaced by the web display instead of leaving a frozen screen.
+- **OpenStreetMap instead of the Google Maps embed.** Event maps and the full-screen map are drawn by the kiosk from tiles the local server proxies.
+- **1.5.x devices update in place.** No re-pairing, no re-adding calendars, no data migration step.
+
+### Measured on a Raspberry Pi Zero 2 W
+
+Same device, same settings, same 1080p scene, 1.5.26 web kiosk against 2.0.0 native kiosk: the native display uses **about half the CPU**, holds roughly half the resident memory of the 1.5.x display stack, and takes that stack's swap use to zero. It is also one process where 1.5.26 ran `surf` plus the WebKit web and network processes.
+
+Read that as a measured comparison on one board, not as a guaranteed saving on every board. The measured numbers, the sampling method, and the exact two runs behind them are recorded in `app/kiosk/docs/Dash-Go_2.0.0_P20_Native_vs_P05.md`, section “P2.1 vs the 1.5.26 P0.5 baseline”.
+
+### Fallback behaviour
+
+- A native kiosk that fails to start, dies inside the start probe, crashes, or has to be killed by the watchdog is restarted normally.
+- Three such failures inside 24 hours for the same binary switch the device to the web display and keep it there. The count belongs to that exact binary, so the next update retries native automatically.
+- The hang watchdog kills a kiosk whose once-per-5-second heartbeat is older than 20 seconds. The heartbeat keeps running while the display sleeps, so a sleeping screen is not read as a hang; worst-case detection is about 25 seconds, then the ordinary relaunch.
+- A wrong-architecture or non-executable binary is rejected before launch, so it never produces a black frame.
+
+Which runtime is active, and why, is recorded in `~/dashboard/cache/kiosk-runtime-status.json`, which Doctor reads. To go back to the web display deliberately, add `kioskRuntime: "web"` to `~/dashboard/config/config.local.js` and reboot. To retry the native kiosk after a fallback, delete `~/dashboard/cache/kiosk-native-fallback` and reboot — an update does the same thing by installing a new binary.
+
+### Maps
+
+The full-screen map and event maps are rendered by the kiosk from OpenStreetMap tiles that the local server fetches and caches through the same tile proxy the radar uses. The kiosk itself names no map host, the map title and attribution read OpenStreetMap, and the Google Maps embed is gone. The web fallback keeps 1.5.26’s map behaviour — the Google Maps embed, which the browser loads from Google directly — since it runs that release’s interface bundle.
+
 ## Screenshots
 
-Dash-Go is designed for a shared wall-mounted display: calendar-first, glanceable, touch-friendly, and useful without external accounts. The screenshots below use generic Dash-Go Showcase Studio fixture data only.
+Dash-Go is designed for a shared wall-mounted display: calendar-first, glanceable, touch-friendly, and useful without external accounts. The screenshots below are frames rendered by the 2.0.0 native kiosk at 1920 × 1080 with generic Dash-Go Showcase Studio fixture data only.
 
 <p align="center">
-  <img src="docs/screenshots/dashboard-dark.png" alt="Dash-Go dashboard in a dark theme" width="100%">
+  <img src="docs/screenshots/dashboard-dark.png" alt="Dash-Go dashboard in the default dark theme" width="100%">
 </p>
 
-| Weather details | Weather radar |
+| Weather details | Weather sources |
 | --- | --- |
-| <img src="docs/screenshots/weather-details.png" alt="Dash-Go weather details popup"> | <img src="docs/screenshots/weather-radar.png" alt="Dash-Go weather radar"> |
+| <img src="docs/screenshots/weather-details.png" alt="Dash-Go forecast-day popup with the hourly strip"> | <img src="docs/screenshots/weather-sources.png" alt="Dash-Go forecast-day popup with the Weather Sources card open"> |
+
+| Weather radar | Event map |
+| --- | --- |
+| <img src="docs/screenshots/weather-radar.png" alt="Dash-Go Weather Radar app"> | <img src="docs/screenshots/event-detail-map.png" alt="Dash-Go event popup with an OpenStreetMap location map"> |
 
 | Apps launcher | Family Message Board |
 | --- | --- |
 | <img src="docs/screenshots/apps-launcher.png" alt="Dash-Go Apps launcher"> | <img src="docs/screenshots/family-message-board.png" alt="Dash-Go Family Message Board"> |
 
-| Dashboard Control themes |
-| --- |
-| <img src="docs/screenshots/dashboard-control-themes-paper.png" alt="Dash-Go Dashboard Control theme gallery"> |
+| Paper theme | Dashboard Control (Paper) |
+| --- | --- |
+| <img src="docs/screenshots/dashboard-paper.png" alt="Dash-Go dashboard in the Paper light theme"> | <img src="docs/screenshots/dashboard-control-themes-paper.png" alt="Dash-Go Dashboard Control Display tab in the Paper theme"> |
 
-Additional repository-owned screenshots, including Chalkboard, Chore Wheel, Grocery, event map, alerts, and light-theme examples, are in [`docs/screenshots`](docs/screenshots).
+More screenshots — Chalkboard, Chore Wheel, Grocery, and Dashboard Control's Display tab in the dark theme — are in [`docs/screenshots`](docs/screenshots).
 
 ## Recommended fresh installation: Raspberry Pi OS Lite
 
@@ -46,7 +80,8 @@ Use a reliable microSD card, a proper Raspberry Pi power supply, and another com
 
 ### What you need
 
-- Raspberry Pi Zero 2 W or another supported Raspberry Pi / Debian kiosk device running Raspberry Pi OS or Debian **Bookworm** (supported) or **Trixie** (recommended). Bullseye and older are not fresh-install targets.
+- Raspberry Pi Zero 2 W or another supported Raspberry Pi / Debian kiosk device running Raspberry Pi OS or Debian **Bookworm** (supported) or **Trixie** (recommended). Bullseye and older are not fresh-install targets. A Raspberry Pi Zero 2 W (512 MB) is the reference device Dash-Go is measured on; it is detected automatically and runs the low-memory runtime, so there is nothing to select.
+- One of the five architectures this release builds: **64-bit PC** (`linux/amd64`), **32-bit PC** (`linux/386`), **64-bit ARM** — for example Pi 3, Pi 4, Pi 5, or a Pi Zero 2 W running a 64-bit OS (`linux/arm64`), **32-bit ARMv7** (`linux/armv7`), and **ARMv6** — for example Pi Zero or Pi 1 (`linux/armv6`). These are the same five targets as the Dash-Go server, and 2.0.0 ships the native kiosk and its paint tables for each of them.
 - A microSD card and card reader.
 - A computer running Windows, macOS, or Linux.
 - A local network. Ethernet is fine where available; Pi Zero 2 W users normally configure Wi-Fi.
@@ -93,7 +128,7 @@ ssh YOUR_USER@dash-go.local
 If `dash-go.local` does not resolve on your network, find the device IP address in your router or DHCP client list and connect with that address instead:
 
 ```bash
-ssh YOUR_USER@192.168.1.50
+ssh YOUR_USER@192.0.2.50
 ```
 
 The official Raspberry Pi documentation is the source for the Imager workflow and the screenshot above. The retained screenshot is © Raspberry Pi Ltd and licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
@@ -110,7 +145,7 @@ Set the official repository path and the release version you want to install:
 
 ```bash
 REPOSITORY="DashDashGoApp/Dash-Go"
-VERSION="1.5.10"
+VERSION="2.0.0"
 TAG="v${VERSION}"
 ARCHIVE="Dash-Go_${VERSION}_release.tar.gz"
 RELEASE_BASE="https://github.com/${REPOSITORY}/releases/download/${TAG}"
@@ -134,7 +169,7 @@ sha256sum --ignore-missing --check SHA256SUMS
 A successful check reports:
 
 ```text
-Dash-Go_1.5.10_release.tar.gz: OK
+Dash-Go_2.0.0_release.tar.gz: OK
 ```
 
 Do not continue if checksum verification fails.
@@ -148,7 +183,7 @@ chmod +x install.sh
 ./install.sh
 ```
 
-Dash-Go installs its local dashboard files, kiosk session, service, and maintenance helpers. It keeps Dash-Go settings and secrets outside browser-served dashboard content with owner-only permissions where Dash-Go manages those files.
+Dash-Go installs its local dashboard files, the native kiosk binary and its paint tables, the kiosk session, service, and maintenance helpers. It keeps Dash-Go settings and secrets outside the served dashboard content with owner-only permissions where Dash-Go manages those files.
 
 Do not use `curl | bash` or install Dash-Go from unverified mirrors, copied scripts, pull requests, forks, or release assets that are not published through the official Dash-Go GitHub repository.
 
@@ -156,7 +191,7 @@ Do not use `curl | bash` or install Dash-Go from unverified mirrors, copied scri
 
 Dash-Go releases are published as immutable GitHub Releases. The downloaded bundle is checked against the release checksum file before it is extracted.
 
-During installation and normal updates, Dash-Go also validates the staged release contents, selected architecture binary, generated browser assets, and managed-file replacement process before replacing the running dashboard.
+During installation and normal updates, Dash-Go also validates the staged release contents, the selected architecture binary, the generated browser assets, and the managed-file replacement process before replacing the running dashboard. A 2.0.0 or later manifest has to declare the native kiosk runtime and name the kiosk binary, its per-architecture build, and its paint tables; a bundle that does not is refused before any live file is replaced.
 
 ### Maintainer release process
 
@@ -174,7 +209,7 @@ If installation is interrupted or a check fails, Dash-Go leaves the existing das
 
 Afterwards, open **Apps** from the dashboard footer, then choose **Dashboard Control**.
 
-- **Status / Control** — performance profile, quick actions, system and power actions.
+- **Status / Control** — device tier, quick actions, system and power actions.
 - **Calendars** — Manage Calendars first, then layout, health, cache, schedules, and event text. Manage Calendars combines visibility, source, health, and read-only/two-way access.
 - **Weather / Display / Themes** — weather behavior, typography, sleep/dim behavior, and visual settings.
 - **Lists** — local To Do and Grocery destinations, optional Microsoft To Do, and the optional Bottom Lists dock.
@@ -183,15 +218,13 @@ Afterwards, open **Apps** from the dashboard footer, then choose **Dashboard Con
 
 Dashboard Control opens with **Device status** ready for a glance. All other cards stay collapsed and lazy until you open the section you need.
 
-### Performance profiles
+### One performance tier
 
-Choose one explicit profile; updates do not silently reapply it:
+There is no performance-profile picker. Every device runs the same Balanced look and behaviour, and Dash-Go derives the runtime tier from the board: a Raspberry Pi Zero-class device gets the low-memory process settings (quieter calendar refresh, staggered background helpers, allocator bounds) with no user knob, and every other board runs the standard tier. The web fallback picks Lite the same way on Pi Zero-class hardware.
 
-- **Lite** — Pi Zero and other low-memory kiosk-safe behavior.
-- **Balanced** — normal home kiosk behavior.
-- **Enhanced** — more capable devices.
+1.5.26 installs upgrade without losing a setting: the retired `profile` name is dropped from `settings.json` and its last-good snapshot, and the `profile:` line in `config.local.js` becomes a generated value the server rewrites with the automatically chosen tier. Every value the presets used to own — clock seconds, calendar weeks, row height, sidebar width, interactive maps, weather alerts — is kept exactly as saved.
 
-For a Raspberry Pi Zero 2 W, use **Lite**. On the known 1080p setup, `gpu_mem=32` is the stable Surf/WebKit setting.
+The native kiosk measured in [`app/kiosk/docs`](app/kiosk/docs) is paired with the Pi Zero-class runtime. Dash-Go does not change display memory or the display driver: modern Raspberry Pi OS KMS settings are left alone, and the installer never sets `gpu_mem` or a legacy FKMS overlay on Bookworm or Trixie. Doctor reports a legacy Dash-Go FKMS override if one is found.
 
 ## Updates, Doctor, and repair
 
@@ -204,13 +237,29 @@ Dash-Go updates use the official Dash-Go GitHub Releases page for the installed 
 | `~/install.sh --doctor --full` | Show a detailed health report with individual fixes. |
 | `~/install.sh --repair` | Restore the exact installed Dash-Go release while preserving personal settings and calendars. |
 | `~/install.sh --repair --update` | Explicitly repair using the newest eligible GitHub Release. |
-| `~/install.sh --repair --reset-profile` | Repair the exact installed release and intentionally restore detected performance-profile defaults. |
 | `~/install.sh --repair --system` | Also repair Dash-Go’s service, autologin, kiosk wiring, scheduler, and managed Debian security-maintenance policy. |
 | `~/install.sh --repair --system --packages` | Also install missing runtime packages; requires network and sudo. |
+| `~/install.sh --repair --full` | Alias for `--repair --system --packages`. |
 | `~/install.sh --remove` | Run the offline Dash-Go-only uninstall workflow. |
 | `~/install.sh --remove --dry-run` | Show project-owned artifacts without changing anything. |
 
 Use plain `--repair` first for damaged application files when you need to restore the currently installed version exactly. Use `--repair --update` only when you deliberately want the newest eligible release. Add `--system` when service, autologin, kiosk launch, scheduled maintenance, or Dash-Go-managed Debian security maintenance needs repair. Add `--packages` only when Doctor identifies missing operating-system dependencies.
+
+### Upgrading a 1.5.x device to 2.0.0
+
+2.0.0 is an ordinary update from any release at or above the published minimum upgrade version (currently `1.4.0`, in `app/release/release.json`); the updater installs it the same way it installs a point release.
+
+- Settings, calendars, private-calendar mappings, app data, PINs, theme, and location are preserved. The browser kiosk stays installed.
+- The new payload adds the native kiosk and its paint tables, so the display is recycled onto the native kiosk at the end of the update. A 1.5.x device is updated by its own 1.5.x updater, whose kiosk launcher would otherwise keep running the browser until a reboot; the post-update check hands that launcher over to the 2.0.0 one. Nothing is re-paired and no calendar is re-added.
+- Message rotation state, message category preferences, and disabled weather sources are read once from the old browser store, when that store is present, so the message lane does not reset.
+- The update transaction is unchanged: verify, stage, validate the payload, replace managed files with a rollback snapshot, restart the service, wait for readiness, then recycle the display. On a native device the display process is re-created by the launcher, so the kiosk comes back on the new release rather than the login screen.
+- After an update, Doctor reports which display runtime is running and why.
+
+### Rolling back
+
+- **A failed update rolls back by itself.** If the post-update check does not see a healthy server and a live display, Dash-Go restores every replaced file from the snapshot. The kiosk files that 2.0.0 added did not exist before, so they are removed with it, and the device returns to the 1.5.x web display. The failed snapshot is kept for review; housekeeping prunes it after fourteen days.
+- **The display can be returned to the web kiosk without rolling back the release.** Add `kioskRuntime: "web"` to `~/dashboard/config/config.local.js` and reboot, or let three native failures in 24 hours do it; remove `~/dashboard/cache/kiosk-native-fallback` to try the native kiosk again.
+- **Dash-Go does not downgrade a healthy device.** The updater never installs an older release over a newer one, and `--repair` restores the version that is installed. Undoing a successful 2.0.0 update is therefore a deliberate reinstall of the older release with a local backup restore, not an updater action.
 
 ### Local rescue for a black or frozen screen
 
@@ -234,7 +283,7 @@ A normal update first checks the selected GitHub Release track. It applies only 
 
 On supported Debian and compatible 64-bit Raspberry Pi OS layouts, Dash-Go can maintain a small, self-checking security-only posture. Eligibility is based on the enabled APT entries **and** current Debian-signed Release metadata for both the installed base suite and its matching security suite, rather than on a repository hostname. That permits official country mirrors, trusted caching proxies, and properly mirrored local repositories without accepting a `trusted=yes`, insecure, wrong-suite, or unauthenticated source. When eligible, Dash-Go keeps matching Debian backports **opt-in only** at priority 100, installs `unattended-upgrades`, and allows unattended installation only from Debian Security. It does **not** run a general OS upgrade during a normal Dash-Go update.
 
-Automatic reboot, shutdown-time installation, unattended autoremove, automatic backports installation, and automatic Raspberry Pi firmware/kernel upgrades are disabled. APT work runs once daily after the nightly browser restart, uses low CPU/I/O priority, and bounds the APT cache. Doctor is read-only by default: it explains whether the base, security suite, signature metadata, source safety, or origin policy is blocking eligibility. When a verified base is present but the matching security source is absent, `~/install.sh --repair --system` is the only opt-in path that may add Dash-Go’s canonical security source; it backs up Dash-Go-owned files, refreshes and validates APT metadata, then rolls back its own changes on failure. Dash-Go does not add Debian repositories to 32-bit Raspbian or overwrite a later administrator-owned unattended-origin policy.
+Automatic reboot, shutdown-time installation, unattended autoremove, automatic backports installation, and automatic Raspberry Pi firmware/kernel upgrades are disabled. APT work runs once daily in the maintenance window, uses low CPU/I/O priority, and bounds the APT cache. Doctor is read-only by default: it explains whether the base, security suite, signature metadata, source safety, or origin policy is blocking eligibility. When a verified base is present but the matching security source is absent, `~/install.sh --repair --system` is the only opt-in path that may add Dash-Go’s canonical security source; it backs up Dash-Go-owned files, refreshes and validates APT metadata, then rolls back its own changes on failure. Dash-Go does not add Debian repositories to 32-bit Raspbian or overwrite a later administrator-owned unattended-origin policy.
 
 ## Everyday use
 
@@ -249,7 +298,7 @@ Use **Dashboard Control → Calendars → Manage calendars** for every calendar 
 
 ### Weather and radar
 
-Triple-tap the current-weather panel to open Weather Radar. Radar works on demand and stays bounded on Lite. Use **Dashboard Control → Display** for calendar text, weather detail, and display behavior.
+Triple-tap the current-weather panel to open Weather Radar. Radar works on demand and stays bounded on Pi Zero-class hardware. Use **Dashboard Control → Display** for calendar text, weather detail, and display behavior.
 
 ### Household Apps
 
@@ -335,9 +384,28 @@ curl -s http://127.0.0.1:8090/api/status
 
 `/api/ready` should report `goServer: true` and the installed version. Also inspect `~/dashboard/cache/update-status.json` and `~/dashboard/logs/update.log`.
 
-### Surf/WebKit still looks stale after an update
+### The display does not come back after an update
 
-Allow the local readiness check to finish. When `/api/ready` reports the installed version but the display remains stale, use Dashboard Control’s **Restart Browser** action or reboot the kiosk. Do not use a broad `pkill -x surf`, which can close unrelated local Surf sessions.
+Allow the local readiness check to finish. When `/api/ready` reports the installed version but the display is stale or blank, first find out which display runtime the launcher chose and why:
+
+```bash
+cat ~/dashboard/cache/kiosk-runtime-status.json
+tail -n 20 ~/dashboard/logs/kiosk.log
+```
+
+On the web display, **Restart Browser** recycles the browser process, and a reboot is the fallback. On the native kiosk, a display process that exits is relaunched by the launcher automatically, so a frozen screen normally recovers within about 25 seconds when the watchdog recycles it; if it does not, reboot. Do not use a broad `pkill -x surf`: it can close an unrelated local Surf session.
+
+### The display is on the web kiosk after 2.0.0
+
+The native kiosk failed three times inside 24 hours for one binary, so the launcher moved the display to the web kiosk and remembered it. The reason is recorded for Doctor and for you:
+
+```bash
+cat ~/dashboard/cache/kiosk-runtime-status.json
+cat ~/dashboard/cache/kiosk-native-fallback
+~/install.sh --doctor
+```
+
+`~/install.sh --repair` restores the installed release’s kiosk binary and paint tables. A successful update installs a new binary and retries the native kiosk automatically. To retry the same binary, delete `~/dashboard/cache/kiosk-native-fallback` and reboot; if it is still broken, three more failures return the display to web. The web kiosk is the intended fallback, not a failure state of the device — calendars, apps, settings, and data are the same in both.
 
 ### A storage notice persists after a clean reboot
 

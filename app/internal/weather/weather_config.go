@@ -56,6 +56,7 @@ func (s *Service) Config() Config {
 	cfg.TempUnit = normalizeTempUnit(strOr(settings["tempUnit"], cfg.TempUnit))
 	cfg.WindUnit = normalizeWindUnit(strOr(settings["windUnit"], cfg.WindUnit))
 	cfg.AllowPrivateWxAPI = jsonutil.Truthy(settings["allowPrivateWxApi"])
+	cfg.AlertsEnabled = weatherAlertsEnabledGo(settings)
 	// Forecast horizon is source-owned: providers return their maximum available
 	// daily range and blending retains the furthest supplied date, up to 16 days.
 	cfg.Days = 16

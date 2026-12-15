@@ -1,0 +1,10298 @@
+{
+ "meta": {
+  "source": "app/ui/js/tap.js",
+  "recorder": "app/kiosk/tools/recorder/record_tap.mjs",
+  "cases": "app/kiosk/tools/recorder/tap_cases.mjs",
+  "t0": 1000000,
+  "clock": "fake Date.now, absolute t_ms per step",
+  "bindings": "bindTap | bindTripleTap | attachTaps (real 1.5.26)",
+  "spy": "onAnyTap attached on every case",
+  "stepSpace": "D4 InputEvent space: X buttons (1=left), XI touch ids, ms",
+  "logRecords": "any=onAnyTap(count,x,y,source) taps=onTaps pd=preventDefault ghost=suppressed duplicate click"
+ },
+ "caseCount": 202,
+ "cases": [
+  {
+   "id": "MV-0-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 100,
+     "y": 100,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 100,
+     "y": 100,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 100,
+     "y": 100,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MV-1-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 101,
+     "y": 100,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 101,
+     "y": 100,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 101,
+     "y": 100,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MV-0-12",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 100,
+     "y": 112,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 100,
+     "y": 112,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 100,
+     "y": 112,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MV-9-12",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 109,
+     "y": 112,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 109,
+     "y": 112,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 109,
+     "y": 112,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MV-12-16",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 112,
+     "y": 116,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 112,
+     "y": 116,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 112,
+     "y": 116,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MV-0-23",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 100,
+     "y": 123,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 100,
+     "y": 123,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 100,
+     "y": 123,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MV-23-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 123,
+     "y": 100,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 123,
+     "y": 100,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 123,
+     "y": 100,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MV-0-24",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 100,
+     "y": 124,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 100,
+     "y": 124,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 100,
+     "y": 124,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MV-24-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 124,
+     "y": 100,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 124,
+     "y": 100,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 124,
+     "y": 100,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MV-0-25",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 100,
+     "y": 125,
+     "t": 1000120
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MV-25-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 125,
+     "y": 100,
+     "t": 1000120
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MV-7-24",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 107,
+     "y": 124,
+     "t": 1000120
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MV-15-20",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 115,
+     "y": 120,
+     "t": 1000120
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MV-18-24",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 118,
+     "y": 124,
+     "t": 1000120
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MV-30-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 130,
+     "y": 100,
+     "t": 1000120
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MV-100-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 200,
+     "y": 100,
+     "t": 1000120
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "HD-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 50,
+     "y": 50,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "taps",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    }
+   ]
+  },
+  {
+   "id": "HD-1",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 50,
+     "y": 50,
+     "t": 1000001
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 50,
+     "y": 50,
+     "source": "pointer",
+     "t": 1000001
+    },
+    {
+     "c": "taps",
+     "x": 50,
+     "y": 50,
+     "t": 1000001
+    }
+   ]
+  },
+  {
+   "id": "HD-100",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 50,
+     "y": 50,
+     "t": 1000100
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 50,
+     "y": 50,
+     "source": "pointer",
+     "t": 1000100
+    },
+    {
+     "c": "taps",
+     "x": 50,
+     "y": 50,
+     "t": 1000100
+    }
+   ]
+  },
+  {
+   "id": "HD-600",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 50,
+     "y": 50,
+     "t": 1000600
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 50,
+     "y": 50,
+     "source": "pointer",
+     "t": 1000600
+    },
+    {
+     "c": "taps",
+     "x": 50,
+     "y": 50,
+     "t": 1000600
+    }
+   ]
+  },
+  {
+   "id": "HD-1198",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 50,
+     "y": 50,
+     "t": 1001198
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 50,
+     "y": 50,
+     "source": "pointer",
+     "t": 1001198
+    },
+    {
+     "c": "taps",
+     "x": 50,
+     "y": 50,
+     "t": 1001198
+    }
+   ]
+  },
+  {
+   "id": "HD-1199",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 50,
+     "y": 50,
+     "t": 1001199
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 50,
+     "y": 50,
+     "source": "pointer",
+     "t": 1001199
+    },
+    {
+     "c": "taps",
+     "x": 50,
+     "y": 50,
+     "t": 1001199
+    }
+   ]
+  },
+  {
+   "id": "HD-1200",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 50,
+     "y": 50,
+     "t": 1001200
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 50,
+     "y": 50,
+     "source": "pointer",
+     "t": 1001200
+    },
+    {
+     "c": "taps",
+     "x": 50,
+     "y": 50,
+     "t": 1001200
+    }
+   ]
+  },
+  {
+   "id": "HD-1201",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 50,
+     "y": 50,
+     "t": 1001201
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "HD-1202",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 50,
+     "y": 50,
+     "t": 1001202
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "HD-1300",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 50,
+     "y": 50,
+     "t": 1001300
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "HD-5000",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 50,
+     "y": 50,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 50,
+     "y": 50,
+     "t": 1005000
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "HDF-100-200",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "holdMax": 100
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000200
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000200
+    },
+    {
+     "c": "taps",
+     "x": 9,
+     "y": 9,
+     "t": 1000200
+    }
+   ]
+  },
+  {
+   "id": "HDF-100-260",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "holdMax": 100
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000260
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "HDF-100-249",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "holdMax": 100
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000249
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000249
+    },
+    {
+     "c": "taps",
+     "x": 9,
+     "y": 9,
+     "t": 1000249
+    }
+   ]
+  },
+  {
+   "id": "HDF-100-250",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "holdMax": 100
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000250
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000250
+    },
+    {
+     "c": "taps",
+     "x": 9,
+     "y": 9,
+     "t": 1000250
+    }
+   ]
+  },
+  {
+   "id": "HDF-100-251",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "holdMax": 100
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000251
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "HDF-0-1200",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "holdMax": 0
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1001200
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1001200
+    },
+    {
+     "c": "taps",
+     "x": 9,
+     "y": 9,
+     "t": 1001200
+    }
+   ]
+  },
+  {
+   "id": "HDF-0-1201",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "holdMax": 0
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1001201
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "HDF-x-1199",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "holdMax": "x"
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1001199
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1001199
+    },
+    {
+     "c": "taps",
+     "x": 9,
+     "y": 9,
+     "t": 1001199
+    }
+   ]
+  },
+  {
+   "id": "HDF-2000-1500",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "holdMax": 2000
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1001500
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1001500
+    },
+    {
+     "c": "taps",
+     "x": 9,
+     "y": 9,
+     "t": 1001500
+    }
+   ]
+  },
+  {
+   "id": "HDF--50-250",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "holdMax": -50
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000250
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000250
+    },
+    {
+     "c": "taps",
+     "x": 9,
+     "y": 9,
+     "t": 1000250
+    }
+   ]
+  },
+  {
+   "id": "MVF-1-3",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "moveTol": 1
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 103,
+     "y": 100,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 103,
+     "y": 100,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 103,
+     "y": 100,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "MVF-1-4",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "moveTol": 1
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 104,
+     "y": 100,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 104,
+     "y": 100,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 104,
+     "y": 100,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "MVF-1-5",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "moveTol": 1
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 105,
+     "y": 100,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MVF--10-3",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "moveTol": -10
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 103,
+     "y": 100,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 103,
+     "y": 100,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 103,
+     "y": 100,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "MVF-0-23",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "moveTol": 0
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 123,
+     "y": 100,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 123,
+     "y": 100,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 123,
+     "y": 100,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "MVF-0-25",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "moveTol": 0
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 125,
+     "y": 100,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MVF-x-23",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "moveTol": "x"
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 123,
+     "y": 100,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 123,
+     "y": 100,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 123,
+     "y": 100,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "MVF-4-4",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "moveTol": 4
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 104,
+     "y": 100,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 104,
+     "y": 100,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 104,
+     "y": 100,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "MVF-4-5",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "moveTol": 4
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 100,
+     "y": 100,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 105,
+     "y": 100,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "GP-1",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000001
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000001
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000001
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1000001
+    }
+   ]
+  },
+  {
+   "id": "GP-50",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000050
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000050
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000050
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1000050
+    }
+   ]
+  },
+  {
+   "id": "GP-160",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000160
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000160
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000160
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1000160
+    }
+   ]
+  },
+  {
+   "id": "GP-200",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000200
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000200
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000200
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1000200
+    }
+   ]
+  },
+  {
+   "id": "GP-498",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000498
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000498
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000498
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1000498
+    }
+   ]
+  },
+  {
+   "id": "GP-499",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000499
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000499
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000499
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1000499
+    }
+   ]
+  },
+  {
+   "id": "GP-500",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000500
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000500
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000500
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1000500
+    }
+   ]
+  },
+  {
+   "id": "GP-501",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000501
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000501
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000501
+    }
+   ]
+  },
+  {
+   "id": "GP-502",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000502
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000502
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000502
+    }
+   ]
+  },
+  {
+   "id": "GP-600",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000600
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000600
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000600
+    }
+   ]
+  },
+  {
+   "id": "GP-700",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000700
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000700
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000700
+    }
+   ]
+  },
+  {
+   "id": "GP-1000",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1001000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1001000
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1001000
+    }
+   ]
+  },
+  {
+   "id": "GP1-100",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000100
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000100
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000100
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1000100
+    }
+   ]
+  },
+  {
+   "id": "GP1-500",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000500
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000500
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000500
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1000500
+    }
+   ]
+  },
+  {
+   "id": "GP1-1000",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 7,
+     "y": 7,
+     "t": 1001000
+    },
+    {
+     "k": "pu",
+     "x": 7,
+     "y": 7,
+     "t": 1001000
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 7,
+     "y": 7,
+     "source": "pointer",
+     "t": 1001000
+    },
+    {
+     "c": "taps",
+     "x": 7,
+     "y": 7,
+     "t": 1001000
+    }
+   ]
+  },
+  {
+   "id": "GPF--50-159",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "gap": "-50"
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000159
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000159
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000159
+    },
+    {
+     "c": "taps",
+     "x": 3,
+     "y": 4,
+     "t": 1000159
+    }
+   ]
+  },
+  {
+   "id": "GPF--50-160",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "gap": "-50"
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000160
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000160
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000160
+    },
+    {
+     "c": "taps",
+     "x": 3,
+     "y": 4,
+     "t": 1000160
+    }
+   ]
+  },
+  {
+   "id": "GPF--50-161",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "gap": "-50"
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000161
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000161
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000161
+    }
+   ]
+  },
+  {
+   "id": "GPF-0-499",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "gap": 0
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000499
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000499
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000499
+    },
+    {
+     "c": "taps",
+     "x": 3,
+     "y": 4,
+     "t": 1000499
+    }
+   ]
+  },
+  {
+   "id": "GPF-0-501",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "gap": 0
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000501
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000501
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000501
+    }
+   ]
+  },
+  {
+   "id": "GPF-x-499",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "gap": "x"
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000499
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000499
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000499
+    },
+    {
+     "c": "taps",
+     "x": 3,
+     "y": 4,
+     "t": 1000499
+    }
+   ]
+  },
+  {
+   "id": "GPF-160-159",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "gap": 160
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000159
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000159
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000159
+    },
+    {
+     "c": "taps",
+     "x": 3,
+     "y": 4,
+     "t": 1000159
+    }
+   ]
+  },
+  {
+   "id": "GPF-160-161",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "gap": 160
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000161
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000161
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000161
+    }
+   ]
+  },
+  {
+   "id": "GPF-200-199",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "gap": 200
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000199
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000199
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000199
+    },
+    {
+     "c": "taps",
+     "x": 3,
+     "y": 4,
+     "t": 1000199
+    }
+   ]
+  },
+  {
+   "id": "GPF-200-201",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "gap": 200
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000201
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000201
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000201
+    }
+   ]
+  },
+  {
+   "id": "GPF-1000-900",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "gap": 1000
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000900
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000900
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000900
+    },
+    {
+     "c": "taps",
+     "x": 3,
+     "y": 4,
+     "t": 1000900
+    }
+   ]
+  },
+  {
+   "id": "GPF-1000-900",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "gap": "1000"
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 4,
+     "t": 1000900
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 4,
+     "t": 1000900
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 3,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000900
+    },
+    {
+     "c": "taps",
+     "x": 3,
+     "y": 4,
+     "t": 1000900
+    }
+   ]
+  },
+  {
+   "id": "TR-200-200",
+   "mode": "pointer",
+   "bind": {
+    "kind": "triple"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000200
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000200
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000400
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000400
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000200
+    },
+    {
+     "c": "any",
+     "count": 3,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000400
+    },
+    {
+     "c": "taps",
+     "x": 20,
+     "y": 20,
+     "t": 1000400
+    }
+   ]
+  },
+  {
+   "id": "TR-649-649",
+   "mode": "pointer",
+   "bind": {
+    "kind": "triple"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000649
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000649
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1001298
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1001298
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000649
+    },
+    {
+     "c": "any",
+     "count": 3,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1001298
+    },
+    {
+     "c": "taps",
+     "x": 20,
+     "y": 20,
+     "t": 1001298
+    }
+   ]
+  },
+  {
+   "id": "TR-650-650",
+   "mode": "pointer",
+   "bind": {
+    "kind": "triple"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000650
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000650
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1001300
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1001300
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000650
+    },
+    {
+     "c": "any",
+     "count": 3,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1001300
+    },
+    {
+     "c": "taps",
+     "x": 20,
+     "y": 20,
+     "t": 1001300
+    }
+   ]
+  },
+  {
+   "id": "TR-651-651",
+   "mode": "pointer",
+   "bind": {
+    "kind": "triple"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000651
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000651
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1001302
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1001302
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000651
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1001302
+    }
+   ]
+  },
+  {
+   "id": "TR-200-651",
+   "mode": "pointer",
+   "bind": {
+    "kind": "triple"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000200
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000200
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000851
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000851
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000200
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000851
+    }
+   ]
+  },
+  {
+   "id": "TR-651-200",
+   "mode": "pointer",
+   "bind": {
+    "kind": "triple"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000651
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000651
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000851
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000851
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000651
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000851
+    }
+   ]
+  },
+  {
+   "id": "TR-0-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "triple"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 3,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "taps",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    }
+   ]
+  },
+  {
+   "id": "TR-4TAP",
+   "mode": "pointer",
+   "bind": {
+    "kind": "triple"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000200
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000200
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000400
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000400
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000600
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000600
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000200
+    },
+    {
+     "c": "any",
+     "count": 3,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000400
+    },
+    {
+     "c": "taps",
+     "x": 20,
+     "y": 20,
+     "t": 1000400
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000600
+    }
+   ]
+  },
+  {
+   "id": "TR-GAP-OVR",
+   "mode": "pointer",
+   "bind": {
+    "kind": "triple",
+    "gap": 300
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000300
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000300
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000600
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000600
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000300
+    },
+    {
+     "c": "any",
+     "count": 3,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000600
+    },
+    {
+     "c": "taps",
+     "x": 20,
+     "y": 20,
+     "t": 1000600
+    }
+   ]
+  },
+  {
+   "id": "TR-GAP-ZERO",
+   "mode": "pointer",
+   "bind": {
+    "kind": "triple",
+    "gap": 0
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000650
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000650
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1001300
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1001300
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000650
+    },
+    {
+     "c": "any",
+     "count": 3,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1001300
+    },
+    {
+     "c": "taps",
+     "x": 20,
+     "y": 20,
+     "t": 1001300
+    }
+   ]
+  },
+  {
+   "id": "CL-100-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    80,
+    60
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 10,
+     "y": 10,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-100-50",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    80,
+    60
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 60,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 60,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 60,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 60,
+     "y": 10,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-100-99",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    80,
+    60
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 109,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 109,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 109,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 109,
+     "y": 10,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-100-100",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    80,
+    60
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 110,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 110,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 110,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 110,
+     "y": 10,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-100-101",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    80,
+    60
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 111,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 111,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 111,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-100-150",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    80,
+    60
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 160,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 160,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 160,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-100-400",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    80,
+    60
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 410,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 410,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 410,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-0-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 10,
+     "y": 10,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-0-24",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 34,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 34,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 34,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 34,
+     "y": 10,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-0-25",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 35,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 35,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 35,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-OVR-200",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "clusterTol": 300
+    }
+   },
+   "rect": [
+    10,
+    10
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 210,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 210,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 210,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 210,
+     "y": 10,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-OVR-300",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "clusterTol": 300
+    }
+   },
+   "rect": [
+    10,
+    10
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 310,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 310,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 310,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 310,
+     "y": 10,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-OVR-301",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "clusterTol": 300
+    }
+   },
+   "rect": [
+    10,
+    10
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 311,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 311,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 311,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-OVR-GARBAGE",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "clusterTol": "x"
+    }
+   },
+   "rect": [
+    10,
+    10
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 210,
+     "y": 10,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 210,
+     "y": 10,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 210,
+     "y": 10,
+     "source": "pointer",
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-MOVE-FLOOR",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2,
+     "moveTol": 100
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 2,
+     "y": 2,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 2,
+     "y": 2,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 62,
+     "y": 2,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 62,
+     "y": 2,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 2,
+     "y": 2,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 62,
+     "y": 2,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 62,
+     "y": 2,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "CL-RESIZE",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    10,
+    10
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 3,
+     "y": 3,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 3,
+     "y": 3,
+     "t": 1000000
+    },
+    {
+     "k": "sz",
+     "w": 80,
+     "h": 60,
+     "t": 1000010
+    },
+    {
+     "k": "pd",
+     "x": 60,
+     "y": 3,
+     "t": 1000130
+    },
+    {
+     "k": "pu",
+     "x": 60,
+     "y": 3,
+     "t": 1000130
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 3,
+     "y": 3,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 60,
+     "y": 3,
+     "source": "pointer",
+     "t": 1000130
+    },
+    {
+     "c": "taps",
+     "x": 60,
+     "y": 3,
+     "t": 1000130
+    }
+   ]
+  },
+  {
+   "id": "MT-BASIC",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 10,
+     "y": 10,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000060
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "touch",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "MT-SECOND-BEGINS",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "tb",
+     "id": 2,
+     "x": 500,
+     "y": 500,
+     "t": 1000050
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 10,
+     "y": 10,
+     "t": 1000650
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000650
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "touch",
+     "t": 1000650
+    },
+    {
+     "c": "taps",
+     "t": 1000650
+    }
+   ]
+  },
+  {
+   "id": "MT-SECOND-ENDS",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "tb",
+     "id": 2,
+     "x": 500,
+     "y": 500,
+     "t": 1000050
+    },
+    {
+     "k": "te",
+     "id": 2,
+     "x": 500,
+     "y": 500,
+     "t": 1000650
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MT-BOTH-END",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 10,
+     "y": 10,
+     "t": 1000000
+    },
+    {
+     "k": "tb",
+     "id": 2,
+     "x": 20,
+     "y": 10,
+     "t": 1000040
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 10,
+     "y": 10,
+     "t": 1000140
+    },
+    {
+     "k": "te",
+     "id": 2,
+     "x": 20,
+     "y": 10,
+     "t": 1000200
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000140
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 10,
+     "y": 10,
+     "source": "touch",
+     "t": 1000140
+    },
+    {
+     "c": "taps",
+     "t": 1000140
+    }
+   ]
+  },
+  {
+   "id": "MT-THREE",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 4,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "tb",
+     "id": 2,
+     "x": 5,
+     "y": 5,
+     "t": 1000020
+    },
+    {
+     "k": "tb",
+     "id": 3,
+     "x": 6,
+     "y": 6,
+     "t": 1000040
+    },
+    {
+     "k": "te",
+     "id": 3,
+     "x": 6,
+     "y": 6,
+     "t": 1000100
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 4,
+     "y": 4,
+     "t": 1000130
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000100
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 6,
+     "y": 6,
+     "source": "touch",
+     "t": 1000100
+    },
+    {
+     "c": "taps",
+     "t": 1000100
+    }
+   ]
+  },
+  {
+   "id": "MT-UPDATE-FAR",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 8,
+     "y": 8,
+     "t": 1000000
+    },
+    {
+     "k": "tu",
+     "id": 1,
+     "x": 400,
+     "y": 400,
+     "t": 1000060
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 8,
+     "y": 8,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000120
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 8,
+     "y": 8,
+     "source": "touch",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MT-RESAME",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 30,
+     "y": 30,
+     "t": 1000000
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 30,
+     "y": 30,
+     "t": 1000050
+    },
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 30,
+     "y": 30,
+     "t": 1000170
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 30,
+     "y": 30,
+     "t": 1000220
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000050
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 30,
+     "y": 30,
+     "source": "touch",
+     "t": 1000050
+    },
+    {
+     "c": "taps",
+     "t": 1000050
+    },
+    {
+     "c": "pd",
+     "t": 1000220
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 30,
+     "y": 30,
+     "source": "touch",
+     "t": 1000220
+    },
+    {
+     "c": "taps",
+     "t": 1000220
+    }
+   ]
+  },
+  {
+   "id": "MT-CANCEL-MID",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 30,
+     "y": 30,
+     "t": 1000000
+    },
+    {
+     "k": "tc",
+     "t": 1000080
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 30,
+     "y": 30,
+     "t": 1000120
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MT-NOTS",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "nots",
+     "t": 1000000
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 12,
+     "y": 12,
+     "t": 1000040
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MT-NOTTE",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 12,
+     "y": 12,
+     "t": 1000000
+    },
+    {
+     "k": "notte",
+     "t": 1000040
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 12,
+     "y": 12,
+     "t": 1000080
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MT-POINTER-INERT",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 11,
+     "y": 11,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 11,
+     "y": 11,
+     "t": 1000060
+    },
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 11,
+     "y": 11,
+     "t": 1000120
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 11,
+     "y": 11,
+     "t": 1000180
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000180
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 11,
+     "y": 11,
+     "source": "touch",
+     "t": 1000180
+    },
+    {
+     "c": "taps",
+     "t": 1000180
+    }
+   ]
+  },
+  {
+   "id": "P-GH-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "c": "ghost",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "T-GH-0",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "P-GH-1",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000061
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "c": "ghost",
+     "x": 40,
+     "y": 40,
+     "t": 1000061
+    }
+   ]
+  },
+  {
+   "id": "T-GH-1",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000061
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000061
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000061
+    }
+   ]
+  },
+  {
+   "id": "P-GH-100",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000160
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "c": "ghost",
+     "x": 40,
+     "y": 40,
+     "t": 1000160
+    }
+   ]
+  },
+  {
+   "id": "T-GH-100",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000160
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000160
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000160
+    }
+   ]
+  },
+  {
+   "id": "P-GH-500",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000560
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "c": "ghost",
+     "x": 40,
+     "y": 40,
+     "t": 1000560
+    }
+   ]
+  },
+  {
+   "id": "T-GH-500",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000560
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000560
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000560
+    }
+   ]
+  },
+  {
+   "id": "P-GH-699",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000759
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "c": "ghost",
+     "x": 40,
+     "y": 40,
+     "t": 1000759
+    }
+   ]
+  },
+  {
+   "id": "T-GH-699",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000759
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000759
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000759
+    }
+   ]
+  },
+  {
+   "id": "P-GH-700",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000760
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000760
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000760
+    }
+   ]
+  },
+  {
+   "id": "T-GH-700",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000760
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000760
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000760
+    }
+   ]
+  },
+  {
+   "id": "P-GH-701",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000761
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000761
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000761
+    }
+   ]
+  },
+  {
+   "id": "T-GH-701",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000761
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000761
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000761
+    }
+   ]
+  },
+  {
+   "id": "P-GH-900",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000960
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000960
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000960
+    }
+   ]
+  },
+  {
+   "id": "T-GH-900",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000960
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000960
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000960
+    }
+   ]
+  },
+  {
+   "id": "GH-NO-PRESS",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000000
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    }
+   ]
+  },
+  {
+   "id": "GH-AFTER-CANCEL",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pc",
+     "t": 1000040
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000080
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000080
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000080
+    }
+   ]
+  },
+  {
+   "id": "GH-AFTER-BAD-RELEASE",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 200,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 200,
+     "y": 40,
+     "t": 1000160
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 200,
+     "y": 40,
+     "source": "click",
+     "t": 1000160
+    },
+    {
+     "c": "taps",
+     "x": 200,
+     "y": 40,
+     "t": 1000160
+    }
+   ]
+  },
+  {
+   "id": "GH-DOUBLE-CLICK",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000100
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000000
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "click",
+     "t": 1000100
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000100
+    }
+   ]
+  },
+  {
+   "id": "GH-NONPRIMARY",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "btn": 3,
+     "t": 1000140
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "GH-DISABLED",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "dis": "prop",
+     "t": 1000140
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "GH-IGNORED",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "ign": true,
+     "t": 1000140
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "GH-LPC-KEEP",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "lpc",
+     "t": 1000070
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000170
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "c": "ghost",
+     "x": 40,
+     "y": 40,
+     "t": 1000170
+    }
+   ]
+  },
+  {
+   "id": "GH-PD-SUPPRESSED",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "preventDefault": true
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 40,
+     "y": 40,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 40,
+     "y": 40,
+     "t": 1000160
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000060
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 40,
+     "y": 40,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 40,
+     "y": 40,
+     "t": 1000060
+    },
+    {
+     "c": "pd",
+     "t": 1000160
+    },
+    {
+     "c": "ghost",
+     "x": 40,
+     "y": 40,
+     "t": 1000160
+    }
+   ]
+  },
+  {
+   "id": "SC-0",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": true,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 6,
+     "y": 6,
+     "t": 1000000
+    },
+    {
+     "k": "sc",
+     "top": 0,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 6,
+     "y": 6,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "SC-1",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": true,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 6,
+     "y": 6,
+     "t": 1000000
+    },
+    {
+     "k": "sc",
+     "top": 1,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 6,
+     "y": 6,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "SC-2",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": true,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 6,
+     "y": 6,
+     "t": 1000000
+    },
+    {
+     "k": "sc",
+     "top": 2,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 6,
+     "y": 6,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "SC-2.5",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": true,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 6,
+     "y": 6,
+     "t": 1000000
+    },
+    {
+     "k": "sc",
+     "top": 2.5,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "SC-3",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": true,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 6,
+     "y": 6,
+     "t": 1000000
+    },
+    {
+     "k": "sc",
+     "top": 3,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "SC--3",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": true,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 6,
+     "y": 6,
+     "t": 1000000
+    },
+    {
+     "k": "sc",
+     "top": -3,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "SC-500",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": true,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 6,
+     "y": 6,
+     "t": 1000000
+    },
+    {
+     "k": "sc",
+     "top": 500,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "SC-NO-ROOT",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 6,
+     "y": 6,
+     "t": 1000000
+    },
+    {
+     "k": "sc",
+     "top": 500,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 6,
+     "y": 6,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "SC-ROOT-OFF-MID",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": true,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 6,
+     "y": 6,
+     "t": 1000000
+    },
+    {
+     "k": "sr",
+     "on": false,
+     "t": 1000010
+    },
+    {
+     "k": "sc",
+     "top": 500,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "SC-ROOT-ON-MID",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 6,
+     "y": 6,
+     "t": 1000000
+    },
+    {
+     "k": "sr",
+     "on": true,
+     "t": 1000010
+    },
+    {
+     "k": "sc",
+     "top": 500,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 6,
+     "y": 6,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "SC-BEFORE-PRESS",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": true,
+   "steps": [
+    {
+     "k": "sc",
+     "top": 300,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 6,
+     "y": 6,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 6,
+     "y": 6,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "SC-THEN-CANCEL",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": true,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 6,
+     "y": 6,
+     "t": 1000000
+    },
+    {
+     "k": "pc",
+     "t": 1000010
+    },
+    {
+     "k": "sc",
+     "top": 500,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "SC-TOUCH",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": true,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 6,
+     "y": 6,
+     "t": 1000000
+    },
+    {
+     "k": "sc",
+     "top": 500,
+     "t": 1000020
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 6,
+     "y": 6,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "CN-pc",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 3
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000030
+    },
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000090
+    },
+    {
+     "k": "pc",
+     "t": 1000110
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000140
+    },
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000200
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000230
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000030
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000230
+    }
+   ]
+  },
+  {
+   "id": "CN-lpc",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 3
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000030
+    },
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000090
+    },
+    {
+     "k": "lpc",
+     "t": 1000110
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000140
+    },
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000200
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000230
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000030
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000230
+    }
+   ]
+  },
+  {
+   "id": "CN-tc",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 3
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000030
+    },
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000090
+    },
+    {
+     "k": "tc",
+     "t": 1000110
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000140
+    },
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000200
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000230
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000030
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000140
+    },
+    {
+     "c": "any",
+     "count": 3,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000230
+    },
+    {
+     "c": "taps",
+     "x": 9,
+     "y": 9,
+     "t": 1000230
+    }
+   ]
+  },
+  {
+   "id": "CN-vis",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 3
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000030
+    },
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000090
+    },
+    {
+     "k": "vis",
+     "t": 1000110
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000140
+    },
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000200
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000230
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000030
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000230
+    }
+   ]
+  },
+  {
+   "id": "CN-DOWN-NONPRIMARY",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "btn": 3,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "btn": 3,
+     "t": 1000060
+    },
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000180
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 9,
+     "y": 9,
+     "source": "pointer",
+     "t": 1000180
+    },
+    {
+     "c": "taps",
+     "x": 9,
+     "y": 9,
+     "t": 1000180
+    }
+   ]
+  },
+  {
+   "id": "CN-UP-NONPRIMARY",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "btn": 3,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "CN-MIDDLE",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 9,
+     "y": 9,
+     "btn": 2,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "btn": 2,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "CN-NO-PRESS-UP",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pu",
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "CN-NO-PRESS-TE",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "te",
+     "id": 1,
+     "x": 9,
+     "y": 9,
+     "t": 1000000
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "CN-IDLE-CANCEL",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pc",
+     "t": 1000000
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "CN-TC-IDLE",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tc",
+     "t": 1000000
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "IG-DOWN-prop",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "dis": "prop",
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "IG-UP-prop",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "dis": "prop",
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "IG-CLICK-prop",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 4,
+     "y": 4,
+     "dis": "prop",
+     "t": 1000140
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 4,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "IG-DOWN-aria",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "dis": "aria",
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "IG-UP-aria",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "dis": "aria",
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "IG-CLICK-aria",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 4,
+     "y": 4,
+     "dis": "aria",
+     "t": 1000140
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 4,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "IG-DOWN-matches",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "dis": "matches",
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "IG-UP-matches",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "dis": "matches",
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "IG-CLICK-matches",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    },
+    {
+     "k": "cl",
+     "x": 4,
+     "y": 4,
+     "dis": "matches",
+     "t": 1000140
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 4,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "IG-IGN-DOWN",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "ign": true,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "IG-IGN-UP",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "ign": true,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "IG-IGN-IGNOREDOWN",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "ign": true,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "IG-IGN-THROWS",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 4,
+     "y": 4,
+     "ign": "throws",
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 4,
+     "y": 4,
+     "ign": "throws",
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 4,
+     "y": 4,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "IG-TOUCH-DOWN",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 4,
+     "y": 4,
+     "dis": "aria",
+     "t": 1000000
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 4,
+     "y": 4,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MO-OUT-BACK",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pm",
+     "x": 400,
+     "y": 400,
+     "t": 1000040
+    },
+    {
+     "k": "pm",
+     "x": 450,
+     "y": 450,
+     "t": 1000080
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 20,
+     "y": 20,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MO-BEFORE-PRESS",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pm",
+     "x": 300,
+     "y": 300,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000020
+    },
+    {
+     "k": "pu",
+     "x": 20,
+     "y": 20,
+     "t": 1000080
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 20,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000080
+    },
+    {
+     "c": "taps",
+     "x": 20,
+     "y": 20,
+     "t": 1000080
+    }
+   ]
+  },
+  {
+   "id": "MO-ALONE",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pm",
+     "x": 300,
+     "y": 300,
+     "t": 1000030
+    },
+    {
+     "k": "pm",
+     "x": 400,
+     "y": 400,
+     "t": 1000060
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MO-EXIT-REENTER",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pm",
+     "x": 500,
+     "y": 20,
+     "t": 1000100
+    },
+    {
+     "k": "pm",
+     "x": 21,
+     "y": 20,
+     "t": 1000200
+    },
+    {
+     "k": "pu",
+     "x": 21,
+     "y": 20,
+     "t": 1000300
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 21,
+     "y": 20,
+     "source": "pointer",
+     "t": 1000300
+    },
+    {
+     "c": "taps",
+     "x": 21,
+     "y": 20,
+     "t": 1000300
+    }
+   ]
+  },
+  {
+   "id": "MO-HOLD-VS-MOVE",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 20,
+     "y": 20,
+     "t": 1000000
+    },
+    {
+     "k": "pm",
+     "x": 500,
+     "y": 500,
+     "t": 1002000
+    },
+    {
+     "k": "pu",
+     "x": 500,
+     "y": 500,
+     "t": 1002100
+    }
+   ],
+   "log": []
+  },
+  {
+   "id": "MX-2-1",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000000
+    }
+   ]
+  },
+  {
+   "id": "MX-2-2",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "taps",
+     "x": 15,
+     "y": 15,
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MX-2.7-2",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": "2.7"
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000120
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000120
+    }
+   ]
+  },
+  {
+   "id": "MX-2.7-3",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": "2.7"
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000120
+    },
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000240
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000240
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "any",
+     "count": 3,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000240
+    },
+    {
+     "c": "taps",
+     "x": 15,
+     "y": 15,
+     "t": 1000240
+    }
+   ]
+  },
+  {
+   "id": "MX-x-1",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": "x"
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "taps",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    }
+   ]
+  },
+  {
+   "id": "MX--3-1",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": -3
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "taps",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    }
+   ]
+  },
+  {
+   "id": "MX-0-1",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 0
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "taps",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    }
+   ]
+  },
+  {
+   "id": "MX-3-3",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 3
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000120
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000120
+    },
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000240
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000240
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000120
+    },
+    {
+     "c": "any",
+     "count": 3,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000240
+    },
+    {
+     "c": "taps",
+     "x": 15,
+     "y": 15,
+     "t": 1000240
+    }
+   ]
+  },
+  {
+   "id": "MX-BINDTAP-FORCES-1",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "maxTaps": 5
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000030
+    },
+    {
+     "k": "pd",
+     "x": 15,
+     "y": 15,
+     "t": 1000150
+    },
+    {
+     "k": "pu",
+     "x": 15,
+     "y": 15,
+     "t": 1000180
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000030
+    },
+    {
+     "c": "taps",
+     "x": 15,
+     "y": 15,
+     "t": 1000030
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 15,
+     "y": 15,
+     "source": "pointer",
+     "t": 1000180
+    },
+    {
+     "c": "taps",
+     "x": 15,
+     "y": 15,
+     "t": 1000180
+    }
+   ]
+  },
+  {
+   "id": "PD-false-touch-true",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "preventDefault": false
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 31,
+     "y": 31,
+     "dev": "touch",
+     "cancel": true,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 31,
+     "y": 31,
+     "dev": "touch",
+     "cancel": true,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000060
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 31,
+     "y": 31,
+     "source": "touch",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 31,
+     "y": 31,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "PD-false-touch-false",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "preventDefault": false
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 31,
+     "y": 31,
+     "dev": "touch",
+     "cancel": false,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 31,
+     "y": 31,
+     "dev": "touch",
+     "cancel": false,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 31,
+     "y": 31,
+     "source": "touch",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 31,
+     "y": 31,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "PD-false-pen-true",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "preventDefault": false
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 31,
+     "y": 31,
+     "dev": "pen",
+     "cancel": true,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 31,
+     "y": 31,
+     "dev": "pen",
+     "cancel": true,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000060
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 31,
+     "y": 31,
+     "source": "pen",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 31,
+     "y": 31,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "PD-false-mouse-true",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "preventDefault": false
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 31,
+     "y": 31,
+     "dev": "mouse",
+     "cancel": true,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 31,
+     "y": 31,
+     "dev": "mouse",
+     "cancel": true,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 31,
+     "y": 31,
+     "source": "mouse",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 31,
+     "y": 31,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "PD-false-null-true",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "preventDefault": false
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 31,
+     "y": 31,
+     "dev": null,
+     "cancel": true,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 31,
+     "y": 31,
+     "dev": null,
+     "cancel": true,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 31,
+     "y": 31,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 31,
+     "y": 31,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "PD-true-mouse-true",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "preventDefault": true
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 31,
+     "y": 31,
+     "dev": "mouse",
+     "cancel": true,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 31,
+     "y": 31,
+     "dev": "mouse",
+     "cancel": true,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000060
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 31,
+     "y": 31,
+     "source": "mouse",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 31,
+     "y": 31,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "PD-true-null-false",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "preventDefault": true
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 31,
+     "y": 31,
+     "dev": null,
+     "cancel": false,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 31,
+     "y": 31,
+     "dev": null,
+     "cancel": false,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 31,
+     "y": 31,
+     "source": "pointer",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 31,
+     "y": 31,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "PD-true-touch-true",
+   "mode": "pointer",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "preventDefault": true
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 31,
+     "y": 31,
+     "dev": "touch",
+     "cancel": true,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 31,
+     "y": 31,
+     "dev": "touch",
+     "cancel": true,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000060
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 31,
+     "y": 31,
+     "source": "touch",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "x": 31,
+     "y": 31,
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "PD-TOUCHMODE",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap",
+    "opts": {
+     "preventDefault": false
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 31,
+     "y": 31,
+     "t": 1000000
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 31,
+     "y": 31,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "pd",
+     "t": 1000060
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 31,
+     "y": 31,
+     "source": "touch",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "PD-TOUCHMODE-UNCANCEL",
+   "mode": "touch",
+   "bind": {
+    "kind": "tap"
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "tb",
+     "id": 1,
+     "x": 31,
+     "y": 31,
+     "t": 1000000
+    },
+    {
+     "k": "te",
+     "id": 1,
+     "x": 31,
+     "y": 31,
+     "cancel": false,
+     "t": 1000060
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 31,
+     "y": 31,
+     "source": "touch",
+     "t": 1000060
+    },
+    {
+     "c": "taps",
+     "t": 1000060
+    }
+   ]
+  },
+  {
+   "id": "CH-4TAP",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 5,
+     "y": 5,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 5,
+     "y": 5,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 5,
+     "y": 5,
+     "t": 1000100
+    },
+    {
+     "k": "pu",
+     "x": 5,
+     "y": 5,
+     "t": 1000100
+    },
+    {
+     "k": "pd",
+     "x": 5,
+     "y": 5,
+     "t": 1000200
+    },
+    {
+     "k": "pu",
+     "x": 5,
+     "y": 5,
+     "t": 1000200
+    },
+    {
+     "k": "pd",
+     "x": 5,
+     "y": 5,
+     "t": 1000300
+    },
+    {
+     "k": "pu",
+     "x": 5,
+     "y": 5,
+     "t": 1000300
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 5,
+     "y": 5,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 5,
+     "y": 5,
+     "source": "pointer",
+     "t": 1000100
+    },
+    {
+     "c": "taps",
+     "x": 5,
+     "y": 5,
+     "t": 1000100
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 5,
+     "y": 5,
+     "source": "pointer",
+     "t": 1000200
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 5,
+     "y": 5,
+     "source": "pointer",
+     "t": 1000300
+    },
+    {
+     "c": "taps",
+     "x": 5,
+     "y": 5,
+     "t": 1000300
+    }
+   ]
+  },
+  {
+   "id": "CH-HOLE",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 5,
+     "y": 5,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 5,
+     "y": 5,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 5,
+     "y": 5,
+     "t": 1000600
+    },
+    {
+     "k": "pu",
+     "x": 5,
+     "y": 5,
+     "t": 1000600
+    },
+    {
+     "k": "pd",
+     "x": 5,
+     "y": 5,
+     "t": 1000700
+    },
+    {
+     "k": "pu",
+     "x": 5,
+     "y": 5,
+     "t": 1000700
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 5,
+     "y": 5,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 5,
+     "y": 5,
+     "source": "pointer",
+     "t": 1000600
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 5,
+     "y": 5,
+     "source": "pointer",
+     "t": 1000700
+    },
+    {
+     "c": "taps",
+     "x": 5,
+     "y": 5,
+     "t": 1000700
+    }
+   ]
+  },
+  {
+   "id": "CH-FAR-NEAR",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    80,
+    60
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 5,
+     "y": 5,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 5,
+     "y": 5,
+     "t": 1000000
+    },
+    {
+     "k": "pd",
+     "x": 400,
+     "y": 5,
+     "t": 1000100
+    },
+    {
+     "k": "pu",
+     "x": 400,
+     "y": 5,
+     "t": 1000100
+    },
+    {
+     "k": "pd",
+     "x": 400,
+     "y": 5,
+     "t": 1000200
+    },
+    {
+     "k": "pu",
+     "x": 400,
+     "y": 5,
+     "t": 1000200
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 5,
+     "y": 5,
+     "source": "pointer",
+     "t": 1000000
+    },
+    {
+     "c": "any",
+     "count": 1,
+     "x": 400,
+     "y": 5,
+     "source": "pointer",
+     "t": 1000100
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 400,
+     "y": 5,
+     "source": "pointer",
+     "t": 1000200
+    },
+    {
+     "c": "taps",
+     "x": 400,
+     "y": 5,
+     "t": 1000200
+    }
+   ]
+  },
+  {
+   "id": "CH-BAD-THEN-GOOD",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "x": 5,
+     "y": 5,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "x": 400,
+     "y": 400,
+     "t": 1000060
+    },
+    {
+     "k": "pd",
+     "x": 5,
+     "y": 5,
+     "t": 1000140
+    },
+    {
+     "k": "pu",
+     "x": 5,
+     "y": 5,
+     "t": 1000180
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 5,
+     "y": 5,
+     "source": "pointer",
+     "t": 1000180
+    }
+   ]
+  },
+  {
+   "id": "CH-COORDS-NaN",
+   "mode": "pointer",
+   "bind": {
+    "kind": "attach",
+    "opts": {
+     "maxTaps": 2
+    }
+   },
+   "rect": [
+    0,
+    0
+   ],
+   "scrollRoot": false,
+   "steps": [
+    {
+     "k": "pd",
+     "y": 7,
+     "t": 1000000
+    },
+    {
+     "k": "pu",
+     "y": 7,
+     "t": 1000040
+    },
+    {
+     "k": "pd",
+     "x": 5,
+     "t": 1000100
+    },
+    {
+     "k": "pu",
+     "x": 5,
+     "t": 1000140
+    }
+   ],
+   "log": [
+    {
+     "c": "any",
+     "count": 1,
+     "x": 0,
+     "y": 7,
+     "source": "pointer",
+     "t": 1000040
+    },
+    {
+     "c": "any",
+     "count": 2,
+     "x": 5,
+     "y": 0,
+     "source": "pointer",
+     "t": 1000140
+    },
+    {
+     "c": "taps",
+     "x": 5,
+     "t": 1000140
+    }
+   ]
+  }
+ ]
+}

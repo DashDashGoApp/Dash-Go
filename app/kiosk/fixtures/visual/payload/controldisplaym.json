@@ -1,0 +1,60 @@
+{
+ "_comment": "SYNTHETIC payload for the F22e 'Event maps & cache' card capture: invented cache counters and a fictional map provider; no coordinate, tile or place data. Fictional names only.",
+ "state": "display",
+ "sec": "mapcache",
+ "lock": {
+  "enabled": false,
+  "available": true,
+  "timeout": "session",
+  "timeoutLabel": "Until idle",
+  "lockoutRemaining": 0,
+  "options": []
+ },
+ "status": {
+  "wifi": { "ssid": "SampleNet", "signal": 71, "ip": "203.0.113.7" },
+  "profile": "balanced",
+  "profileLabel": "Balanced",
+  "temp_c": 48.4,
+  "mem_avail_mb": 1830,
+  "disk_free_mb": 4096,
+  "hostname": "sample-kiosk",
+  "freq_mhz": 1500,
+  "load": 0.42,
+  "swap_used_mb": 12,
+  "throttled": "0x0",
+  "uptime": "3 days",
+  "fontsPresent": true
+ },
+ "doctor": { "exists": false },
+ "maps": {
+  "provider": {
+   "primary": "sample",
+   "primaryLabel": "Sample Maps",
+   "lastError": "",
+   "providers": [
+    { "name": "sample", "label": "Sample Maps", "styles": ["standard", "hybrid"], "lastError": "" },
+    { "name": "backup", "label": "Backup Tiles", "styles": [], "lastError": "" }
+   ]
+  },
+  "prewarm": {
+   "running": false,
+   "lastEnd": 1796999000,
+   "lastResult": { "locationsConsidered": 6, "rendered": 4, "alreadyCached": 2, "failed": 0 }
+  },
+  "imageCount": 12,
+  "imageMaxFiles": 240,
+  "imageBytes": 2097152,
+  "imageMaxBytes": 268435456,
+  "oldestImage": 1796990000,
+  "imageLocationCount": 4,
+  "imageMaxLocations": 400,
+  "imageStyleCounts": { "standard": 8, "hybrid": 4 },
+  "tileCount": 318,
+  "tileMaxFiles": 4000,
+  "tileBytes": 5242880,
+  "tileMaxBytes": 268435456,
+  "oldestTile": 1796980000,
+  "newestTile": 1796998000,
+  "geocodeCount": 3
+ }
+}

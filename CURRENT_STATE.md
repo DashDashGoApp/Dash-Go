@@ -2,32 +2,44 @@
 
 **Dash-Go** is pronounced **“Dash Dash Go.”**
 
-## Current stable release candidate
+## Current release candidate
 
-- **Version:** `1.5.25`
+- **Version:** `2.0.0` (`app/VERSION`, `app/release/release.json`, `app/release/source-features.json`, and the browser cache busters carry `2.0.0`)
 - **Track:** stable
-- **Promotion basis:** a validated `1.5.25` source handoff. Stable promotion synchronizes release identity, public documentation, cache busters, the source-feature contract, and one consolidated stable changelog section.
-- **Primary scope:** software-render kiosk performance — the once-per-second clock tick no longer repaints the dashboard (re-anchored tick timing, unchanged-glyph skip, layout- and paint-contained clock box); recurring UI work (minute-level health and night-dim cycles, the sidebar scroll-edge fade) writes only on change and no longer re-rasters the page; the message fade and swap share the tick's present, with the fade stepped to a one-shot present-budget probe so a fast present budget never costs more work; press feedback and popup shadows drop their software filter and large-blur costs on the Lite profile; and the Google sign-in QR is shown in the same present it is armed, via a long-polled display endpoint, instead of the next 5 s sweep. The memory snapshot also reports swap activity.
-- **Required release proof:** Dash-Go Local Builder must use Go 1.26.11, extract and validate this exact repository-ready stable source handoff, prove the 63-feature source contract and focused JSON v2 lane, run `go mod tidy -diff`, `go mod verify`, vet, tests, Linux race coverage, all browser and Chromium layout gates, regenerate and verify minified JavaScript and CSS bundles, build all five Linux targets reproducibly, derive the binary-linked SPDX inventory, and pass installer, package, checksum, catalog, and final-archive validation before publication.
-- **Physical stable proof:** on the Pi kiosk, verify the four boring numbers (server RSS, WebKit RSS, zram used, server CPU time) show no regression, that the kiosk log records the WebKitGTK release, and that the update path installs cleanly with a clean server stop.
-- **Compatibility:** existing settings, calendars, private-calendar mappings, provider configuration and keys, local apps, display schedules, four-digit PINs, and the repository-ready source workflow remain compatible. No user-visible feature or persistent data is removed.
-- **Current release boundary:** this is a stable source handoff. It is not a deployable or published release until the local Windows/WSL Builder completes the pinned-toolchain, generated-asset, browser, package, architecture, catalog, checksum, SBOM, and final-ZIP gates.
+- **Promotion basis:** a validated `2.0.0` source handoff. Stable promotion synchronizes release identity, public documentation, cache busters, the source-feature contract, and one consolidated stable changelog section.
+- **Primary scope:** the display runtime. The browser kiosk (surf/WebKitGTK) is replaced by the native `dashgo-kiosk` binary, which paints the same interface as 1.5.26, apart from the deliberate changes listed in `app/kiosk/docs/Dash-Go_2.0.0_Quirks.md`, from the unchanged Go server’s HTTP/JSON and SSE. The web runtime stays installed as the fallback. The interactive map moves from the Google Maps embed to the server-proxied OpenStreetMap tile layer. A hang watchdog and a three-failure-in-24-hours rule hand the display to the web runtime instead of leaving a frozen screen; Doctor, the post-update verifier, and the updater now read the native kiosk’s state. The deliberate differences and known gaps are in `app/kiosk/docs/Dash-Go_2.0.0_Quirks.md`; the device performance comparison is in `app/kiosk/docs/Dash-Go_2.0.0_P20_Native_vs_P05.md`.
+- **Measured device result:** on the Pi Zero 2 W reference device at 1080p with the automatically detected low-memory runtime, the native kiosk uses about half the CPU of the 1.5.26 display, holds about half its display memory, and removes the display’s swap use. The measured numbers and the method are in `app/kiosk/docs/Dash-Go_2.0.0_P20_Native_vs_P05.md`. A 24-hour clean-boot run is not part of this release (owner decision); that document records what such a run would add.
+- **Required release proof:** Dash-Go Local Builder must use the pinned Go toolchain, extract and validate this exact repository-ready source handoff, prove the source-feature contract and focused JSON v2 lane, run `go mod tidy -diff`, `go mod verify`, vet, tests, Linux race coverage, all browser and Chromium layout gates, regenerate and verify minified JavaScript and CSS bundles, build all five Linux targets plus the native kiosk binary for each target architecture and its paint tables, derive the binary-linked SPDX inventory, and pass installer, package, checksum, catalog, and final-archive validation before publication.
+- **Physical stable proof:** on the Pi kiosk, verify the display runtime is native and stays native across a reboot and an update, that the four boring numbers (server RSS, display RSS, zram used, server CPU time) show no regression, and that the fallback, the watchdog, and the update path behave as documented.
+- **Compatibility:** existing settings, calendars, private-calendar mappings, provider configuration and keys, local apps, display schedules, four-digit PINs, and the repository-ready source workflow remain compatible. A 1.5.x device upgrades in place; settings, calendars, and app data are preserved, and the message rotation state, message category preferences, and disabled weather sources are imported once from the old browser store.
+- **Release size:** the bundle now carries the native kiosk for every supported architecture and its paint tables, so it is larger than 1.5.26’s. The installer’s free-space floor is twice the payload plus 64 MB.
+- **Current release boundary:** this is a stable source handoff. It is not a deployable or published release until the local Builder completes the pinned-toolchain, generated-asset, browser, package, architecture, catalog, checksum, SBOM, and final-ZIP gates.
 
 ## Current published stable release
 
-- **Version:** `1.5.24`
+- **Version:** `1.5.26`
 - **Track:** stable
 - **Minimum upgrade version:** `1.4.0`
-- **Status:** remains the published stable release until the validated 1.5.25 Builder output is published and verified.
+- **Status:** the published stable release, and the upgrade source for 2.0.0.
 - **Official distribution model:** the [Dash-Go GitHub repository](https://github.com/DashDashGoApp/Dash-Go) and immutable GitHub Releases.
 - **Release asset contract:** each published release provides a versioned installation bundle, public source archive, SPDX SBOM, and `SHA256SUMS`.
+
+## 2.0.0 release scope
+
+- **Native kiosk:** `dashgo-kiosk` replaces the surf/WebKitGTK display. Same layout, popups, apps, Dashboard Control cards, theme, and fonts as 1.5.26, held to per-scene pixel and geometry gates against WebKitGTK captures (`app/kiosk/tests/`; the captures stay in the maintainer's tree, so those gates compile out of the published source); deliberate differences are listed in `app/kiosk/docs/Dash-Go_2.0.0_Quirks.md`.
+- **Runtime selection:** `DASH_KIOSK_RUNTIME`, then `kioskRuntime` in `config/config.local.js`, then `auto` — native when the binary and its paint tables are present, web otherwise. A fresh 2.0.0 install and a 1.5.x upgrade both resolve to native.
+- **Fallback and watchdog:** one strike counter for start failures, crashes, and watchdog hangs, three inside 24 hours for the same binary → web display, remembered across reboots; a new binary retries native. A 5 s heartbeat with a 20 s grace and a 20 s staleness limit bounds a frozen frame loop to about 25 s worst-case detection.
+- **Machine-readable runtime state:** `cache/kiosk-runtime-status.json`, read by Doctor, the installer’s display recycle, and the post-update verifier. The nightly surf restart is emitted only on the web runtime.
+- **Maps:** the interactive map is the native OSM slippy map on `/api/map/tile`; the Google embed is gone from the native path, and the OpenStreetMap attribution is drawn on the stage.
+- **Payload contract:** a 2.x release manifest must declare `"kioskRuntime": "native"` and name `bin/dashgo-kiosk`, a per-architecture kiosk binary, `kiosk-data/themes/basic_palette.json`, and `kiosk-data/visual/styles_<W>x<H>.json`. The installer refuses a 2.x bundle that does not.
+- **Upgrade and rollback:** the payload may add paths; a rollback removes paths that did not exist before, so a 1.5.x rollback deletes the kiosk binary and its paint tables and restores the 1.5.26 launcher and web bundle. Imported native state under `$XDG_CACHE_HOME/dashgo` is inert to 1.5.x and is not re-imported.
 
 ## 1.5.25 stable scope
 
 - **Clock tick:** timing re-anchors to the wall-clock second boundary every tick, unchanged glyphs are never rewritten, and the clock box is layout- and paint-contained with a fixed-width seconds cell, so each tick repaints the clock area only.
 - **Recurring work:** the minute-level health and night-dim cycle leaves the footer pill and page transform untouched when nothing changed, and the sidebar scroll-edge fade uses a static gradient overlay instead of a re-rasterizing mask.
-- **Message fade:** on the Lite profile the fade advances in steps sized by a one-shot present-budget probe, the text swap lands on the next clock tick, and the fade window stays inside one second — the same work as before at a fast present budget, never more.
-- **Press and shadow cost:** radar, weather, and button presses use plain opacity instead of software brightness filters, and the popup sheet, radar canvas, and sign-in panel drop their large soft shadows on the Lite profile.
+- **Message fade:** on a Pi Zero-class device the fade advances in steps sized by a one-shot present-budget probe, the text swap lands on the next clock tick, and the fade window stays inside one second — the same work as before at a fast present budget, never more.
+- **Press and shadow cost:** radar, weather, and button presses use plain opacity instead of software brightness filters, and the popup sheet, radar canvas, and sign-in panel drop their large soft shadows on Pi Zero-class devices.
 - **Sign-in:** the dashboard long-polls the display endpoint until a display arms, so the kiosk shows the Google QR in the same present setup is started from the phone terminal.
 - **Observability:** the Control memory snapshot reports pswpin/pswpout activity over a 2 s window, and the kiosk log records the WebKitGTK release it launched with.
 
@@ -75,8 +87,8 @@
 ## Recommended operating model
 
 - **Fresh base:** Raspberry Pi OS Lite written with Raspberry Pi Imager, with hostname, normal user, localisation, network, and SSH configured before first boot.
-- **Runtime:** the Go dashboard control server listens on loopback and Surf/WebKit displays the kiosk interface.
-- **Primary reliability target:** Raspberry Pi Zero 2 W using the Lite profile.
+- **Runtime:** the Go dashboard control server listens on loopback and the native `dashgo-kiosk` paints the interface; the web runtime (surf/WebKit) remains installed as the fallback.
+- **Primary reliability target:** Raspberry Pi Zero 2 W, which is detected automatically and runs the low-memory runtime (there is no profile to choose).
 - **Managed application tree:** `~/dashboard`.
 
 ## Product posture
@@ -91,15 +103,18 @@
 ## Operational guarantees
 
 - Installation and updates stage, validate, and atomically replace managed files while preserving user configuration, calendars, app data, secrets, and household history.
-- Normal updates restart the local service, confirm readiness, and return the kiosk to Dash-Go rather than the login screen.
+- Normal updates restart the local service, confirm readiness, and return the kiosk to Dash-Go rather than the login screen; the display process is recycled whichever runtime is active.
+- The display runtime fails closed. A native kiosk that cannot start, crashes three times in 24 hours, or stops answering its heartbeat hands the display to the web runtime, which serves the same interface from the same server and data.
 - Doctor and repair distinguish narrow application-file recovery from wider service, kiosk, scheduler, and package recovery.
-- Lite work remains bounded across memory, network activity, DOM lifecycle, background jobs, and browser recovery.
+- Lite work remains bounded across memory, network activity, DOM lifecycle, background jobs, and display recovery.
 - Visible **Check soon** notices remain reserved for actionable risk rather than expected post-update or normal background recovery behavior.
 
 ## Current implementation boundaries
 
 - `cmd/dashboard-control-server` owns process startup, route and CLI composition, lifecycle wiring, and release orchestration.
 - `internal/*` packages own their domain state, persistence, bounded services, locks, and domain-specific behavior.
+- `app/kiosk` owns the native kiosk: the X11 presenter and frame loop, the scene builder, the data client, the runtime state it records, and its per-scene fixtures and pixel gates.
+- `kiosk.sh` and `bin/dashboard-kiosk-lib.sh` own display-runtime selection and supervision — the native launch, the hang watchdog, the strike counter, and the web fallback — so the launcher, Doctor, and the cron writer cannot disagree about which runtime is active.
 - `internal/release` owns GitHub release version parsing, track selection, public-asset validation, and release metadata resolution.
 - Internal packages do not import `package main`, and cross-domain coordination uses narrow ports or callbacks instead of a whole-application dependency.
 - Browser source order is manifest-owned; browser bundles and compiled binaries are generated by the local release builder rather than hand-edited source.
@@ -112,6 +127,6 @@
 - `PRIVACY.md` documents local storage, optional network sharing, backups, and administrator responsibilities.
 - `THIRD_PARTY_NOTICES.md` records distributed third-party software and asset notices.
 - `AI.md` contains durable assistant guidance only and is intentionally excluded from source handoffs and release assets.
-- The local Windows/WSL release builder remains authoritative for generated assets, compiled binaries, package validation, checksums, SPDX SBOM generation, and GitHub Release asset preparation.
+- The local release builder remains authoritative for generated assets, compiled binaries, package validation, checksums, SPDX SBOM generation, and GitHub Release asset preparation.
 
 This file is an immediate operating snapshot. Do not add beta journals, completed project history, detailed test logs, or prior-release issue lists here.

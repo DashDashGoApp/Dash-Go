@@ -1,0 +1,11 @@
+# Static musl builds with rust-lld only (no zig/gcc). Holds while the crate graph has no C (plan §0.8).
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+[target.arm-unknown-linux-musleabihf]
+linker = "rust-lld"
+[target.armv7-unknown-linux-musleabihf]
+linker = "rust-lld"
+[target.i686-unknown-linux-musl]
+linker = "rust-lld"
+[target.x86_64-unknown-linux-musl]
+linker = "rust-lld"

@@ -232,7 +232,7 @@ need "$GOHEALTH" "displaySleepState" "display-sleep-aware data health"
 need "$HEALTH" "staleSleepGrace" "browser display-sleep stale grace"
 need "$RADAR" "function radarNextFrame" "first-paint layout settle"
 need "$RADAR" "function radarStageReady" "transitional radar stage guard"
-need "$GOHEALTH" 'case "pending", "running", "recovering":' "silent post-update in-progress state"
+need "$GOHEALTH" 'case "pending", "running", "recovering", "success", "recovered", "no-update":' "silent post-update in-progress/success state (P6: state is authoritative; stale legacy level must not survive)"
 need "$HEALTH" 'dev==="failing"||dev==="degraded"' "actionable-only device pill states"
 need "$HEALTH" "Math.max(10,wxMin*2,calMin*2)" "cadence-aware first-boot stale grace"
 need "$WEATHER_DOMAIN/radar_config.go" '.dashboard-radar.env' 'private radar env reader'

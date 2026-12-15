@@ -14,6 +14,7 @@ const decorArt=
   read("ui/js/calendar-decor-art-seasonal.js")+"\n"+
   read("ui/js/calendar-decor-art-observances.js");
 const settings=read("ui/js/settings-runtime.js");
+const messagesFit=read("ui/js/messages-fit.js");
 
 function functionBody(source,name){
   const start=source.indexOf(`function ${name}(`);
@@ -28,6 +29,10 @@ function functionBody(source,name){
 }
 
 const themeBody=functionBody(runtime,"applyTheme");
+// settings-runtime.js's top-level `data-litefade` sync calls liteMessageFadeMode(), which
+// messages-fit.js declares EARLIER in the bundle (bundle.manifest.json order). Hoist just that
+// declaration so this subset keeps the production bundle's ordering.
+const fadeMode=functionBody(messagesFit,"liteMessageFadeMode");
 assert.ok(runtime.includes("function dashboardRuntimeSettings"),"early runtime settings bridge is present");
 assert.ok(settings.includes("function syncDashboardRuntimeSettings"),"settings bridge stays synchronized");
 assert.ok(seasonal.includes("function scheduleSeasonalDecorReconcile"),"decor reconciliation is deferred");
@@ -63,7 +68,7 @@ const context=vm.createContext({
 // call executes while the later lexical SETTINGS declaration is still in TDZ.
 // This must complete without touching that binding; deferred decor work runs
 // only after settings initializes and mirrors itself to window.
-assert.doesNotThrow(()=>vm.runInContext(`${runtime}\n${decorArt}\n${seasonal}\n${settings}\nglobalThis.__themeBoot={theme:CURRENT_THEME,settings:window.DASHGO_RUNTIME_SETTINGS};`,context),"bundle startup must survive early theme application");
+assert.doesNotThrow(()=>vm.runInContext(`${runtime}\n${decorArt}\n${seasonal}\n${fadeMode}\n${settings}\nglobalThis.__themeBoot={theme:CURRENT_THEME,settings:window.DASHGO_RUNTIME_SETTINGS};`,context),"bundle startup must survive early theme application");
 while(frames.length)frames.shift()();
 assert.equal(context.__themeBoot.theme,"paper","config-local theme applies during startup");
 assert.equal(context.__themeBoot.settings.seasonalDecor,"off","settings bridge is available after initialization");

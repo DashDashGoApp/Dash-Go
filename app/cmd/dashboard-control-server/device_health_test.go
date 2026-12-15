@@ -125,6 +125,47 @@ func TestDeviceHealthPendingPostUpdateIsSilent(t *testing.T) {
 	}
 }
 
+// Soak 2026-12-08 (P6): the device marker carried state:"success" (the Nov 16 update
+// PASSED) with a stale legacy level:"recovering" from an older writer. `state` is
+// authoritative for this marker; the fact must be ok, not a standing non-ok the
+// sampler flags every tick.
+func TestDeviceHealthStaleRecoveringLevelOnSuccessfulPostUpdateIsOk(t *testing.T) {
+	dash := t.TempDir()
+	a := &app{dash: dash, cacheDir: filepath.Join(dash, "cache"), configDir: filepath.Join(dash, "config")}
+	a.ensureDirs()
+	if err := fileio.WriteJSON(filepath.Join(a.cacheDir, "post-update-verify.json"), map[string]any{"state": "success", "level": "recovering", "reason": nil}); err != nil {
+		t.Fatal(err)
+	}
+	h := a.deviceHealth()
+	facts := h["facts"].([]healthFact)
+	for _, f := range facts {
+		if f.Name == "postUpdate" {
+			if f.Level != "ok" {
+				t.Fatalf("postUpdate fact level=%q, want ok (state:success is authoritative over a stale legacy level)", f.Level)
+			}
+			return
+		}
+	}
+	t.Fatal("postUpdate fact missing")
+}
+
+// Terminal update states must stay silent too (update-runner treats no-update as
+// terminal; health-guard writes recovered).
+func TestDeviceHealthTerminalPostUpdateStatesAreOk(t *testing.T) {
+	for _, state := range []string{"success", "recovered", "no-update"} {
+		dash := t.TempDir()
+		a := &app{dash: dash, cacheDir: filepath.Join(dash, "cache"), configDir: filepath.Join(dash, "config")}
+		a.ensureDirs()
+		if err := fileio.WriteJSON(filepath.Join(a.cacheDir, "post-update-verify.json"), map[string]any{"state": state, "reason": nil}); err != nil {
+			t.Fatal(err)
+		}
+		h := a.deviceHealth()
+		if got := h["device"]; got != "ok" {
+			t.Fatalf("state %q made device %q, want ok; health=%#v", state, got, h)
+		}
+	}
+}
+
 func TestDeviceHealthConfirmedClockOverridesStaleMarker(t *testing.T) {
 	dash := t.TempDir()
 	a := &app{dash: dash, cacheDir: filepath.Join(dash, "cache"), configDir: filepath.Join(dash, "config"), settingsFile: filepath.Join(dash, "config", "settings.json")}

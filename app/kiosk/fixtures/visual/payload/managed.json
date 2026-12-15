@@ -1,0 +1,19 @@
+{
+  "event": {
+    "title": "Payday",
+    "start": [
+      2026,
+      10,
+      19,
+      9,
+      0
+    ],
+    "managedSchedule": {
+      "ruleId": "payday-2026",
+      "nominalDate": "2026-11-17",
+      "actualDate": "2026-11-18",
+      "reason": "Bank holiday",
+      "type": "payday"
+    }
+  }
+}

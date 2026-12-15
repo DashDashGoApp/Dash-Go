@@ -1,0 +1,15 @@
+{
+ "_comment": "SYNTHETIC payload for T3-V3 crop 6b (on-screen keyboard on a synthetic text field).",
+ "pin": [
+  2026,
+  10,
+  19,
+  12,
+  34,
+  56
+ ],
+ "field": {
+  "value": "Synthetic Field Text",
+  "placeholder": "Synthetic placeholder"
+ }
+}

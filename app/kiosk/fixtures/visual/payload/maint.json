@@ -1,0 +1,30 @@
+{
+  "state": {
+    "tasks": [
+      {"id":"mt_a1","title":"Replace HVAC filter","note":"16x25x1 pleated","cadence":{"unit":"months","every":3},
+       "nextDueOn":"2026-11-02","lastCompletedOn":"2026-08-02","calendarEnabled":true,"state":"active",
+       "responsiblePersonId":"p_ari","responsiblePersonNameSnapshot":"Ari Voss"},
+      {"id":"mt_a2","title":"Descale the kettle","note":"","cadence":{"unit":"weeks","every":2},
+       "nextDueOn":"2026-11-19","calendarEnabled":true,"state":"active",
+       "responsiblePersonId":"","responsiblePersonNameSnapshot":""},
+      {"id":"mt_a3","title":"Rotate the mattress","note":"","cadence":{"unit":"months","every":6},
+       "nextDueOn":"2026-12-01","calendarEnabled":false,"state":"active",
+       "responsiblePersonId":"p_bea","responsiblePersonNameSnapshot":"Bea Lindqvist"},
+      {"id":"mt_a4","title":"Service the boiler","note":"Annual check","cadence":{"unit":"years","every":1},
+       "nextDueOn":"2027-03-10","calendarEnabled":true,"state":"active",
+       "responsiblePersonId":"","responsiblePersonNameSnapshot":""},
+      {"id":"mt_a5","title":"Old filter order","note":"","cadence":{"unit":"months","every":12},
+       "nextDueOn":"2026-04-01","archivedAt":"2026-05-02T10:00:00Z","state":"archived",
+       "responsiblePersonId":"p_ari","responsiblePersonNameSnapshot":"Ari Voss"}
+    ],
+    "history": [
+      {"occurredOn":"2026-08-02","taskId":"mt_a1","action":"completed","responsiblePersonNameSnapshot":"Ari Voss"}
+    ],
+    "settings": {"dueSoonDays": 30, "defaultCalendarEnabled": true, "calendarOutputEnabled": true}
+  },
+  "summary": {"counts": {"overdue":1,"today":1,"soon":1,"later":1}, "today":"2026-11-19","dueSoonDays":30},
+  "people": [
+    {"id":"p_ari","name":"Ari Voss","state":"active"},
+    {"id":"p_bea","name":"Bea Lindqvist","state":"active"}
+  ]
+}

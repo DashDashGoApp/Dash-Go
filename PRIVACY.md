@@ -10,7 +10,7 @@ This document describes the privacy behavior of an unmodified Dash-Go installati
 ## Privacy at a glance
 
 - The dashboard control server listens only on `127.0.0.1` by default.
-- The kiosk browser communicates with the local dashboard service on the same device.
+- The display — the native kiosk on 2.0.0, or the browser kiosk when it is the active runtime — communicates only with the local dashboard service on the same device. One exception: when interactive event maps are enabled, the browser kiosk's event map embeds Google Maps, so a device running the browser fallback loads that map from Google (see INTEGRATIONS.md). The native kiosk's maps come through the local server.
 - Dash-Go does not include a Dash-Go account system, cloud relay, advertising SDK, or analytics collection endpoint.
 - Household content remains on the device unless an administrator enables an optional external integration or manually exports, copies, or shares it.
 - Dash-Go updates are obtained from the official Dash-Go GitHub repository and GitHub Releases.

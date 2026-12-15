@@ -1,0 +1,16 @@
+{
+ "_comment": "SYNTHETIC payload for the alerttab witness (`alerttab`, DOCKED/tab mode). Same seeded ALERTS list and the real `renderAlerts()` painter as alertbar.json, with `alertsDocked:true` and `alertsDockedRank` at the alert's own rank — the `alertDisplayMode` docked branch (settings-alerts.js:76), which is what the HIDE button leaves on screen. One alert => the tab label is the singular 'ALERT'. All names are fictional (Sample County).",
+ "alerts": [
+  {
+   "event": "Severe Thunderstorm Warning",
+   "severity": "severe",
+   "area": "Sample County",
+   "headline": "Damaging wind gusts expected.",
+   "desc": "Move indoors and stay away from windows until the storm has passed.",
+   "instruction": "Shelter in an interior room on the lowest floor.",
+   "endsLocal": [2026, 10, 19, 17, 0]
+  }
+ ],
+ "docked": true,
+ "dockedRank": 3
+}

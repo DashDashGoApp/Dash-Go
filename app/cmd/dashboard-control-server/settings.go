@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -89,21 +88,6 @@ func (a *app) applyProfilePreset(name string) (map[string]any, error) {
 	}
 	return a.profilePayloadForSettings(values), nil
 }
-func (a *app) runApplyProfilePresetCLI(args []string) int {
-	if len(args) != 1 {
-		fmt.Fprintln(os.Stderr, "usage: dashboard-control-server --apply-profile-preset lite|balanced|enhanced")
-		return 2
-	}
-	payload, err := a.applyProfilePreset(args[0])
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		return 1
-	}
-	body, _ := json.Marshal(payload)
-	fmt.Println(string(body))
-	return 0
-}
-
 func (a *app) configString(key, def string) string { return a.settingsService().ConfigString(key, def) }
 func (a *app) currentTheme() string                { return a.settingsService().CurrentTheme() }
 func (a *app) themeList() []string                 { return a.settingsService().ThemeList() }

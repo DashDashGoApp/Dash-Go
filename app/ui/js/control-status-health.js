@@ -1,4 +1,16 @@
-function ago(t){ return t?fmtAge(Date.now()-t)+" ago":"never"; }
+// FX96 item 11 (2.0.0 native + this web runtime): ONE age string. `t` may arrive in SECONDS (the
+// Go server stamps `events.cache.json`'s `generatedAt` with `time.Now().Unix()`) or in ms
+// (`lastCalOK`/`BOOT_TS` are `Date.now()`), and 1.5.26 fed both into a ms subtraction — the epoch
+// mismatch behind `Cache 20756d ago`. `normalizeEpochMs` is the app's existing rule for exactly
+// that (display-health.js:21). The delta is floored at zero, so a stamp ahead of the clock can no
+// longer print a negative age (`-10776m` in the pinned captures).
+function ago(t){
+  const ms=Math.max(0,Number(t)||0);
+  const stamp=typeof normalizeEpochMs==="function"?normalizeEpochMs(ms):ms;
+  if(!stamp) return "never";
+  const age=Math.max(0,Date.now()-stamp);
+  return age<60000?"just now":fmtAge(age)+" ago";
+}
 function ctrlStatusGroup(title,items){
   const group=el("section","ctrlstatus-group");
   group.appendChild(el("div","ctrlstatus-group-title",title));
@@ -33,6 +45,10 @@ function renderCtrlStatus(st){
       ["IP address",wifi.ip||"—"],
     ]),
     ctrlStatusGroup("Device",[
+      // 2.0.0: the native Rust kiosk and the Surf/WebKit kiosk are two runtimes of one
+      // product, so name the display that is actually on the glass (and say so plainly
+      // when it is the web fallback after native kiosk failures).
+      ["Display",st.kioskLabel||"Not recorded yet",(st.kioskRuntime==="native"?"ok":(st.kioskFallback?"warn":"info"))],
       ["Performance profile",st.profileLabel||profileLabel(st.profile||CONFIG.profile)],
       ["CPU temp",st.temp_c!=null?st.temp_c.toFixed(1)+"°C":"—"],
       ["Available RAM",st.mem_avail_mb!=null?st.mem_avail_mb+" MB":"—"],
@@ -54,7 +70,7 @@ function renderCtrlStatus(st){
       ["Map images",(map.imageCount!=null?map.imageCount:"—")+" files · "+(map.imageLocationCount!=null?map.imageLocationCount:"—")+" locations"],
       ["Map prewarm",map.prewarm&&map.prewarm.running?"running":(map.prewarm&&map.prewarm.lastEnd?ago(map.prewarm.lastEnd*1000):"not yet")],
       ["Display fonts",st.fontsPresent===false?"missing · using fallbacks":"present"],
-      ["Page running",fmtAge(now-BOOT_TS)],
+      ["Page running",ago(BOOT_TS)],
     ]),
   );
 }
@@ -68,10 +84,11 @@ function ctrlHealthLevelRank(level){
 }
 function ctrlHealthAge(ts,warnMs,badMs){
   if(!ts) return {level:"bad", label:"never"};
-  const age=Date.now()-ts;
-  if(age>=badMs) return {level:"bad", label:fmtAge(age)+" ago"};
-  if(age>=warnMs) return {level:"warn", label:fmtAge(age)+" ago"};
-  return {level:"ok", label:fmtAge(age)+" ago"};
+  // FX96 item 11: the same one formatter (normalised epoch, floored) as every other age.
+  const age=Math.max(0,Date.now()-normalizeEpochMs(ts));
+  if(age>=badMs) return {level:"bad", label:ago(ts)};
+  if(age>=warnMs) return {level:"warn", label:ago(ts)};
+  return {level:"ok", label:ago(ts)};
 }
 function ctrlHealthPill(label,level,detail){
   const d=el("div","healthpill "+(level||"unknown"));

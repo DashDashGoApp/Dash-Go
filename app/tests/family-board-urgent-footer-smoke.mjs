@@ -51,7 +51,9 @@ assert.match(footerCss,/\.mode-alert/,"compact exclamation mode needs dedicated 
 assert.match(footerCss,/\.mode-message/,"wrapped message mode needs dedicated CSS");
 assert.match(footerCss,/white-space:nowrap/,"only compact metadata may stay on one line");
 assert.match(footerCss,/overflow-wrap:anywhere/,"urgent pinned text must wrap rather than ellipsis");
-assert.match(footerCss,/-webkit-line-clamp:4/,"desktop urgent message is bounded but can show multiple lines");
+// 1.5.21 raised the footer text size and bounded the desktop message at THREE lines (the native
+// kiosk's `layout/family_footer.rs` mirrors the same clamp); 4 was the pre-1.5.21 value.
+assert.match(footerCss,/-webkit-line-clamp:3/,"desktop urgent message is bounded but can show multiple lines");
 assert.match(footerCss,/-webkit-line-clamp:3/,"compact urgent message keeps a safe multi-line bound");
 assert.match(messageCss,/#stale/,"health warning remains in the dashboard message bar");
 assert.match(messageCss,/margin-left:auto/,"health warning keeps its independent right-side lane");

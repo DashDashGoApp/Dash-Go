@@ -194,7 +194,9 @@ func (a *app) httpServer(addr string) *http.Server {
 		}
 		base.ServeHTTP(w, r)
 	})
-	handler := a.dashboardSecurityHeaders(hostChecked)
+	// A panic in one handler must cost one response, never the server: recover
+	// inside the security headers so even the error response carries them.
+	handler := a.dashboardSecurityHeaders(a.recoverHandler(hostChecked))
 	srv := &http.Server{
 		Addr:              addr,
 		Handler:           handler,

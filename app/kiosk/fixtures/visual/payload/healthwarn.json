@@ -1,0 +1,54 @@
+{
+  "warnings": {
+    "durationDevice": [
+      {
+        "key": "storage",
+        "text": "Disk is nearly full",
+        "tier": "device",
+        "silenceable": true,
+        "ageMs": 0
+      }
+    ],
+    "durationData": [
+      {
+        "key": "weather",
+        "text": "weather updated 3h ago",
+        "tier": "data",
+        "silenceable": true,
+        "ageMs": 10800000
+      }
+    ],
+    "selection": [
+      {
+        "key": "storage",
+        "text": "Disk is nearly full",
+        "tier": "device",
+        "silenceable": true,
+        "ageMs": 0
+      },
+      {
+        "key": "clock",
+        "text": "clock updated 5h ago",
+        "tier": "device",
+        "silenceable": true,
+        "ageMs": 0
+      },
+      {
+        "key": "device",
+        "text": "Fan failure",
+        "tier": "device",
+        "silenceable": false,
+        "ageMs": 0
+      }
+    ],
+    "info": [
+      {
+        "key": "device",
+        "text": "Fan failure",
+        "tier": "device",
+        "silenceable": false,
+        "ageMs": 0
+      }
+    ]
+  }
+}

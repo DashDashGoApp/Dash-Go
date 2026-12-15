@@ -1,0 +1,232 @@
+{
+ "_comment": "F22i: synthetic Messages-page answers (/api/compliments, /api/temporary-messages, /api/scheduled-messages, /api/birthdays, /api/celebrations, /api/message-sources). Fictional names/places; no household data and no real-looking API key.",
+ "state": "overview",
+ "lock": {
+  "enabled": false,
+  "available": true,
+  "timeout": "session",
+  "timeoutLabel": "Until idle",
+  "lockoutRemaining": 0,
+  "options": []
+ },
+ "status": {
+  "wifi": {
+   "ssid": "SampleNet",
+   "signal": 71,
+   "ip": "10.0.0.9"
+  },
+  "profile": "balanced",
+  "profileLabel": "Balanced",
+  "temp_c": 48.4,
+  "mem_avail_mb": 1830,
+  "disk_free_mb": 4096,
+  "hostname": "sample-kiosk",
+  "freq_mhz": 1500,
+  "load": 0.42,
+  "swap_used_mb": 12,
+  "throttled": "0x0",
+  "uptime": "3 days",
+  "fontsPresent": true
+ },
+ "doctor": {
+  "exists": true,
+  "label": "Healthy",
+  "checkedAt": 1796999000,
+  "fixCount": 1,
+  "failCount": 0,
+  "warnCount": 2,
+  "issues": []
+ },
+ "msg": {
+  "compliments": {
+   "messages": [
+    {
+     "id": 1,
+     "text": "Remember to water the greenhouse seedlings.",
+     "origin": "custom",
+     "weight": 1
+    },
+    {
+     "id": 2,
+     "text": "The workshop shelf labels are printed.",
+     "origin": "custom",
+     "date": "11-28",
+     "weight": 25
+    },
+    {
+     "id": 3,
+     "text": "Bins go out tonight.",
+     "origin": "default",
+     "weight": 1
+    }
+   ],
+   "removedDefaults": [
+    "you are a gem."
+   ],
+   "defaultsCleared": false,
+   "defaultEdits": {},
+   "version": 4,
+   "defaultsSeeded": true
+  },
+  "temp": {
+   "items": [
+    {
+     "id": 7,
+     "text": "Dinner is at six, please set the table.",
+     "expiresAt": 1797010800000,
+     "weight": 500
+    },
+    {
+     "id": 8,
+     "text": "Frost warning overnight \u2014 cover the pots.",
+     "expiresAt": 1797032400000,
+     "weight": 100
+    }
+   ]
+  },
+  "sched": {
+   "items": [
+    {
+     "id": 4,
+     "text": "Recycling goes out tonight.",
+     "startDate": "2026-11-27",
+     "startTime": "18:00",
+     "endTime": "22:00",
+     "endDate": "",
+     "recurrence": "weekly",
+     "days": [
+      2
+     ],
+     "weight": 25
+    },
+    {
+     "id": 5,
+     "text": "Library books are due back.",
+     "startDate": "2026-11-01",
+     "startTime": "08:00",
+     "endTime": "20:00",
+     "endDate": "2026-12-01",
+     "recurrence": "monthly",
+     "days": [],
+     "weight": 100
+    }
+   ]
+  },
+  "birthdays": {
+   "items": [
+    {
+     "id": 1,
+     "name": "Sam Example",
+     "date": "04-12"
+    },
+    {
+     "id": 2,
+     "name": "Robin Example",
+     "date": "07-19"
+    }
+   ]
+  },
+  "celebrations": {
+   "items": [
+    {
+     "id": 1,
+     "label": "Founders Day",
+     "date": "06-01"
+    },
+    {
+     "id": 2,
+     "label": "Garden Party",
+     "date": "2027-05-01"
+    }
+   ]
+  },
+  "sources": {
+   "defs": [
+    {
+     "id": "jokes",
+     "label": "Jokes",
+     "providerLabels": [
+      "ExampleJokes"
+     ],
+     "keyEnv": []
+    },
+    {
+     "id": "quotes",
+     "label": "Quotes",
+     "providerLabels": [
+      "ExampleQuotes"
+     ],
+     "keyEnv": []
+    },
+    {
+     "id": "facts",
+     "label": "Facts",
+     "providerLabels": [
+      "ExampleFacts"
+     ],
+     "keyEnv": [
+      "EXAMPLE_FACTS_KEY"
+     ]
+    },
+    {
+     "id": "classics",
+     "label": "Classic quotes",
+     "providerLabels": [],
+     "nsfw": false
+    }
+   ],
+   "prefs": {
+    "enabled": [
+     "jokes",
+     "quotes"
+    ]
+   },
+   "cache": {
+    "items": [
+     {
+      "id": 9,
+      "text": "A sample pulled joke about a lighthouse.",
+      "source": "ExampleJokes",
+      "edited": false,
+      "weight": 1
+     },
+     {
+      "id": 10,
+      "text": "A sample pulled line about patience.",
+      "source": "ExampleQuotes",
+      "edited": true,
+      "weight": 5
+     }
+    ],
+    "sourceStatus": [
+     {
+      "id": "jokes",
+      "ok": true,
+      "servedByLabel": "ExampleJokes"
+     },
+     {
+      "id": "quotes",
+      "ok": false,
+      "errors": [
+       "timeout"
+      ],
+      "skipped": []
+     },
+     {
+      "id": "facts",
+      "ok": true,
+      "servedByLabel": "ExampleFacts",
+      "skipped": [
+       {
+        "env": "EXAMPLE_FACTS_KEY"
+       }
+      ],
+      "keyEnv": [
+       "EXAMPLE_FACTS_KEY"
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

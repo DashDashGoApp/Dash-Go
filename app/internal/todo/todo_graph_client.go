@@ -17,6 +17,16 @@ import (
 
 func todoGraphPathID(id string) string { return url.PathEscape(strings.TrimSpace(id)) }
 
+// todoGraphBaseURL is a package variable only so tests can point the client at
+// an in-process server; production always talks to Microsoft Graph.
+var todoGraphBaseURL = "https://graph.microsoft.com/v1.0"
+
+// todoGraphHTTPClient is the one client for every Graph call. A client per
+// request (it used to be built inside todoGraphResponse, twice per 401 retry)
+// discards the TLS session and the idle connection after every call, which is a
+// full handshake on the Pi for each sync step.
+var todoGraphHTTPClient = &http.Client{Timeout: 25 * time.Second}
+
 type todoGraphResponseMeta struct {
 	Status          int
 	RetryAfter      time.Duration
@@ -30,7 +40,7 @@ type todoGraphResponseMeta struct {
 func (a *Service) todoGraphRequest(ctx context.Context, method, endpoint string, body any, accessToken string) (*http.Request, error) {
 	urlText := endpoint
 	if !strings.HasPrefix(endpoint, "http") {
-		urlText = "https://graph.microsoft.com/v1.0" + endpoint
+		urlText = todoGraphBaseURL + endpoint
 	}
 	var reader io.Reader
 	if body != nil {
@@ -125,8 +135,7 @@ func (a *Service) todoGraphResponse(ctx context.Context, method, endpoint string
 		if err != nil {
 			return nil, todoGraphResponseMeta{}, err
 		}
-		client := &http.Client{Timeout: 25 * time.Second}
-		res, err := client.Do(request)
+		res, err := todoGraphHTTPClient.Do(request)
 		if err != nil {
 			return nil, todoGraphResponseMeta{}, err
 		}

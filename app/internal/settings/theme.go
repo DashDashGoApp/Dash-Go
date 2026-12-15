@@ -3,11 +3,11 @@ package settings
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
 
+	"github.com/DashDashGoApp/Dash-Go/app/internal/fileio"
 	"github.com/DashDashGoApp/Dash-Go/app/internal/jsonutil"
 )
 
@@ -71,14 +71,16 @@ func (s *Service) ValidTheme(name string) bool {
 	return false
 }
 
+// WriteTheme rewrites config.local.js through fileio.WriteAtomic: the file holds
+// the household's own theme and fresh-install defaults, so a power cut mid-write
+// must not leave a truncated script behind.
 func (s *Service) WriteTheme(theme string) error {
-	_ = os.MkdirAll(filepath.Dir(s.configLocal), 0755)
 	b, err := os.ReadFile(s.configLocal)
 	if err != nil {
 		if !os.IsNotExist(err) {
 			return err
 		}
-		return os.WriteFile(s.configLocal, []byte(fmt.Sprintf("window.DASHBOARD_LOCAL = { theme: %q };\n", theme)), 0644)
+		return fileio.WriteAtomic(s.configLocal, []byte(fmt.Sprintf("window.DASHBOARD_LOCAL = { theme: %q };\n", theme)), 0644)
 	}
 	jsValue := strconv.Quote(theme)
 	text := string(b)
@@ -90,5 +92,5 @@ func (s *Service) WriteTheme(theme string) error {
 	} else {
 		text = fmt.Sprintf("window.DASHBOARD_LOCAL = { theme: %q };\n", theme)
 	}
-	return os.WriteFile(s.configLocal, []byte(text), 0644)
+	return fileio.WriteAtomic(s.configLocal, []byte(text), 0644)
 }

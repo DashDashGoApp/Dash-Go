@@ -22,7 +22,9 @@ TryExec=$BIN_DIR/dashboard-lite-session.sh
 Type=Application
 DesktopNames=DashGo
 EOF_XS
-legacy(){ cat > "$LIGHTDM/lightdm.conf" <<EOF_L
+# The product protects the file it rewrites (0600/0444 depending on the path), so
+# a non-root test must clear the mode before writing the "legacy" fixture again.
+legacy(){ rm -f "$LIGHTDM/lightdm.conf"; cat > "$LIGHTDM/lightdm.conf" <<EOF_L
 [Seat:*]
 autologin-user=$USER_NAME
 autologin-user-timeout=0

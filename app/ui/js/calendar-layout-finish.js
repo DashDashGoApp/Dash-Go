@@ -75,6 +75,10 @@ function applyDayEventListFit(item,gap){
     if(h<=available || n===0) visible=n;
     else break;
   }
+  // FX104 (owner rule): "+2 more" is the floor. While two or more events show, a lone hidden
+  // event hides one more; "+1 more" stays only when the alternative is no event at all.
+  // Mirrors kiosk/src/layout/calendar/cal_autofit.rs.
+  if(more && total-visible===1 && visible>=2) visible--;
   for(let i=0;i<events.length;i++) events[i].classList.toggle("autofit-hidden",i>=visible);
   if(more){
     const hidden=Math.max(0,total-visible);

@@ -1,0 +1,26 @@
+{
+  "day": [
+    2026,
+    10,
+    19
+  ],
+  "maintenance": {
+    "date": "2026-11-19",
+    "items": [
+      {
+        "id": "m1",
+        "title": "Replace furnace filter",
+        "dueOn": "2026-11-19",
+        "cadence": "Every 3 months"
+      }
+    ],
+    "completedItems": [
+      {
+        "id": "m2",
+        "title": "Test smoke alarms",
+        "completedOn": "2026-11-15",
+        "nextDueOn": "2027-02-15"
+      }
+    ]
+  }
+}

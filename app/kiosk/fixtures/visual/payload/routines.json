@@ -1,0 +1,43 @@
+{
+  "state": {
+    "routines": [
+      {"id":"rt_morning","title":"Morning routine","note":"Two quiet minutes","state":"active",
+       "steps":[{"text":"Open the curtains"},{"text":"Water the plants"},{"text":"Fill the water bottle"}],
+       "assignments":[{"id":"as_ari","personId":"p_ari","calendarEnabled":true,
+                       "schedule":{"kind":"weekdays","every":1,"weekdays":["MO","TU","WE","TH","FR"],"startOn":"2026-10-01","endOn":"","time":"","allDay":true,"month":1,"day":1}}]},
+      {"id":"rt_evening","title":"Evening reset","note":"","state":"active",
+       "steps":[{"text":"Clear the table"},{"text":"Set out tomorrow's clothes"}],
+       "assignments":[{"id":"as_bea","personId":"p_bea","calendarEnabled":false,
+                       "schedule":{"kind":"daily","every":1,"weekdays":[],"startOn":"2026-10-01","endOn":"","time":"19:30","allDay":false,"month":1,"day":1}}]},
+      {"id":"rt_old","title":"Old routine","note":"","state":"archived","steps":[],"assignments":[]}
+    ],
+    "people": [
+      {"id":"p_ari","name":"Ari Voss","state":"active"},
+      {"id":"p_bea","name":"Bea Lindqvist","state":"active"}
+    ],
+    "history": [
+      {"date":"2026-11-18","personName":"Ari Voss","routineTitle":"Morning routine","action":"completed"}
+    ],
+    "settings": {"calendarOutputEnabled": true, "calendarHorizonDays": 56}
+  },
+  "summary": {"due": 2, "completed": 1},
+  "today": "2026-11-19",
+  "day": {
+    "date": "2026-11-19",
+    "people": [
+      {"id":"p_ari","name":"Ari Voss","sessions":[
+        {"routineId":"rt_morning","assignmentId":"as_ari","routineTitle":"Morning routine","routineNote":"Two quiet minutes",
+         "personId":"p_ari","personName":"Ari Voss","time":"","allDay":true,"state":"active",
+         "steps":[{"id":"st_1","text":"Open the curtains"},{"id":"st_2","text":"Water the plants"},{"id":"st_3","text":"Fill the water bottle"}],
+         "completedStepIds":["st_1"]}
+      ]},
+      {"id":"p_bea","name":"Bea Lindqvist","sessions":[
+        {"routineId":"rt_evening","assignmentId":"as_bea","routineTitle":"Evening reset","routineNote":"",
+         "personId":"p_bea","personName":"Bea Lindqvist","time":"19:30","allDay":false,"state":"active",
+         "steps":[{"id":"st_4","text":"Clear the table"},{"id":"st_5","text":"Set out tomorrow's clothes"}],
+         "completedStepIds":["st_4","st_5"]}
+      ]}
+    ],
+    "count": 2
+  }
+}

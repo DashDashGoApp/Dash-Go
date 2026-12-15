@@ -1,0 +1,11 @@
+# Pinned like app/go.mod's toolchain line (plan T9): exact rustc + the server's five release arches.
+[toolchain]
+channel = "1.100.0"
+components = ["rustfmt", "clippy"]
+targets = [
+  "aarch64-unknown-linux-musl",
+  "arm-unknown-linux-musleabihf",
+  "armv7-unknown-linux-musleabihf",
+  "i686-unknown-linux-musl",
+  "x86_64-unknown-linux-musl",
+]

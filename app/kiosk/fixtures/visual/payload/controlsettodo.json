@@ -1,0 +1,190 @@
+{
+  "_note": "F22m: the Settings page's LISTS card (control-todo.js) in its UNLINKED state. Synthetic local lists only; Microsoft linking is Do-Not-Port (D31).",
+  "state": "control",
+  "status": {
+    "wifi": {},
+    "profile": "balanced",
+    "profileLabel": "Balanced"
+  },
+  "lock": {
+    "enabled": true,
+    "available": true,
+    "timeout": "session",
+    "timeoutLabel": "Until the console closes",
+    "options": [
+      {
+        "value": "every_open",
+        "label": "Every open",
+        "seconds": 0
+      },
+      {
+        "value": "1m",
+        "label": "1 minute",
+        "seconds": 60
+      },
+      {
+        "value": "5m",
+        "label": "5 minutes",
+        "seconds": 300
+      },
+      {
+        "value": "session",
+        "label": "Console session",
+        "seconds": null
+      },
+      {
+        "value": "30m",
+        "label": "30 minutes",
+        "seconds": 1800
+      },
+      {
+        "value": "2h",
+        "label": "2 hours",
+        "seconds": 7200
+      },
+      {
+        "value": "day",
+        "label": "24 hours",
+        "seconds": 86400
+      }
+    ]
+  },
+  "profile": {
+    "base": "balanced",
+    "values": {
+      "weeksAbove": 1,
+      "weeksBelow": 3,
+      "rowHeight": 245,
+      "sidebarWidth": 380,
+      "showSeconds": false
+    },
+    "changedSettings": [],
+    "diverged": [],
+    "options": [
+      {
+        "name": "lite",
+        "label": "Lite",
+        "detail": "Fewest layers and the smallest memory footprint.",
+        "values": {
+          "weeksAbove": 0,
+          "weeksBelow": 2,
+          "rowHeight": 200,
+          "sidebarWidth": 320,
+          "showSeconds": false
+        }
+      },
+      {
+        "name": "balanced",
+        "label": "Balanced",
+        "detail": "The default mix of detail and responsiveness.",
+        "values": {
+          "weeksAbove": 1,
+          "weeksBelow": 3,
+          "rowHeight": 245,
+          "sidebarWidth": 380,
+          "showSeconds": false
+        }
+      },
+      {
+        "name": "enhanced",
+        "label": "Enhanced",
+        "detail": "Richer weather, maps and animation.",
+        "values": {
+          "weeksAbove": 2,
+          "weeksBelow": 4,
+          "rowHeight": 280,
+          "sidebarWidth": 420,
+          "showSeconds": true
+        }
+      },
+      {
+        "name": "custom",
+        "label": "Custom",
+        "detail": "Not a preset: whatever this kiosk already has.",
+        "values": {}
+      }
+    ]
+  },
+  "location": {
+    "lat": 0.5,
+    "lon": 0.5,
+    "locationName": "Sample Town",
+    "city": "Sample Town"
+  },
+  "people": {
+    "note": "People are shared by household apps. Manage them here once.",
+    "people": [
+      {
+        "id": "p-a",
+        "name": "Person A",
+        "state": "active",
+        "inboxPinConfigured": true,
+        "impact": {
+          "chores": 2,
+          "todo": 1
+        },
+        "notifications": {
+          "routeConfigured": false,
+          "deliveryEnabled": false,
+          "urgentHousehold": false,
+          "privateMessages": false,
+          "privatePreviews": false
+        }
+      },
+      {
+        "id": "p-b",
+        "name": "Person B",
+        "state": "active",
+        "inboxPinConfigured": false,
+        "impact": {},
+        "notifications": {
+          "routeConfigured": false,
+          "deliveryEnabled": false,
+          "urgentHousehold": false,
+          "privateMessages": false,
+          "privatePreviews": false
+        }
+      },
+      {
+        "id": "p-c",
+        "name": "Person C",
+        "state": "archived",
+        "inboxPinConfigured": false,
+        "impact": {
+          "routines": 1
+        },
+        "notifications": {
+          "routeConfigured": false
+        }
+      }
+    ]
+  },
+  "todo": {
+    "source": "local",
+    "state": "local",
+    "syncMode": "local",
+    "syncActive": false,
+    "dashboardDock": false,
+    "dashboardDockSlots": {
+      "todo": true,
+      "grocery": true
+    },
+    "lists": [
+      {
+        "id": "local-todo",
+        "displayName": "To Do",
+        "origin": "local"
+      },
+      {
+        "id": "local-grocery",
+        "displayName": "Grocery",
+        "origin": "local"
+      }
+    ],
+    "map": {
+      "todo": "local-todo",
+      "grocery": "local-grocery"
+    },
+    "archives": []
+  }
+}

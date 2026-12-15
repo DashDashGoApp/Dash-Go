@@ -1,0 +1,29 @@
+{
+ "_comment": "SYNTHETIC payload for the F22e 'Screen controls & sleep schedule' card capture: the shipped settings defaults (night dim on, no sleep schedule), so the six action buttons and both time labels paint their default strings. Fictional names only.",
+ "state": "display",
+ "sec": "screen",
+ "lock": {
+  "enabled": false,
+  "available": true,
+  "timeout": "session",
+  "timeoutLabel": "Until idle",
+  "lockoutRemaining": 0,
+  "options": []
+ },
+ "status": {
+  "wifi": { "ssid": "SampleNet", "signal": 71, "ip": "203.0.113.7" },
+  "profile": "balanced",
+  "profileLabel": "Balanced",
+  "temp_c": 48.4,
+  "mem_avail_mb": 1830,
+  "disk_free_mb": 4096,
+  "hostname": "sample-kiosk",
+  "freq_mhz": 1500,
+  "load": 0.42,
+  "swap_used_mb": 12,
+  "throttled": "0x0",
+  "uptime": "3 days",
+  "fontsPresent": true
+ },
+ "doctor": { "exists": false }
+}

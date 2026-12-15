@@ -1,0 +1,12 @@
+{
+ "_comment": "SYNTHETIC payload for the R7 alert-popup witness (`alert`). `loadAlerts` is stubbed in every capture (scenes_boot.js:19), so the unit hands `showAlertPopup` a hand-built activeAlerts-shaped object (settings-alerts.js:32-40) exactly as `activeAlerts` would emit it from NWS GeoJSON properties. One SEVERE alert, area row present, headline + description + instruction (the pre-wrap blank-line tail), ending 17:00 the same pinned day so `fmtUntil` takes the same-day branch. All names/strings are fictional.",
+ "alert": {
+  "event": "Severe Thunderstorm Warning",
+  "severity": "severe",
+  "area": "Sample County",
+  "headline": "Damaging wind gusts expected.",
+  "desc": "Move indoors and stay away from windows until the storm has passed.",
+  "instruction": "Shelter in an interior room on the lowest floor.",
+  "endsLocal": [2026, 10, 19, 17, 0]
+ }
+}

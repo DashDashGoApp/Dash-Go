@@ -1,0 +1,11 @@
+{
+ "_comment": "SYNTHETIC settings-only payload for T3-V3 crop 6a (launcher grid). The tiles are the app's frozen DASHBOARD_APPS constants (Chalkboard, Weather Radar, ...) served by the isolated control server; no household data is involved.",
+ "pin": [
+  2026,
+  10,
+  19,
+  12,
+  34,
+  56
+ ]
+}

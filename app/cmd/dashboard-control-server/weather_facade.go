@@ -45,6 +45,18 @@ func (a *app) weatherService() *weatherpkg.Service {
 
 func (a *app) weatherConfig() weatherConfig { return a.weatherService().Config() }
 func (a *app) weatherPayload() any          { return a.weatherService().Payload() }
+
+// weatherPayloadForHTTP is /api/weather: the cached weather document plus the
+// optional `alerts` array and its `alertsStatus` sidecar. Alerts are fetched by
+// the server (cached, config-gated) so no new endpoint is needed; a failure
+// here only empties `alerts`.
+func (a *app) weatherPayloadForHTTP(ctx context.Context) any {
+	payload := a.weatherPayload()
+	if doc, ok := payload.(map[string]any); ok {
+		doc["alerts"], doc["alertsStatus"] = a.weatherService().Alerts(ctx)
+	}
+	return payload
+}
 func (a *app) weatherAQIPayload(ctx context.Context) map[string]any {
 	return a.weatherService().AQI(ctx)
 }
@@ -79,6 +91,17 @@ func (a *app) weatherRefreshPolicyForSettings(values map[string]any) map[string]
 func (a *app) weatherRefreshMinutes() int { return a.weatherService().RefreshMinutes() }
 
 func (a *app) radarStatus() map[string]any { return a.weatherService().RadarStatus() }
+
+// radarStatusForHTTP is /api/radar/status: the settings snapshot plus the
+// server-owned RainViewer `frames` index, so a loopback-only kiosk gets its
+// timeline from the dashboard instead of api.rainviewer.com. The frames fetch
+// is cached (weather.radarFramesCacheTTL) and never fails the route.
+func (a *app) radarStatusForHTTP(ctx context.Context) map[string]any {
+	return a.weatherService().RadarStatusFrames(ctx)
+}
+func (a *app) handleMapTile(w http.ResponseWriter, r *http.Request) {
+	a.weatherService().HandleMapTile(w, r)
+}
 
 func (a *app) radarTileURL(provider string, z, x, y int) (string, error) {
 	return a.weatherService().RadarTileURL(provider, z, x, y)

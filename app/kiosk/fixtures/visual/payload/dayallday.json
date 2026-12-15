@@ -1,0 +1,12 @@
+{
+  "_comment": "SYNTHETIC payload for the ALL-DAY-ONLY day popup: two all-day events on the pinned day 2026-11-19 (America/Chicago). Exercises 1.5.26's `initial = timed.length ? 'timeline' : 'list'` branch (day-popup.js:145) — no timed rows, so the popup opens in LIST with no Timeline toggle.",
+  "pin": [2026, 10, 19, 12, 34, 56],
+  "day": {
+    "d": 0,
+    "events": [
+      { "startMs": 1795068000000, "endMs": 1795154400000, "allDay": true, "title": "All Day A" },
+      { "startMs": 1795068000000, "endMs": 1795154400000, "allDay": true, "title": "All Day B" }
+    ]
+  },
+  "field": { "value": "", "placeholder": "" }
+}

@@ -24,14 +24,20 @@ printf 'body{}\n' > "$FIXTURE/ui/dashboard.css"
 printf 'body{}\n' > "$FIXTURE/ui/control-layout.css"
 printf 'window.fixture=true;\n' > "$FIXTURE/ui/js/app.bundle.js"
 printf 'window.controlFixture=true;\n' > "$FIXTURE/ui/js/app.control.bundle.js"
-printf 'window.DASHBOARD_LOCAL={pauseWhileOpen:true profile:"lite",lat:41.8781,lon:-87.6298};\n' > "$FIXTURE/config/config.local.js"
+# The runtime tier is derived from the board, never from config.local.js, so the
+# fixture pins the board model instead of writing a retired profile name.
+export DASHGO_DEVICE_MODEL="Raspberry Pi Zero 2 W Rev 1.0"
+printf 'window.DASHBOARD_LOCAL={pauseWhileOpen:true,lat:41.8781,lon:-87.6298};\n' > "$FIXTURE/config/config.local.js"
 printf '{invalid settings\n' > "$FIXTURE/config/settings.json"
 printf '{\"location\":{\"lat\":0,\"lon\":0}}\n' > "$FIXTURE/cache/weather-cache.json"
 printf '999999\n' > "$FIXTURE/cache/kiosk.lock/pid"
 
-for name in doctor.sh dashboard-kiosk-lib.sh dashboard-lite-session.sh dashboard-session-guard.sh dashboard-lowprio.sh dashboard-housekeeping.sh update-holidays.sh update-iss-passes.sh gen-default-calendars.sh; do
+for name in doctor.sh dashboard-lite-session.sh dashboard-session-guard.sh dashboard-lowprio.sh dashboard-housekeeping.sh update-holidays.sh update-iss-passes.sh gen-default-calendars.sh; do
   printf '#!/usr/bin/env bash\n' > "$FIXTURE/bin/$name"
 done
+# R1b: dashboard-common.sh sources the kiosk lib for the ONE runtime decision, so the
+# fixture gets the real one (an empty stub would hide the nightly-cron policy here).
+cp "$ROOT/bin/dashboard-kiosk-lib.sh" "$FIXTURE/bin/dashboard-kiosk-lib.sh"
 cp "$ROOT/bin/dashboard-common.sh" "$FIXTURE/bin/dashboard-common.sh"
 cp "$ROOT/bin/dashboard-security-maintenance.sh" "$FIXTURE/bin/dashboard-security-maintenance.sh"
 cp "$ROOT/bin/dashboard-doctor-plan.sh" "$FIXTURE/bin/dashboard-doctor-plan.sh"
@@ -278,5 +284,78 @@ grep -q "kiosk lock belongs to live kiosk PID $topology_child" "$TOPOLOGY_OUTPUT
 grep -q '^OK  one kiosk launcher is running$' "$TOPOLOGY_OUTPUT"
 ! grep -q 'independent kiosk launcher trees are running' "$TOPOLOGY_OUTPUT"
 ! grep -q '^WARN .*kiosk launcher' "$TOPOLOGY_OUTPUT"
+
+# R1b: the nightly `pkill -x surf` exists to recycle WebKit's leak. A device whose kiosk
+# runtime is NATIVE has no surf to recycle, so Doctor must neither schedule the line nor
+# report its absence. This is a DELIBERATE spec change (owner ruling), not a loosened
+# assertion: the web fixture above still keeps the exact line at cache/test-crontab.
+NATIVE_FIXTURE="$TMP/native-dashboard"
+cp -a "$FIXTURE" "$NATIVE_FIXTURE"
+grep -Fxv '55 1 * * * pkill -x surf >/dev/null 2>&1 # dashboard-nightly-browser-restart' \
+  "$NATIVE_FIXTURE/cache/test-crontab" > "$NATIVE_FIXTURE/cache/cron.tmp"
+mv -f "$NATIVE_FIXTURE/cache/cron.tmp" "$NATIVE_FIXTURE/cache/test-crontab"
+printf '#!/usr/bin/env bash\nexit 0\n' > "$NATIVE_FIXTURE/bin/dashgo-kiosk"
+chmod +x "$NATIVE_FIXTURE/bin/dashgo-kiosk"
+mkdir -p "$NATIVE_FIXTURE/kiosk-data/visual" "$NATIVE_FIXTURE/kiosk-data/themes"
+printf '{}\n' > "$NATIVE_FIXTURE/kiosk-data/visual/styles_1920x1080.json"
+printf '{}\n' > "$NATIVE_FIXTURE/kiosk-data/themes/basic_palette.json"
+
+# One resolver, three callers: the launcher, Doctor and the cron writer agree.
+native_runtime="$(DASH="$NATIVE_FIXTURE" BIN_DIR="$NATIVE_FIXTURE/bin" CACHE_DIR="$NATIVE_FIXTURE/cache" \
+  bash -c '. "$1/bin/dashboard-kiosk-lib.sh"; kiosk_runtime_effective' _ "$NATIVE_FIXTURE")"
+[ "$native_runtime" = native ] || {
+  echo "FAIL: the shared runtime resolver says '$native_runtime' on a native fixture" >&2; exit 1; }
+
+NATIVE_OUTPUT="$TMP/doctor-native.out"
+PATH="$FAKE_BIN:$PATH" HOME="$HOME_FIXTURE" DASH="$NATIVE_FIXTURE" DOCTOR_SKIP_SYSTEM=1 DOCTOR_PROFILE=lite \
+  DOCTOR_XSESSION_FILE="$TMP/no-xsession" DOCTOR_AUTOLOGIN_FILE="$TMP/no-autologin" \
+  DASH_LIGHTDM_ROOT="$TMP/no-lightdm" DASH_LIGHTDM_VENDOR_DIR="$TMP/no-lightdm-vendor" \
+  bash "$ROOT/bin/doctor.sh" --yes --no-prompt > "$NATIVE_OUTPUT" 2>&1 || true
+! grep -q 'dashboard-nightly-browser-restart' "$NATIVE_FIXTURE/cache/test-crontab" || {
+  echo 'FAIL: Doctor scheduled the nightly Surf restart on a native device' >&2
+  cat "$NATIVE_FIXTURE/cache/test-crontab" >&2; exit 1; }
+! grep -q 'nightly browser restart' "$NATIVE_OUTPUT" || {
+  echo 'FAIL: Doctor reported the absent nightly Surf restart on a native device' >&2
+  grep -n 'nightly' "$NATIVE_OUTPUT" >&2; exit 1; }
+! grep -q 'scheduled Dash-Go jobs need attention' "$NATIVE_OUTPUT" || {
+  echo 'FAIL: Doctor read its own native schedule as broken' >&2; exit 1; }
+# The rest of the schedule is still reconciled on native.
+native_event_line="*/20 * * * * $NATIVE_FIXTURE/bin/dashboard-lowprio.sh $NATIVE_FIXTURE/bin/dashboard-control-server --gen-events-cache >/dev/null 2>&1"
+grep -Fqx "$native_event_line" "$NATIVE_FIXTURE/cache/test-crontab" || {
+  echo 'FAIL: the native reconcile dropped the managed jobs too' >&2; exit 1; }
+
+# The shipped process shape: `bin/dashgo-kiosk` is a selector that execs the
+# per-arch binary, so the live process is `dashgo-kiosk-linux-<arch>` and its
+# comm is truncated to "dashgo-kiosk-li". Doctor used `pgrep -x dashgo-kiosk`,
+# which can never match that, and warned that the kiosk was missing on a device
+# where it was painting. Run a real process and require the OK line.
+# The copied fixture still carries the earlier topology case's lock; clear it so
+# Doctor reaches the kiosk-runtime checks instead of stopping on a stale lock.
+rm -rf "$NATIVE_FIXTURE/cache/kiosk.lock"
+cp /bin/sh "$NATIVE_FIXTURE/bin/dashgo-kiosk-linux-amd64"
+chmod +x "$NATIVE_FIXTURE/bin/dashgo-kiosk-linux-amd64"
+printf '{"runtime":"native","source":"default-auto","state":"running","reason":"","pid":"","attempts":0,"binary":"%s","version":"2.0.0","updated":"x"}\n' \
+  "$NATIVE_FIXTURE/bin/dashgo-kiosk" > "$NATIVE_FIXTURE/cache/kiosk-runtime-status.json"
+"$NATIVE_FIXTURE/bin/dashgo-kiosk-linux-amd64" -c 'sleep 60' >/dev/null 2>&1 &
+native_alive_pid=$!
+sleep 0.5
+[ "$(cat "/proc/$native_alive_pid/comm" 2>/dev/null)" = "dashgo-kiosk-li" ] || {
+  echo 'FAIL: native fixture is not named like the shipped selector' >&2
+  kill "$native_alive_pid" 2>/dev/null; exit 1; }
+NATIVE_ALIVE_OUTPUT="$TMP/doctor-native-alive.out"
+PATH="$FAKE_BIN:$PATH" HOME="$HOME_FIXTURE" DASH="$NATIVE_FIXTURE" DOCTOR_SKIP_SYSTEM=1 DOCTOR_PROFILE=lite \
+  DOCTOR_XSESSION_FILE="$TMP/no-xsession" DOCTOR_AUTOLOGIN_FILE="$TMP/no-autologin" \
+  DASH_LIGHTDM_ROOT="$TMP/no-lightdm" DASH_LIGHTDM_VENDOR_DIR="$TMP/no-lightdm-vendor" \
+  bash "$ROOT/bin/doctor.sh" --full --yes --no-prompt > "$NATIVE_ALIVE_OUTPUT" 2>&1 || true
+kill "$native_alive_pid" 2>/dev/null || true
+wait "$native_alive_pid" 2>/dev/null || true
+grep -q '^OK  the native kiosk (dashgo-kiosk) is running$' "$NATIVE_ALIVE_OUTPUT" || {
+  echo 'FAIL: Doctor did not recognise a selector-launched native kiosk' >&2
+  grep -n 'kiosk' "$NATIVE_ALIVE_OUTPUT" >&2; exit 1; }
+! grep -q 'native kiosk is selected but no dashgo-kiosk process is running' "$NATIVE_ALIVE_OUTPUT" || {
+  echo 'FAIL: Doctor warned that a running native kiosk is missing' >&2; exit 1; }
+
+echo 'PASS: the nightly Surf restart is web-only (kept at cache/test-crontab on web, never emitted on native)'
+echo 'PASS: Doctor recognises a selector-launched native kiosk (comm truncated, exe matched)'
 
 echo 'PASS: Doctor plan is singular and readable, recognizes a live kiosk launcher, ignores wrapper-tree false duplicates, repairs the named scheduler job, and is idempotent on the next scan'

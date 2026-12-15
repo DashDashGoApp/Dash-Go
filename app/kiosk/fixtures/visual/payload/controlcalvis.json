@@ -1,0 +1,317 @@
+{
+ "_comment": "SYNTHETIC payload for the F22g Calendars page capture: the unlocked console on `#ctrlpage-calendars` with `GET /api/calendars/manage` answered from `routes`. Fictional calendars, owners and paths only. F22k: `routes['/api/calendars']` feeds the Quick-visibility calendarconfirm popup (four synthetic calendars: two shown, one hidden, one private).",
+ "state": "calendars",
+ "sec": "cals",
+ "lock": {
+  "enabled": false,
+  "available": true,
+  "timeout": "session",
+  "timeoutLabel": "Until idle",
+  "lockoutRemaining": 0,
+  "options": []
+ },
+ "status": {
+  "wifi": {
+   "ssid": "SampleNet",
+   "signal": 71,
+   "ip": "192.0.2.9"
+  },
+  "profile": "balanced",
+  "profileLabel": "Balanced",
+  "temp_c": 48.4,
+  "mem_avail_mb": 1830,
+  "disk_free_mb": 4096,
+  "hostname": "sample-kiosk",
+  "freq_mhz": 1500,
+  "load": 0.42,
+  "swap_used_mb": 12,
+  "throttled": "0x0",
+  "uptime": "3 days",
+  "fontsPresent": true,
+  "map": {
+   "provider": {
+    "primary": "osm",
+    "primaryLabel": "OpenStreetMap"
+   },
+   "imageCount": 12,
+   "imageLocationCount": 4,
+   "prewarm": {
+    "running": false,
+    "lastEnd": 1796999000
+   }
+  }
+ },
+ "doctor": {
+  "exists": true,
+  "label": "Healthy",
+  "checkedAt": 1796999000,
+  "fixCount": 1,
+  "failCount": 0,
+  "warnCount": 2,
+  "issues": []
+ },
+ "routes": {
+  "/api/calendars/manage": {
+   "calendars": [
+    {
+     "name": "Household plans",
+     "url": "/calendars/household.ics",
+     "kind": "local",
+     "enabled": true,
+     "color": "teal",
+     "sourceLabel": "Household plans \u00b7 local"
+    },
+    {
+     "name": "Workshop rota",
+     "url": "/calendars/workshop.ics",
+     "kind": "symlink",
+     "enabled": false,
+     "color": "blue",
+     "sourceLabel": "Workshop rota"
+    },
+    {
+     "name": "Chore wheel",
+     "url": "/calendars/chores.ics",
+     "kind": "app",
+     "owner": "chores",
+     "enabled": true,
+     "outputEnabled": false,
+     "color": "green"
+    }
+   ],
+   "privateCalendars": {
+    "available": true,
+    "discovering": false,
+    "notices": [
+     "Discovery finished. Nothing was activated automatically."
+    ],
+    "selected": [
+     {
+      "source": "/calendars/studio.ics",
+      "name": "Studio bookings",
+      "provider": "google",
+      "providerLabel": "Google",
+      "writable": false,
+      "sync": "ok",
+      "state": "idle"
+     }
+    ],
+    "candidates": [
+     {
+      "source": "remote:7",
+      "name": "Book club",
+      "provider": "icloud",
+      "pair": "acct-1",
+      "remoteId": "r7",
+      "selected": false
+     }
+    ]
+   },
+   "writeback": {
+    "enabled": false,
+    "requirePin": false,
+    "calendars": [
+     {
+      "source": "/calendars/studio.ics",
+      "enabled": true
+     }
+    ]
+   },
+   "trash": [
+    {
+     "id": "t-1",
+     "name": "Trial feed",
+     "isSymlink": true,
+     "purgeAfter": "2027-01-09T00:00:00Z"
+    }
+   ],
+   "retentionDays": 30
+  },
+  "/api/moon/status": {
+   "enabled": true,
+   "stale": false,
+   "city": "Sampletown",
+   "eventCount": 24,
+   "timezone": "America/Chicago"
+  },
+  "/api/cache/status": {
+   "valid": true,
+   "stale": false,
+   "using": true,
+   "exists": true,
+   "generatedAt": 1796998800,
+   "windowStart": 1796400000,
+   "windowEnd": 1799606400,
+   "eventCount": 42,
+   "issues": [],
+   "calendars": [
+    {
+     "name": "Household plans",
+     "url": "/calendars/household.ics",
+     "level": "healthy",
+     "label": "Healthy",
+     "events": 24,
+     "size": 18432,
+     "mtimeMs": 1796900000000,
+     "enabled": true,
+     "color": "#30b59f",
+     "tag": "local"
+    },
+    {
+     "name": "Workshop rota",
+     "url": "/calendars/workshop.ics",
+     "level": "check",
+     "label": "Check soon",
+     "events": 12,
+     "size": 9216,
+     "mtimeMs": 1796800000000,
+     "enabled": false,
+     "color": "#4aa3f3",
+     "problems": [
+      "No events in the current window",
+      "File changed since the last sync"
+     ],
+     "isSymlink": true,
+     "realPath": "/calendars/workshop-real.ics"
+    }
+   ],
+   "calendarSummary": {
+    "level": "healthy",
+    "label": "Healthy",
+    "total": 2,
+    "enabled": 1,
+    "hidden": 1,
+    "check": 0,
+    "action": 0
+   }
+  },
+  "/api/household-schedules": {
+   "migrated": false,
+   "holidayLayers": [
+    {
+     "id": "us-federal",
+     "label": "US federal holidays"
+    }
+   ],
+   "preview": {
+    "payday": [
+     {
+      "date": "2026-11-20",
+      "nominalDate": "2026-11-20"
+     },
+     {
+      "date": "2026-12-04",
+      "nominalDate": "2026-12-04"
+     }
+    ],
+    "trash": [
+     {
+      "date": "2026-11-23",
+      "nominalDate": "2026-11-23"
+     }
+    ],
+    "recycling": [
+     {
+      "date": "2026-11-30",
+      "nominalDate": "2026-12-01",
+      "reason": "shifted off a holiday"
+     }
+    ]
+   },
+   "schedules": {
+    "paydays": [
+     {
+      "id": "payday",
+      "label": "Payday",
+      "enabled": true,
+      "kind": "every-weeks",
+      "start": "2026-11-20",
+      "everyWeeks": 2,
+      "days": [],
+      "nth": 0,
+      "weekday": "",
+      "adjustment": {
+       "mode": "previous-business-day",
+       "weekends": true,
+       "holidayLayers": [
+        "us-federal"
+       ]
+      }
+     }
+    ],
+    "pickups": [
+     {
+      "id": "trash",
+      "label": "Trash pickup",
+      "enabled": true,
+      "weekday": "monday",
+      "everyWeeks": 1,
+      "start": "",
+      "adjustment": {
+       "mode": "shift-forward",
+       "days": 1,
+       "weekends": false,
+       "holidayLayers": []
+      }
+     },
+     {
+      "id": "recycling",
+      "label": "Recycling pickup",
+      "enabled": false,
+      "weekday": "tuesday",
+      "everyWeeks": 2,
+      "start": "",
+      "adjustment": {
+       "mode": "none",
+       "days": 1,
+       "weekends": false,
+       "holidayLayers": []
+      }
+     }
+    ],
+    "overrides": [
+     {
+      "ruleId": "recycling",
+      "nominalDate": "2026-12-01",
+      "actualDate": "2026-11-30",
+      "action": "move"
+     }
+    ]
+   }
+  },
+  "/api/calendars": [
+   {
+    "name": "Household plans",
+    "url": "/calendars/household.ics",
+    "enabled": true,
+    "color": "teal"
+   },
+   {
+    "name": "Workshop rota",
+    "url": "/calendars/workshop.ics",
+    "enabled": false,
+    "color": "blue"
+   },
+   {
+    "name": "Chore wheel",
+    "url": "/calendars/chores.ics",
+    "enabled": true,
+    "color": "green"
+   },
+   {
+    "name": "Studio bookings",
+    "url": "/calendars/studio.ics",
+    "enabled": true,
+    "color": "personal"
+   }
+  ]
+ },
+ "settings": {
+  "weeksBelow": 3,
+  "weeksAbove": 2,
+  "rowHeight": 150,
+  "sidebarWidth": 300,
+  "firstDayOfWeek": 0,
+  "showIsoWeekNumbers": false
+ }
+}

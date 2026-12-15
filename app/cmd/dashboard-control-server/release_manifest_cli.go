@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -24,14 +25,71 @@ type releaseManifestFile struct {
 }
 
 type releaseManifest struct {
-	Version string                `json:"version"`
-	Files   []releaseManifestFile `json:"files"`
+	Version      string                `json:"version"`
+	Runtime      string                `json:"runtime"`
+	KioskRuntime string                `json:"kioskRuntime"`
+	Files        []releaseManifestFile `json:"files"`
 }
 
-// Release manifests are a downloaded trust boundary. Keep their parse window
-// intentionally small: a normal Dash-Go manifest is only a few KiB, while a
-// multi-megabyte JSON payload is never a legitimate release catalog.
+// maxReleaseManifestBytes is the hard parse window for release manifests.
 const maxReleaseManifestBytes int64 = 4 << 20
+
+// nativeKioskRelease reports whether this version ships the native kiosk
+// payload. Dash-Go 2.0.0 and later do; a 1.5.x manifest keeps the historical
+// Go-server-only payload and has no kiosk declaration at all.
+func nativeKioskRelease(version string) bool {
+	major, _, ok := strings.Cut(strings.TrimSpace(version), ".")
+	if !ok {
+		return false
+	}
+	n, err := strconv.Atoi(major)
+	if err != nil {
+		return false
+	}
+	return n >= 2
+}
+
+// nativeKioskDeclarationProblem explains why a manifest cannot be trusted as a
+// native-kiosk release: "" means it can. The `runtime` field stays "go" for the
+// device contract every 1.5.x installer/updater already reads; `kioskRuntime`
+// is the explicit declaration that this release's display runtime is the native
+// kiosk, and the files it names must be in the managed inventory. A 2.x
+// manifest that lacks any of this fails closed instead of installing a payload
+// whose display runtime cannot be proven.
+func nativeKioskDeclarationProblem(manifest releaseManifest, seen map[string]bool) string {
+	if !nativeKioskRelease(manifest.Version) {
+		return ""
+	}
+	if manifest.Runtime != "go" {
+		return `manifest runtime must stay "go" for the Go server runtime`
+	}
+	if manifest.KioskRuntime != "native" {
+		return `manifest kioskRuntime must be "native" for a native-kiosk release`
+	}
+	if !seen["bin/dashgo-kiosk"] {
+		return "manifest does not name the native kiosk selector"
+	}
+	archBinary := false
+	styleTable := false
+	for rel := range seen {
+		switch {
+		case strings.HasPrefix(rel, "bin/dashgo-kiosk-linux-"):
+			archBinary = true
+		case strings.HasPrefix(rel, "kiosk-data/visual/styles_") && strings.HasSuffix(rel, ".json"):
+			styleTable = true
+		}
+	}
+	if !archBinary {
+		return "manifest does not name a per-architecture native kiosk binary"
+	}
+	if !seen["kiosk-data/themes/basic_palette.json"] {
+		return "manifest does not name the native kiosk theme palette"
+	}
+	if !styleTable {
+		return "manifest does not name a native kiosk runtime style table"
+	}
+	return ""
+}
 
 func safeReleasePath(rel string) bool {
 	rel = strings.TrimSpace(filepath.ToSlash(rel))
@@ -85,6 +143,9 @@ func readReleaseManifest(path string) (releaseManifest, error) {
 			return releaseManifest{}, fmt.Errorf("duplicate manifest path: %s", item.Path)
 		}
 		seen[item.Path] = true
+	}
+	if problem := nativeKioskDeclarationProblem(manifest, seen); problem != "" {
+		return releaseManifest{}, errors.New(problem)
 	}
 	return manifest, nil
 }

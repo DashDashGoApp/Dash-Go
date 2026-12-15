@@ -1,0 +1,48 @@
+{
+ "_comment": "SYNTHETIC /api/todo/dock summary + /api/todo/status for the `dock` capture unit (T5 lists dock). Provider-agnostic slot shape (lists_ticker.rs:37-40): three lists, five open tasks (one completed row proves the ticker filter), totalOpenCount 6. Names are invented; nothing here is household data.",
+ "pin": [2026, 10, 19, 12, 34, 56],
+ "summary": {
+  "totalOpenCount": 6,
+  "slots": [
+   {
+    "slot": "home",
+    "listId": "list-home",
+    "title": "Home Chores",
+    "openCount": 2,
+    "items": [
+     {"id": "t1", "title": "Water the plants", "status": "notStarted"},
+     {"id": "t2", "title": "Sort the recycling", "status": "notStarted"},
+     {"id": "t3", "title": "Clean the filter", "status": "completed"}
+    ]
+   },
+   {
+    "slot": "errands",
+    "listId": "list-errands",
+    "title": "Errands",
+    "openCount": 2,
+    "items": [
+     {"id": "t4", "title": "Return the library books", "status": "notStarted"},
+     {"id": "t5", "title": "Pick up parcel", "status": "inProgress"}
+    ]
+   },
+   {
+    "slot": "workshop",
+    "listId": "list-workshop",
+    "title": "Workshop",
+    "openCount": 1,
+    "items": [
+     {"id": "t6", "title": "Sharpen the plane blade", "status": "notStarted"}
+    ]
+   }
+  ]
+ },
+ "empty": {"slots": [], "totalOpenCount": 0},
+ "status": {
+  "lists": [
+   {"id": "list-home", "displayName": "Home Chores"},
+   {"id": "list-errands", "displayName": "Errands"},
+   {"id": "list-workshop", "displayName": "Workshop"}
+  ],
+  "inboundSync": {"lastError": ""}
+ }
+}

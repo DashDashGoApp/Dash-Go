@@ -1,0 +1,12 @@
+{
+ "_comment": "SYNTHETIC payload for the R7 alert-popup witness `alert2`: the same popup on a MODERATE alert that ends on the NEXT day, so `fmtUntil` paints the `FMT.popDay` prefix ('Fri, Nov 20 04:00') instead of the same-day branch, and whose description is long enough to wrap several lines inside `#popbody`'s 18px/1.55 pre-wrap text at the 560px panel width. No instruction, so the tail is headline + blank line + description only. Fictional place names.",
+ "alert": {
+  "event": "Flash Flood Watch",
+  "severity": "moderate",
+  "area": "Example River Valley",
+  "headline": "Heavy rain may cause flooding overnight.",
+  "desc": "Runoff from repeated showers can fill low crossings and culverts before dawn, so plan an alternate route and never drive through standing water on an unfamiliar road.",
+  "instruction": "",
+  "endsLocal": [2026, 10, 20, 4, 0]
+ }
+}

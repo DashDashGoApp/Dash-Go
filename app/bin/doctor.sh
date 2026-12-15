@@ -43,6 +43,9 @@ SECTION_EMITTED=0
 # A 0,0 weather cache is one root cause even when the cache body is also an
 # upstream provider-error payload. Keep the diagnosis to one actionable item.
 WEATHER_ZERO_CACHE=0
+# Set when the Dashboard data report already spoke about ui/fonts, so the native
+# kiosk section does not repeat the same finding (or the same "present" line).
+DATA_FONTS_REPORTED=0
 # Scheduler output stays friendly in the scan; detailed plan output retains the
 # precise canonical cron line for an administrator who needs it.
 CRON_PROBLEM=""
@@ -181,6 +184,241 @@ go_runtime_trusted(){ [ "${GO_RUNTIME_TRUSTED:-0}" = 1 ]; }
 
 have(){ command -v "$1" >/dev/null 2>&1; }
 
+# ------------------------------------------------------------------- kiosk runtime
+# Dash-Go 2.0.0 ships a native Rust kiosk (bin/dashgo-kiosk) beside the 1.5.x
+# Surf/WebKitGTK path. Exactly ONE decision says which one this device runs: the
+# launcher's own `kiosk_runtime_effective` (bin/dashboard-kiosk-lib.sh), which
+# kiosk.sh and the cron writer call too. Doctor reads that, then the launcher's
+# status file, and only then assumes web, so a healthy native device can never be
+# judged against Surf.
+doctor_kiosk_status_file(){ printf '%s/kiosk-runtime-status.json\n' "$CACHE_DIR"; }
+# One field from the launcher's single-line status file (empty when absent).
+doctor_kiosk_status_field(){
+  local file
+  file="$(doctor_kiosk_status_file)"
+  [ -f "$file" ] || return 0
+  python3 - "$file" "${1:-}" <<'PYKR' 2>/dev/null || true
+import json, sys
+try:
+    value = json.load(open(sys.argv[1], encoding="utf-8"))
+except Exception:
+    raise SystemExit(0)
+print(value.get(sys.argv[2], "") or "")
+PYKR
+}
+# runtime<TAB>source<TAB>reason, from the launcher's own resolver when present so
+# Doctor can name WHY a device is not on the native kiosk, then from its status file.
+doctor_kiosk_selection(){
+  if declare -F kiosk_runtime_select >/dev/null 2>&1; then
+    ( kiosk_runtime_select 2>/dev/null; printf '%s\t%s\t%s\n' "${KIOSK_RUNTIME:-web}" "${KIOSK_RUNTIME_SOURCE:-unknown}" "${KIOSK_RUNTIME_REASON:-}" )
+    return 0
+  fi
+  printf '%s\t%s\t%s\n' "$(doctor_kiosk_status_field runtime)" "$(doctor_kiosk_status_field source)" "$(doctor_kiosk_status_field reason)"
+}
+doctor_kiosk_runtime(){ doctor_kiosk_selection | cut -f1; }
+# The 2.0.0 launcher, not just any kiosk.sh: it resolves a native child and starts
+# the hang watchdog. Older launchers have neither, so Doctor stays silent there.
+doctor_kiosk_launcher_native_capable(){
+  [ -f "$DASH/kiosk.sh" ] && grep -Fq 'kiosk_native_hang_watch' "$DASH/kiosk.sh" 2>/dev/null
+}
+doctor_kiosk_launcher_pids(){ kiosk_candidate_pids | awk 'NF && !seen[$0]++'; }
+doctor_kiosk_child_pids(){  # launcher pid
+  have ps || return 0
+  ps -o pid= --ppid "$1" 2>/dev/null | tr -d ' '
+}
+# The native presenter: a child of the kiosk launcher whose program is dashgo-kiosk
+# (a plain binary, or the per-architecture binary a selector exec's). Matching comm
+# alone would miss a selector, so argv is checked too.
+doctor_native_pids(){
+  local launcher child comm argv
+  {
+  for launcher in $(doctor_kiosk_launcher_pids); do
+    for child in $(doctor_kiosk_child_pids "$launcher"); do
+      comm="$(ps -p "$child" -o comm= 2>/dev/null | tr -d '[:space:]')"
+      argv="$(tr '\0' ' ' < "/proc/$child/cmdline" 2>/dev/null || true)"
+      case "$comm" in dashgo-kiosk*) printf '%s\n' "$child"; continue ;; esac
+      case "$argv" in *"/dashgo-kiosk"*) printf '%s\n' "$child" ;; esac
+    done
+  done
+  # A release ships `bin/dashgo-kiosk` as a selector that execs the per-arch binary, so the live
+  # process is `dashgo-kiosk-linux-<arch>` (comm cut to 15 chars). Also count any process whose
+  # executable is this install's kiosk binary, launcher child or not (read-only /proc scan).
+  local dir comm exe base me
+  me="$(id -u 2>/dev/null || echo x)"
+  for dir in /proc/[0-9]*; do
+    # builtins only until a name matches: a rig/desktop has thousands of pids.
+    comm=""; read -r comm < "$dir/comm" 2>/dev/null || continue
+    case "$comm" in dashgo-kiosk*) ;; *) continue ;; esac
+    [ "$me" = 0 ] || [ -O "$dir" ] || continue
+    exe="$(readlink "$dir/exe" 2>/dev/null || true)"
+    case "$exe" in "$DASH"/bin/*) ;; *) continue ;; esac
+    base="${exe##*/}"; base="${base% (deleted)}"
+    case "$base" in dashgo-kiosk|dashgo-kiosk-linux-*) printf '%s\n' "${dir#/proc/}" ;; esac
+  done
+  } | awk 'NF && !seen[$0]++'
+}
+# True when pid argv is the presenting loop (`run`), not a transient splash/safe-mode page.
+doctor_native_pid_presents(){
+  case "$(tr '\0' ' ' < "/proc/$1/cmdline" 2>/dev/null || true)" in *" run "*) return 0 ;; esac
+  return 1
+}
+# The watchdog is the kiosk.sh subshell the launcher forks beside the native child.
+doctor_kiosk_watchdog_pids(){
+  local launcher child comm
+  for launcher in $(doctor_kiosk_launcher_pids); do
+    for child in $(doctor_kiosk_child_pids "$launcher"); do
+      comm="$(ps -p "$child" -o comm= 2>/dev/null | tr -d '[:space:]')"
+      case "$comm" in kiosk.sh) printf '%s\n' "$child" ;; esac
+    done
+  done | awk 'NF && !seen[$0]++'
+}
+# The 5 s frame beacon. The kiosk writes it under the SESSION's XDG_RUNTIME_DIR,
+# which an SSH/no-login shell usually does not share, so every documented location
+# is considered and the freshest one wins — otherwise Doctor would report a healthy
+# kiosk as not beating whenever it runs outside the graphical session.
+doctor_kiosk_beacon_file(){
+  local uid candidate best="" best_mtime=0 mtime
+  uid="$(id -u 2>/dev/null || echo 0)"
+  # Inside a graphical session XDG_RUNTIME_DIR IS the session's runtime dir, so its
+  # beacon is authoritative and no other candidate is consulted.
+  if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -f "$XDG_RUNTIME_DIR/dashgo-kiosk.alive" ]; then
+    printf '%s\n' "$XDG_RUNTIME_DIR/dashgo-kiosk.alive"
+    return 0
+  fi
+  for candidate in \
+    "/run/user/$uid/dashgo-kiosk.alive" \
+    "/dev/shm/dashgo-kiosk-$uid.alive"; do
+    [ -f "$candidate" ] || continue
+    mtime="$(stat -c %Y "$candidate" 2>/dev/null || echo 0)"
+    [ "$mtime" -gt "$best_mtime" ] && { best="$candidate"; best_mtime="$mtime"; }
+  done
+  [ -n "$best" ] && printf '%s\n' "$best"
+}
+# The launcher's ONE strike counter is defined in kiosk.sh (not the shared lib), so
+# Doctor counts it with the same rule instead of calling it: <epoch> <kind> <sha>
+# lines, inside DASH_KIOSK_NATIVE_FAILURE_WINDOW (24 h), for the binary installed now.
+# A strike for a binary that has since been replaced is history, not a finding.
+doctor_kiosk_strike_count(){
+  local file="$CACHE_DIR/kiosk-native-failures" now cutoff sha
+  [ -f "$file" ] || { printf '0\n'; return 0; }
+  now="$(date +%s)"
+  cutoff=$(( now - ${DASH_KIOSK_NATIVE_FAILURE_WINDOW:-86400} ))
+  sha="$(doctor_kiosk_fingerprint 2>/dev/null || true)"
+  [ -n "$sha" ] || { printf '0\n'; return 0; }
+  awk -v c="$cutoff" -v s="$sha" '$1 ~ /^[0-9]+$/ && $1 >= c && $3 == s {n++} END{print n+0}' "$file" 2>/dev/null || printf '0\n'
+}
+# ELF e_machine -> the architecture name a person recognizes (for fix hints).
+doctor_elf_machine_name(){
+  case "$1" in
+    3) printf 'i686/x86\n' ;;
+    40) printf 'armv7\n' ;;
+    62) printf 'x86_64\n' ;;
+    183) printf 'aarch64 (arm64)\n' ;;
+    *) printf 'machine %s\n' "$1" ;;
+  esac
+}
+# Everything below is Doctor's OWN copy of a launcher rule. Doctor is the tool an
+# owner runs when an install is half-updated (a 2.0.0 kiosk over a 1.5.x tree is
+# exactly that), so it must not answer "the program is missing" merely because the
+# installed bin/dashboard-common.sh predates the shared kiosk library.
+doctor_host_arch(){
+  case "$(uname -m 2>/dev/null || echo unknown)" in
+    x86_64|amd64) printf 'x86_64\n' ;;
+    i?86) printf 'i686\n' ;;
+    aarch64|arm64) printf 'aarch64\n' ;;
+    armv7l|armv8l) printf 'armv7\n' ;;
+    armv6l) printf 'armv6\n' ;;
+    *) printf 'unknown\n' ;;
+  esac
+}
+doctor_expected_elf_machine(){
+  case "$(doctor_host_arch)" in
+    x86_64) printf '62\n' ;;
+    i686) printf '3\n' ;;
+    aarch64) printf '183\n' ;;
+    armv7|armv6) printf '40\n' ;;
+  esac
+}
+# The RELEASE asset name for this CPU: bin/dashgo-kiosk-linux-amd64|386|arm64|armv7|armv6
+# (RELEASING.md). Doctor must ask for the same file the launcher and the installer's
+# manifest/quarantine rules use, or it reports a healthy native install as missing.
+doctor_release_arch(){
+  case "$(uname -m 2>/dev/null || echo unknown)" in
+    x86_64|amd64) printf 'amd64\n' ;;
+    i?86) printf '386\n' ;;
+    aarch64|arm64) printf 'arm64\n' ;;
+    armv6l) printf 'armv6\n' ;;
+    armv7l|armv8l) printf 'armv7\n' ;;
+    *) printf 'unknown\n' ;;
+  esac
+}
+# Empty for a non-ELF file: a selector script is legitimate.
+doctor_elf_machine(){  # file
+  local magic
+  magic="$(head -c 4 "$1" 2>/dev/null | od -An -tx1 2>/dev/null | tr -d ' \n')"
+  case "$magic" in 7f454c46) ;; *) return 0 ;; esac
+  od -An -tu1 -j18 -N2 "$1" 2>/dev/null | awk 'NF{print $1 + 256*$2; exit}'
+}
+doctor_native_arch_ok(){  # file
+  local have want
+  have="$(doctor_elf_machine "$1")"
+  [ -n "$have" ] || return 0
+  want="$(doctor_expected_elf_machine)"
+  [ -n "$want" ] && [ "$have" = "$want" ]
+}
+# Sets DOCTOR_NATIVE_BIN (usable program) and DOCTOR_NATIVE_REJECT
+# (not-executable | arch-mismatch | empty when simply absent), in the launcher's own
+# order: the configured path, the release's per-arch name (`dashgo-kiosk-linux-<goarch>`),
+# the pre-2.0.0 kit name (`dashgo-kiosk-<uname -m>`), then the plain name.
+doctor_kiosk_native_resolve(){
+  local cand
+  DOCTOR_NATIVE_BIN=""; DOCTOR_NATIVE_REJECT=""
+  for cand in "${DASH_KIOSK_BIN:-}" \
+              "$BIN_DIR/dashgo-kiosk-linux-$(doctor_release_arch)" \
+              "$BIN_DIR/dashgo-kiosk-$(doctor_host_arch)" \
+              "$BIN_DIR/dashgo-kiosk"; do
+    [ -n "$cand" ] || continue
+    [ -e "$cand" ] || continue
+    if [ ! -x "$cand" ]; then DOCTOR_NATIVE_REJECT="not-executable"; continue; fi
+    if ! doctor_native_arch_ok "$cand"; then DOCTOR_NATIVE_REJECT="arch-mismatch"; continue; fi
+    DOCTOR_NATIVE_BIN="$cand"
+    return 0
+  done
+  return 1
+}
+# The paint data the native renderer needs to draw anything but an empty frame.
+doctor_kiosk_data_present(){
+  local data="${DASHGO_KIOSK_DATA:-$DASH/kiosk-data}" style
+  [ -r "$data/themes/basic_palette.json" ] || return 1
+  for style in "$data"/visual/styles_*x*.json; do
+    [ -r "$style" ] && return 0
+  done
+  return 1
+}
+doctor_kiosk_fingerprint(){  # the installed program's identity (strikes/fallback key)
+  local file="${1:-${DOCTOR_NATIVE_BIN:-}}"
+  [ -n "$file" ] && [ -f "$file" ] || return 1
+  if have sha256sum; then sha256sum "$file" 2>/dev/null | awk '{print $1; exit}'; return 0; fi
+  printf '%s-%s\n' "$(stat -c %s "$file" 2>/dev/null || echo 0)" "$(stat -c %Y "$file" 2>/dev/null || echo 0)"
+}
+# A remembered native failure keeps the web runtime for the SAME program only; a new
+# binary (any update) retires it, which is the way back to the native kiosk.
+doctor_kiosk_fallback_active(){
+  local want got
+  [ -f "$CACHE_DIR/kiosk-native-fallback" ] || return 1
+  want="$(sed -n 's/^binary=//p' "$CACHE_DIR/kiosk-native-fallback" 2>/dev/null | head -1)"
+  got="$(doctor_kiosk_fingerprint 2>/dev/null || true)"
+  [ -n "$want" ] && [ -n "$got" ] && [ "$want" = "$got" ]
+}
+doctor_kiosk_beacon_age(){  # seconds since the 5 s frame beacon was written
+  local beacon mtime
+  beacon="$(doctor_kiosk_beacon_file)"
+  [ -n "$beacon" ] || return 1
+  mtime="$(stat -c %Y "$beacon" 2>/dev/null || echo 0)"
+  [ "$mtime" -gt 0 ] || return 1
+  printf '%s\n' "$(( $(date +%s) - mtime ))"
+}
+
 # Keep Doctor's platform language aligned with the installer without importing
 # installer code. Older Debian generations are maintenance-only; Bookworm is
 # supported, Trixie is recommended, and future releases are conservative.
@@ -210,7 +448,7 @@ doctor_os_support(){
 }
 
 check_platform_compatibility(){
-  local raw level label cfg candidate missing=""
+  local raw level label cfg candidate candidates missing=""
   section "Platform compatibility"
   raw="$(doctor_os_support)"
   level="${raw%%$'\t'*}"; label="${raw#*$'\t'}"
@@ -222,7 +460,17 @@ check_platform_compatibility(){
     *) warn "Unrecognized operating system: $label; use Bookworm or Trixie for a supported kiosk install" ;;
   esac
   if have apt-cache; then
-    for candidate in surf openbox wmctrl x11-xserver-utils curl; do
+    # Surf/WebKit and wmctrl are the WEB kiosk's dependencies. A 2.0.0 device on the
+    # native runtime needs neither (the native presenter maps its own fullscreen
+    # window), so requiring them there would fail a healthy device for packages it
+    # must not install.
+    candidates="openbox x11-xserver-utils curl"
+    if [ "$(doctor_kiosk_runtime)" = native ]; then
+      :
+    else
+      candidates="surf wmctrl $candidates"
+    fi
+    for candidate in $candidates; do
       if [ "$(apt-cache policy "$candidate" 2>/dev/null | awk '/Candidate:/ {print $2; exit}')" = "(none)" ]; then
         missing="$missing $candidate"
       fi
@@ -380,17 +628,19 @@ EOF
   restart_server
 }
 
+# Doctor reports the DERIVED runtime tier. DOCTOR_PROFILE stays a test seam;
+# nothing reads a stored performance-profile setting any more.
 doctor_profile(){
   local profile=""
   if [ -n "${DOCTOR_PROFILE:-}" ]; then
     profile="$DOCTOR_PROFILE"
   elif declare -F dashboard_profile >/dev/null 2>&1; then
     profile="$(dashboard_profile 2>/dev/null || true)"
-  elif [ -f "$CONFIG_DIR/config.local.js" ]; then
-    profile="$(sed -nE 's/.*profile[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' "$CONFIG_DIR/config.local.js" | head -1)"
+  else
+    profile="$(tr -d '\000' </proc/device-tree/model 2>/dev/null || true)"
   fi
   profile="$(printf '%s' "${profile:-balanced}" | tr '[:upper:]' '[:lower:]')"
-  case "$profile" in zero2|low|low-power) profile=lite;; standard|default) profile=balanced;; maximum) profile=enhanced;; esac
+  case "$profile" in lite|*zero*|low|low-power) profile=lite;; *) profile=balanced;; esac
   printf '%s\n' "$profile"
 }
 
@@ -412,6 +662,24 @@ cron_optional_nightly_enabled(){
   fi
 }
 
+# R1b: the nightly Surf restart is scheduled only when the kiosk runtime is web — the line
+# recycled WebKit's leak, and a native kiosk has no surf. The gate is the shared one
+# (dashboard-common.sh), so Doctor cannot ask for a line the installer would refuse to write.
+cron_nightly_runtime_ok(){
+  local runtime
+  if declare -F dashboard_cron_nightly_runtime_ok >/dev/null 2>&1; then
+    dashboard_cron_nightly_runtime_ok
+  else
+    # Same decision the scan reports, so a half-updated tree cannot make Doctor
+    # demand a Surf recycle line on a device whose display is the native kiosk.
+    # An unknown runtime (1.x tree, no launcher record) keeps the historical web
+    # policy rather than silently dropping a job from the expected schedule.
+    runtime="$(doctor_kiosk_runtime)"
+    [ -n "$runtime" ] || return 0
+    [ "$runtime" = web ]
+  fi
+}
+
 cron_expected_lines(){
   local cron="${1:-}"
   if declare -F dashboard_cron_expected_lines >/dev/null 2>&1; then
@@ -428,7 +696,8 @@ cron_expected_lines(){
     [ -x "$BIN" ] && printf '%s %s %s --gen-events-cache >/dev/null 2>&1\n' "$cadence" "$lowprio" "$BIN"
     [ -x "$BIN_DIR/dashboard-housekeeping.sh" ] && printf '7 3 * * * %s %s/dashboard-housekeeping.sh >/dev/null 2>&1\n' "$lowprio" "$BIN_DIR"
     [ -x "$BIN_DIR/dashboard-health-guard.sh" ] && printf '*/30 * * * * %s/dashboard-health-guard.sh >/dev/null 2>&1\n' "$BIN_DIR"
-    cron_optional_nightly_enabled "$cron" && printf '%s\n' '55 1 * * * pkill -x surf >/dev/null 2>&1 # dashboard-nightly-browser-restart'
+    cron_optional_nightly_enabled "$cron" && cron_nightly_runtime_ok &&
+      printf '%s\n' '55 1 * * * pkill -x surf >/dev/null 2>&1 # dashboard-nightly-browser-restart'
   fi
 }
 
@@ -577,7 +846,7 @@ check_installation(){
       ok "Go architecture selector starts successfully"
     else
       doctor_plan_add safe executable-modes "Restore executable permissions" "The Dash-Go selector cannot start normally; file mode bits may be missing." "Restores executable mode only on packaged Dash-Go scripts and binaries." "File contents and personal data."
-      if can_apply_fix executable-modes && chmod +x "$BIN_DIR"/dashboard-control-server* "$BIN_DIR"/*.sh "$DASH/kiosk.sh" 2>/dev/null && "$BIN" --json-validate "$DASH/manifest.json" >/dev/null 2>&1; then
+      if can_apply_fix executable-modes && chmod +x "$BIN_DIR"/dashboard-control-server* "$BIN_DIR"/*.sh "$BIN_DIR"/dashgo-kiosk* "$DASH/kiosk.sh" 2>/dev/null && "$BIN" --json-validate "$DASH/manifest.json" >/dev/null 2>&1; then
         fixed "restored executable permissions for the selected Go binary"
       else
         doctor_plan_add repair installer-repair "Refresh Dash-Go application files" "The packaged Go selector cannot start the expected binary." "Downloads and validates the selected release, then replaces application files in a staged repair." "Personal settings, calendars, caches, and logs."
@@ -586,7 +855,7 @@ check_installation(){
     fi
   else
     doctor_plan_add safe executable-modes "Restore executable permissions" "The Dash-Go selector is missing executable mode bits." "Restores executable mode on packaged Dash-Go scripts and binaries where the files are present." "File contents and personal data."
-    if can_apply_fix executable-modes && chmod +x "$BIN_DIR"/dashboard-control-server* "$BIN_DIR"/*.sh "$DASH/kiosk.sh" 2>/dev/null && [ -x "$BIN" ]; then
+    if can_apply_fix executable-modes && chmod +x "$BIN_DIR"/dashboard-control-server* "$BIN_DIR"/*.sh "$BIN_DIR"/dashgo-kiosk* "$DASH/kiosk.sh" 2>/dev/null && [ -x "$BIN" ]; then
       fixed "restored executable permissions for Dash-Go scripts and binaries"
     else
       doctor_plan_add repair installer-repair "Refresh Dash-Go application files" "The Dash-Go selector is missing or cannot be made executable." "Downloads and validates the selected release, then replaces application files in a staged repair." "Personal settings, calendars, caches, and logs."
@@ -598,6 +867,26 @@ check_installation(){
     manifest_version="$("$BIN" --json-get "$DASH/manifest.json" version '' 2>/dev/null | tr -d '"\r\n')"
     version="$(head -1 "$DASH/VERSION" 2>/dev/null | tr -d '\r\n')"
     if [ -n "$manifest_version" ] && [ "$manifest_version" = "$version" ]; then ok "VERSION and application manifest agree"; else doctor_plan_add repair installer-repair "Refresh Dash-Go application files" "VERSION and the packaged application manifest disagree." "Downloads and verifies the selected release, then restores a matched application set." "Personal settings, calendars, caches, and logs."; fail_fix "VERSION '$version' differs from manifest '$manifest_version'" "run ~/install.sh --repair"; fi
+  fi
+
+  # 2.0.0+: the release manifest must declare the native kiosk runtime and the
+  # kiosk files it names must be installed, or the display runtime this release
+  # claims cannot be proven. The launcher already fails closed to the web
+  # runtime; Doctor reports the broken declaration so a repair is offered.
+  if [ -x "$BIN" ] && [ -f "$DASH/manifest.json" ]; then
+    local manifest_major kiosk_manifest_problem kiosk_manifest_version
+    kiosk_manifest_version="$(head -1 "$DASH/VERSION" 2>/dev/null | tr -d ' \r\n')"
+    manifest_major="${kiosk_manifest_version%%.*}"
+    case "$manifest_major" in ''|*[!0-9]*) manifest_major=0 ;; esac
+    if [ "$manifest_major" -ge 2 ]; then
+      kiosk_manifest_problem="$(manifest_kiosk_runtime_problem "$DASH/manifest.json" "$DASH" "$kiosk_manifest_version" 2>/dev/null || true)"
+      if [ -z "$kiosk_manifest_problem" ]; then
+        ok "release manifest declares the native kiosk runtime (kioskRuntime: native)"
+      else
+        doctor_plan_add repair installer-repair "Restore the native kiosk release declaration" "The installed release does not prove its display runtime: ${kiosk_manifest_problem}." "Downloads and verifies the selected release, then restores a matched application set." "Personal settings, calendars, caches, and logs."
+        fail_fix "release manifest does not prove the native kiosk runtime: ${kiosk_manifest_problem}" "run ~/install.sh --repair"
+      fi
+    fi
   fi
 
   if [ -x "$BIN" ]; then
@@ -764,9 +1053,17 @@ check_data(){
 
   data_report="$(doctor_data_report 2>&1 || true)"
   if doctor_data_has "$data_report" 'DASHBOARD_FONTS_MISSING'; then
-    doctor_plan_add repair dashboard-fonts "Restore missing dashboard display fonts" "One or more bundled Dash-Go webfonts are missing, so the kiosk is using its readable system fallback." "Downloads and validates only the five required dashboard font files into ui/fonts." "Dashboard settings, calendars, downloaded optional fonts, and all unrelated user files."
-    warn_fix "dashboard display fonts are missing; the kiosk is using fallback fonts" "run ~/install.sh --repair --system"
+    DATA_FONTS_REPORTED=1
+    doctor_plan_add repair dashboard-fonts "Restore missing dashboard display fonts" "One or more bundled Dash-Go fonts are missing, so the kiosk cannot draw its text as designed." "Downloads and validates only the five required dashboard font files into ui/fonts." "Dashboard settings, calendars, downloaded optional fonts, and all unrelated user files."
+    # Both runtimes read ui/fonts, but only the WebView falls back to a readable
+    # system face; the native renderer paints its own glyphs from these files.
+    if [ "$(doctor_kiosk_runtime)" = native ]; then
+      fail_fix "dashboard display fonts are missing; the native kiosk cannot draw its text without them" "run ~/install.sh --repair --system"
+    else
+      warn_fix "dashboard display fonts are missing; the kiosk is using fallback fonts" "run ~/install.sh --repair --system"
+    fi
   elif doctor_data_has "$data_report" 'DASHBOARD_FONTS_OK'; then
+    DATA_FONTS_REPORTED=1
     ok "dashboard display fonts are present"
   fi
   if doctor_data_has "$data_report" 'CALENDAR_MANIFEST_(ABSENT|INVALID)|CALENDAR_SOURCE_MISSING'; then
@@ -858,7 +1155,7 @@ check_data(){
       if cron_schedule_status; then
         ok "canonical Dash-Go scheduled jobs are installed ($(doctor_profile) event cadence $(cron_event_spec))"
       else
-        doctor_plan_add safe scheduler "Restore canonical Dash-Go scheduled jobs" "${CRON_PROBLEM:-Managed jobs need reconciliation.}" "Restores calendar, message, event-cache, holiday, housekeeping, and health-guard jobs for the active profile." "All unrelated personal cron entries and an existing nightly Surf restart." "${CRON_PROBLEM_DETAIL:-}"
+        doctor_plan_add safe scheduler "Restore canonical Dash-Go scheduled jobs" "${CRON_PROBLEM:-Managed jobs need reconciliation.}" "Restores calendar, message, event-cache, holiday, housekeeping, and health-guard jobs for this device's derived tier." "All unrelated personal cron entries and an existing nightly Surf restart." "${CRON_PROBLEM_DETAIL:-}"
         if can_apply_fix scheduler && repair_cron && cron_schedule_status; then
           fixed "restored canonical scheduled events, messages, calendars, holidays, housekeeping, and health guard"
         else
@@ -1104,13 +1401,15 @@ kiosk_process_details(){
 
 current_kiosk_log_errors(){
   # A duplicate launcher that immediately recognizes the live lock and exits
-  # is normal race protection, not an active launcher failure.
-  printf '%s' "$1"     | grep -Ei 'duplicate launcher|could not acquire kiosk lock|openbox.*(not found|failed)|surf.*(failed|missing|command not found)|surf exit looked unexpected|fullscreen helper (unavailable|could not find|failed)|wmctrl.*(not installed|unavailable)|cannot open display|could not connect to display'     | grep -Evi 'already running as pid [0-9]+; this duplicate launcher will exit'     | tail -5 | trim_line || true
+  # is normal race protection, not an active launcher failure. The native
+  # runtime's own failure lines count too: a fallback, a watchdog hang kill, or
+  # an exec/start failure is exactly as actionable as a broken Surf launch.
+  printf '%s' "$1"     | grep -Ei 'duplicate launcher|could not acquire kiosk lock|openbox.*(not found|failed)|surf.*(failed|missing|command not found)|surf exit looked unexpected|fullscreen helper (unavailable|could not find|failed)|wmctrl.*(not installed|unavailable)|cannot open display|could not connect to display|FALLBACK: native kiosk|FALLBACK IMPOSSIBLE: native kiosk|WATCHDOG: native kiosk hung|native kiosk failed to (start|exec|stay up)|exec format error'     | grep -Evi 'already running as pid [0-9]+; this duplicate launcher will exit'     | tail -5 | trim_line || true
 }
 
 check_kiosk(){
-  local gui=0 gui_active=0 gui_expected=0 wayland_active=0 default_dm="" kiosk_lines="" kiosk_roots="" independent_kiosks="" independent_count=0 kiosk_count=0 surf_count=0 lock="$CACHE_DIR/kiosk.lock" pid="" lock_kiosk_pid="" cmd="" session="" autouser="" path="" errors="" relaunches=0 missing_gui="" legacy="" detail="" surf_pid="" surf_window="" kiosk_log="" openbox_log=""
-  section "Kiosk, Surf, and graphical session"
+  local gui=0 gui_active=0 gui_expected=0 wayland_active=0 default_dm="" kiosk_lines="" kiosk_roots="" independent_kiosks="" independent_count=0 kiosk_count=0 surf_count=0 gui_commands="" kiosk_runtime="" native_count=0 lock="$CACHE_DIR/kiosk.lock" pid="" lock_kiosk_pid="" cmd="" session="" autouser="" path="" errors="" relaunches=0 strikes_logged=0 missing_gui="" legacy="" detail="" surf_pid="" surf_window="" kiosk_log="" openbox_log="" kiosk_bin=""
+  section "Kiosk and display session"
 
   if [ -n "${WAYLAND_DISPLAY:-}" ] || { have pgrep && { pgrep -x labwc >/dev/null 2>&1 || pgrep -x wayfire >/dev/null 2>&1 || pgrep -x sway >/dev/null 2>&1; }; }; then wayland_active=1; fi
   if have pgrep && { pgrep -x openbox >/dev/null 2>&1 || pgrep -x lightdm >/dev/null 2>&1; }; then gui_active=1; fi
@@ -1143,8 +1442,12 @@ check_kiosk(){
     if [ -x "$path" ]; then
       ok "executable: ${path#$DASH/}"
     elif [ -f "$path" ]; then
-      doctor_plan_add safe kiosk-executables "Restore kiosk script permissions" "A packaged kiosk script has lost its executable mode bit." "Restores executable mode only for known Dash-Go kiosk scripts." "Script contents, settings, and personal files."
-      if can_apply_fix kiosk-executables && chmod +x "$path"; then fixed "restored executable permission: ${path#$DASH/}"; else fail_fix "kiosk component is not executable: $path" "select Restore kiosk script permissions or run ~/install.sh --repair"; fi
+      doctor_plan_add safe kiosk-executables "Restore kiosk program permissions" "A packaged kiosk script or the native kiosk program has lost its executable mode bit." "Restores executable mode only for known Dash-Go kiosk scripts and the native kiosk program." "Program contents, settings, and personal files."
+      if can_apply_fix kiosk-executables; then
+        chmod +x "$path" 2>/dev/null || true
+        for kiosk_bin in "$BIN_DIR"/dashgo-kiosk*; do [ -e "$kiosk_bin" ] && { chmod +x "$kiosk_bin" 2>/dev/null || true; }; done
+      fi
+      if [ -x "$path" ]; then fixed "restored executable permission: ${path#$DASH/}"; else fail_fix "kiosk component is not executable: $path" "select Restore kiosk program permissions or run ~/install.sh --repair"; fi
     else
       doctor_plan_add repair installer-repair "Refresh Dash-Go application files" "A required kiosk component is missing." "Downloads and verifies the selected release, then restores missing app files in a staged repair." "Personal settings, calendars, caches, and logs."
       fail_fix "missing kiosk component: $path" "run ~/install.sh --repair"
@@ -1152,12 +1455,21 @@ check_kiosk(){
   done
 
   if [ "$gui" -eq 1 ]; then
-    for path in surf openbox wmctrl xset curl; do have "$path" || missing_gui="$missing_gui $path"; done
+    # The native kiosk maps its own fullscreen window and never shells out to
+    # Surf, so Surf and wmctrl are required only by the web runtime. X11 tools
+    # (xset), the window manager (openbox) and curl stay required either way.
+    gui_commands="openbox xset curl"
+    [ "$(doctor_kiosk_runtime)" = native ] || gui_commands="surf wmctrl $gui_commands"
+    for path in $gui_commands; do have "$path" || missing_gui="$missing_gui $path"; done
     if [ -z "$missing_gui" ]; then
-      ok "required graphical kiosk commands are available"
+      if [ "$(doctor_kiosk_runtime)" = native ]; then
+        ok "required graphical kiosk commands are available (native runtime needs no browser)"
+      else
+        ok "required graphical kiosk commands are available"
+      fi
     else
-      doctor_plan_add manual kiosk-dependencies "Install missing graphical kiosk dependencies" "The managed kiosk session cannot start without:${missing_gui}." "Installs the supported Surf/Openbox/X11 support packages." "Dashboard data and settings."
-      fail_fix "graphical kiosk dependencies are missing:$missing_gui" "sudo apt-get install -y surf openbox wmctrl x11-xserver-utils curl"
+      doctor_plan_add manual kiosk-dependencies "Install missing graphical kiosk dependencies" "The managed kiosk session cannot start without:${missing_gui}." "Installs the supported X11 window-manager and browser support packages for the selected kiosk runtime." "Dashboard data and settings."
+      fail_fix "graphical kiosk dependencies are missing:$missing_gui" "sudo apt-get install -y$missing_gui"
     fi
   elif have lightdm || [ -f "$XSESSION_FILE" ]; then
     info "graphical kiosk files are installed but no managed graphical session is active"
@@ -1230,7 +1542,22 @@ check_kiosk(){
       info "no kiosk launcher process (normal on a headless/non-kiosk install)"
     fi
 
-    if [ "$surf_count" -eq 1 ]; then
+    # 2.0.0 dual runtime: a missing Surf process is normal on a native device, and
+    # the launcher's own status file says which runtime is on the glass and why.
+    # Failback reporting lives in check_native_kiosk so one root cause is stated once.
+    kiosk_runtime="$(doctor_kiosk_status_field runtime)"
+    [ -n "$kiosk_runtime" ] || kiosk_runtime="$(doctor_kiosk_runtime)"
+    native_count="$(doctor_native_pids | awk 'NF{n++} END{print n+0}')"
+    if [ "$kiosk_runtime" = native ] || [ "$(doctor_kiosk_runtime)" = native ]; then
+      if [ "$native_count" -ge 1 ]; then
+        ok "the native kiosk (dashgo-kiosk) is running"
+        [ "$surf_count" -gt 0 ] && info "a Surf process is also running; it is not the selected kiosk runtime"
+      elif [ "$gui" -eq 1 ]; then
+        warn_fix "the native kiosk is selected but no dashgo-kiosk process is running" "review logs/kiosk.log and logs/openbox-session.log, then restart LightDM or reboot"
+      else
+        info "the native kiosk is selected but no graphical session is running"
+      fi
+    elif [ "$surf_count" -eq 1 ]; then
       ok "one user-owned Surf browser is running"
       surf_pid="$(pgrep -u "$USER_NAME" -x surf 2>/dev/null | head -1 || true)"
       if [ "$gui" -eq 1 ] && have wmctrl && [ -n "$surf_pid" ]; then
@@ -1246,7 +1573,9 @@ check_kiosk(){
     elif [ "$surf_count" -gt 1 ]; then
       warn_fix "$surf_count user-owned Surf browser processes are running; Doctor will not kill them automatically" "keep one Surf process, then restart the graphical session"
     elif [ "$gui" -eq 1 ]; then
-      if pgrep -x openbox >/dev/null 2>&1; then
+      if doctor_kiosk_launcher_native_capable; then
+        warn_fix "no kiosk display process is running (neither the native kiosk nor Surf)" "review logs/kiosk.log, remove a stale lock if present, then restart LightDM or reboot"
+      elif pgrep -x openbox >/dev/null 2>&1; then
         warn_fix "Openbox is running but Surf is absent; the kiosk may be stranded on the desktop background" "review kiosk.log, remove a stale lock if present, then restart LightDM or reboot"
       else
         warn_fix "Surf is not running in the managed graphical installation" "check logs/openbox-session.log, then restart LightDM or reboot"
@@ -1293,12 +1622,257 @@ check_kiosk(){
     if [ -n "$kiosk_log" ]; then
       errors="$(current_kiosk_log_errors "$kiosk_log")"
       [ -z "$errors" ] && ok "current kiosk log has no common launcher failure signature" || warn "current kiosk session has launcher failures: $errors"
-      relaunches="$(printf '%s' "$kiosk_log" | grep -Eic 'surf exit looked unexpected' || true)"
-      if [ "$relaunches" -ge 3 ] 2>/dev/null; then
-        warn_fix "current kiosk session shows $relaunches unexpected Surf exits; Doctor will not terminate a live kiosk automatically" "review the first Surf/Openbox error in logs/kiosk.log, then restart LightDM or reboot"
+      # The web runtime restarts Surf when it dies; the native runtime counts strikes
+      # and hands the session to web at three, so each counter is read only on the
+      # runtime that actually writes it.
+      if [ "$(doctor_kiosk_runtime)" = native ] || [ "$kiosk_runtime" = native ]; then
+        strikes_logged="$(printf '%s' "$kiosk_log" | grep -Eic 'native kiosk strike' || true)"
+        if [ "$strikes_logged" -ge 1 ] 2>/dev/null; then
+          warn_fix "current kiosk session recorded $strikes_logged native kiosk failure(s); the display switches to the web kiosk after 3 in 24 hours" "review the first 'native kiosk strike' line in logs/kiosk.log, then run ~/install.sh --repair if it repeats"
+        fi
+      else
+        relaunches="$(printf '%s' "$kiosk_log" | grep -Eic 'surf exit looked unexpected' || true)"
+        if [ "$relaunches" -ge 3 ] 2>/dev/null; then
+          warn_fix "current kiosk session shows $relaunches unexpected Surf exits; Doctor will not terminate a live kiosk automatically" "review the first Surf/Openbox error in logs/kiosk.log, then restart LightDM or reboot"
+        fi
       fi
     elif [ -f "$LOG_DIR/kiosk.log" ]; then
       info_quiet "kiosk.log predates current-session markers; historical entries are not treated as active failures"
+    fi
+  fi
+}
+
+# 2.0.0: the native Rust kiosk is the default display, so its own preconditions get
+# first-class checks: is the program present, executable and built for this CPU, are
+# its paint data and fonts installed, did the launcher record the runtime it chose,
+# how many failures has it taken, and is the hang watchdog actually watching? Every
+# check is read-only; the only repair offered is permissions on the program, which is
+# the same safe repair the kiosk scripts already use.
+check_native_kiosk(){
+  local runtime="" capable=0 reported="" selection="" source="" state="" reason="" status_pid="" updated="" binary_rel=""
+  local native_pids="" presenting=0 pid="" beacon="" beacon_age="" beacon_dir="" beacon_free_kb="" watchdog_pids="" strikes=0 fallback_active=0
+  local host_arch="" elf_machine="" needed_font="" fonts_ok=1
+  section "Native kiosk"
+
+  runtime="$(doctor_kiosk_runtime)"
+  if doctor_kiosk_launcher_native_capable; then capable=1; fi
+  # A 1.5.x install has no native program, no 2.0.0 launcher and no status file, so
+  # there is nothing here to judge. Stay silent instead of inventing a runtime.
+  if [ "$capable" -eq 0 ] && [ "$runtime" = web ] && [ ! -e "$BIN_DIR/dashgo-kiosk" ]; then
+    info_quiet "this installation runs the web kiosk (surf); no native kiosk is installed"
+    return 0
+  fi
+
+  # Resolve the program FIRST: the launcher's remembered fallback, its strike history
+  # and its paint data are all keyed to the binary that is installed now, so nothing
+  # below can be judged before this path is known.
+  doctor_kiosk_native_resolve || true
+
+  # 1. Which runtime the launcher chose, and (when not native) why. The reason comes
+  #    from the same resolver kiosk.sh launches with, never from a log line.
+  selection="$(doctor_kiosk_selection)"
+  runtime="${selection%%$'\t'*}"
+  selection="${selection#*$'\t'}"
+  source="${selection%%$'\t'*}"
+  reason="${selection#*$'\t'}"
+  runtime="${runtime:-web}"
+  reported="$(doctor_kiosk_status_field runtime)"
+  if doctor_kiosk_fallback_active; then fallback_active=1; fi
+  case "${source:-}" in
+    *native-failed*) fallback_active=1 ;;
+  esac
+  if [ "$runtime" = native ]; then
+    ok "the launcher runs the native kiosk (dashgo-kiosk)"
+    case "$reported" in
+      ''|native) : ;;
+      *) info_quiet "the launcher's status file still records runtime=$reported from its last launch" ;;
+    esac
+  elif [ "$fallback_active" -eq 1 ]; then
+    reason="$(sed -n 's/^reason=//p' "$CACHE_DIR/kiosk-native-fallback" 2>/dev/null | head -1)"
+    warn_fix "the display fell back to the web kiosk after native kiosk failures${reason:+ ($reason)}" "the screen works on Surf; the next update installs a fresh kiosk binary, or delete '$CACHE_DIR/kiosk-native-fallback' to retry the native kiosk now"
+  else
+    case "${source:-}" in
+      # The concrete defect (missing/wrong-arch program, missing paint data, an
+      # undeclared release) is named by its own check below or in Installation, so
+      # this line never repeats it and never claims a healthy web choice it did not make.
+      *native-unavailable*|*manifest-undeclared*)
+        info_quiet "the launcher would fall back to the web kiosk (${reason:-native kiosk unavailable})" ;;
+      *) ok "the launcher runs the web kiosk (surf)" ;;
+    esac
+  fi
+
+  # 2. The program itself: present, executable, and the right CPU architecture.
+  #    resolve_kiosk_native_bin is the launcher's own resolver, so Doctor cannot
+  #    disagree with it about which file would be exec'd.
+  if [ -n "${DOCTOR_NATIVE_BIN:-}" ] && [ -e "$DOCTOR_NATIVE_BIN" ]; then
+    binary_rel="${DOCTOR_NATIVE_BIN#$DASH/}"
+    ok "native kiosk program is installed: $binary_rel"
+  else
+    case "${DOCTOR_NATIVE_REJECT:-}" in
+      not-executable)
+        doctor_plan_add safe kiosk-executables "Restore kiosk program permissions" "The native kiosk program exists but has lost its executable mode bit, so the launcher cannot start it." "Restores executable mode only for known Dash-Go kiosk scripts and the native kiosk program." "Program contents, settings, and personal files."
+        if can_apply_fix kiosk-executables; then
+          chmod +x "$BIN_DIR"/dashgo-kiosk* 2>/dev/null || true
+          # The resolver rejected the file before the chmod, so resolve again.
+          doctor_kiosk_native_resolve || true
+        fi
+        if [ -n "${DOCTOR_NATIVE_BIN:-}" ] && [ -x "$DOCTOR_NATIVE_BIN" ]; then
+          fixed "restored executable permission: ${DOCTOR_NATIVE_BIN#$DASH/}"
+        else
+          fail_fix "the native kiosk program is not executable" "select Restore kiosk program permissions or run chmod +x ~/dashboard/bin/dashgo-kiosk*"
+        fi ;;
+      arch-mismatch)
+        host_arch="$(doctor_host_arch)"
+        elf_machine="$(doctor_elf_machine_name "$(doctor_elf_machine "$BIN_DIR/dashgo-kiosk" 2>/dev/null || true)")"
+        doctor_plan_add repair installer-repair "Install the native kiosk built for this device" "The installed native kiosk program is built for $elf_machine, but this device is $host_arch, so it cannot run here." "Downloads and verifies the selected release and installs the per-architecture kiosk binary for this device." "Personal settings, calendars, caches, and logs."
+        fail_fix "the native kiosk program is built for $elf_machine but this device is $host_arch" "run ~/install.sh --repair to install the kiosk build for this architecture" ;;
+      *)
+        if [ "$runtime" = native ] || [ "$capable" -eq 1 ]; then
+          doctor_plan_add repair installer-repair "Restore the native kiosk program" "This release runs the native kiosk, but the program is missing from the installation." "Downloads and verifies the selected release and restores the native kiosk program and its paint data." "Personal settings, calendars, caches, and logs."
+          fail_fix "the native kiosk program is missing from this installation" "run ~/install.sh --repair"
+        else
+          info_quiet "no native kiosk program is installed (web kiosk install)"
+        fi ;;
+    esac
+  fi
+
+  # 3. The paint data the native renderer cannot start without (it would otherwise
+  #    draw an empty frame): captured style tables plus the theme palette.
+  if [ "$capable" -eq 1 ] || [ "$runtime" = native ]; then
+    if doctor_kiosk_data_present; then
+      ok "native kiosk theme and paint-style data are installed"
+    else
+      doctor_plan_add repair installer-repair "Restore the native kiosk paint data" "The native renderer's style tables or theme palette are missing, so it can only draw an empty frame." "Downloads and verifies the selected release and restores kiosk-data files." "Personal settings, calendars, caches, and logs."
+      fail_fix "the native kiosk style and theme data are missing (kiosk-data)" "run ~/install.sh --repair"
+    fi
+  fi
+
+  # 4. Fonts. The Dashboard data report already covers ui/fonts for both runtimes;
+  #    only when that report could not run does the native path verify them itself.
+  if [ "${DATA_FONTS_REPORTED:-0}" -eq 0 ] && { [ "$capable" -eq 1 ] || [ "$runtime" = native ]; }; then
+    for needed_font in LibreFranklin-400.ttf LibreFranklin-600.ttf LibreFranklin-700.ttf LibreFranklin-800.ttf DMMono-500.ttf; do
+      [ -r "$DASH/ui/fonts/$needed_font" ] || fonts_ok=0
+    done
+    if [ "$fonts_ok" -eq 1 ]; then
+      ok "native kiosk fonts are present in ui/fonts"
+    else
+      doctor_plan_add repair dashboard-fonts "Restore missing dashboard display fonts" "One or more bundled Dash-Go fonts are missing, so the native kiosk cannot draw its text as designed." "Downloads and validates only the five required dashboard font files into ui/fonts." "Dashboard settings, calendars, downloaded optional fonts, and all unrelated user files."
+      warn_fix "the native kiosk fonts are missing from ui/fonts; text will use a system fallback face" "run ~/install.sh --repair --system"
+    fi
+  fi
+
+  # 5. What the launcher recorded, so the console and Doctor speak about the same run.
+  if [ "$capable" -eq 1 ] && [ ! -f "$(doctor_kiosk_status_file)" ]; then
+    if [ -n "$(doctor_kiosk_launcher_pids)" ]; then
+      warn_fix "the kiosk launcher has not recorded which display runtime it started" "restart the graphical session so the 2.0.0 launcher writes cache/kiosk-runtime-status.json"
+    else
+      info_quiet "no launch has recorded a display runtime yet"
+    fi
+  fi
+  if [ -f "$(doctor_kiosk_status_file)" ]; then
+    state="$(doctor_kiosk_status_field state)"
+    reason="$(doctor_kiosk_status_field reason)"
+    status_pid="$(doctor_kiosk_status_field pid)"
+    updated="$(doctor_kiosk_status_field updated)"
+    case "$state" in
+      presenting|running)
+        # A record whose pid is gone is history, not evidence: the live process,
+        # watchdog and beacon checks below are what prove the kiosk is drawing.
+        if [ -n "$status_pid" ] && ! kill -0 "$status_pid" 2>/dev/null; then
+          info_quiet "the launcher's last recorded launch (pid $status_pid) is no longer running; it reported $state"
+        elif [ "$runtime" = native ]; then
+          ok "launcher reports the native kiosk $state${status_pid:+ (pid $status_pid)}"
+        else
+          info_quiet "the last launch recorded the native kiosk $state (the launcher now selects $runtime)"
+        fi ;;
+      starting)
+        # A start that never turns into "running" is the black-screen case; the
+        # watchdog and the strike counter handle it, so only a long one is reported.
+        if [ -n "$updated" ] && [ "$(date -d "$updated" +%s 2>/dev/null || echo 0)" -gt 0 ] 2>/dev/null; then
+          if [ $(( $(date +%s) - $(date -d "$updated" +%s 2>/dev/null || echo 0) )) -gt 600 ]; then
+            warn_fix "the launcher last reported the display as still starting, more than ten minutes ago" "review logs/kiosk.log and restart LightDM"
+          fi
+        fi ;;
+      fallback|failed)
+        # One root cause: when the fallback marker is already reported above, the
+        # recorded state is the same event, not a second one.
+        if [ "$fallback_active" -eq 0 ]; then
+          warn_fix "the launcher reports the display as '$state'${reason:+ ($reason)}" "the web kiosk is carrying the screen; a new release or removing '$CACHE_DIR/kiosk-native-fallback' retries the native kiosk"
+        fi ;;
+      web)
+        if [ "$runtime" = native ]; then
+          info_quiet "the launcher's last recorded launch was the web kiosk"
+        else
+          ok "launcher reports the web kiosk (surf)"
+        fi ;;
+      disabled)
+        info_quiet "the launcher has the native kiosk disabled (${reason:-no reason recorded})" ;;
+      *) [ -n "$state" ] && info_quiet "launcher-reported display state: $state" ;;
+    esac
+  fi
+
+  # 6. Failure history: the ONE strike counter (start/crash/hang, 24 h, per binary).
+  strikes="$(doctor_kiosk_strike_count 2>/dev/null || printf 0)"
+  case "$strikes" in ''|*[!0-9]*) strikes=0 ;; esac
+  if [ "$fallback_active" -eq 0 ]; then
+    if [ "$strikes" -ge 1 ] 2>/dev/null && [ "$strikes" -lt 3 ] 2>/dev/null; then
+      warn_fix "the native kiosk has failed $strikes of 3 times in the last 24 hours" "no action is needed while the screen is fine; a third failure switches the display to the web kiosk until the next update"
+    elif [ "$strikes" -ge 3 ] 2>/dev/null; then
+      warn_fix "the native kiosk reached $strikes failures in the last 24 hours" "run ~/install.sh --repair to install a fresh native kiosk, then reboot"
+    else
+      ok "the native kiosk has no recent failures"
+    fi
+  fi
+
+  # 7. Liveness: the presenter process, the hang watchdog beside it, and the 5 s
+  #    frame beacon the watchdog reads. A frozen kiosk stops beating and is
+  #    SIGKILLed by the watchdog, so a stale beacon is a real finding — never
+  #    reported when the beacon simply lives in another session's runtime dir.
+  native_pids="$(doctor_native_pids)"
+  if [ -n "$native_pids" ]; then
+    for pid in $native_pids; do
+      if doctor_native_pid_presents "$pid"; then presenting=1; fi
+    done
+    if [ "$presenting" -eq 1 ]; then
+      watchdog_pids="$(doctor_kiosk_watchdog_pids)"
+      if [ -n "$watchdog_pids" ]; then
+        ok "the native kiosk hang watchdog is running"
+      else
+        warn_fix "the native kiosk is running without its hang watchdog" "restart LightDM or reboot so the launcher starts the watchdog with the kiosk"
+      fi
+      beacon="$(doctor_kiosk_beacon_file)"
+      if [ -n "$beacon" ]; then
+        beacon_age="$(doctor_kiosk_beacon_age 2>/dev/null || true)"
+        case "$beacon_age" in ''|*[!0-9]*) beacon_age="" ;; esac
+        if [ -n "$beacon_age" ] && [ "$beacon_age" -le 60 ]; then
+          ok "native kiosk frame beacon is ${beacon_age}s old (the display is drawing)"
+        elif [ -n "$beacon_age" ]; then
+          warn_fix "the native kiosk frame beacon is ${beacon_age}s old; the display may be frozen" "if the screen is frozen, restart LightDM or reboot; the hang watchdog restarts the kiosk automatically"
+        else
+          warn_fix "the native kiosk frame beacon cannot be read; the display may be frozen" "if the screen is frozen, restart LightDM or reboot; the hang watchdog restarts the kiosk automatically"
+        fi
+        beacon_dir="$(dirname "$beacon")"
+        beacon_free_kb="$(df -Pk "$beacon_dir" 2>/dev/null | awk 'NR==2{print $4}')"
+        case "$beacon_free_kb" in
+          ''|*[!0-9]*) : ;;
+          *) if [ "$beacon_free_kb" -lt 1024 ]; then
+               warn_fix "only $((beacon_free_kb/1024)) MB free where the kiosk writes its frame beacon ($beacon_dir)" "free memory/space in that tmpfs so the hang watchdog can still see the kiosk; reboot if it stays full"
+             fi ;;
+        esac
+      else
+        info_quiet "the native kiosk has not written a frame beacon yet"
+      fi
+    fi
+  fi
+
+  # 8. The way back: when native is disabled the web path must actually exist.
+  if [ "$fallback_active" -eq 1 ]; then
+    if ! have surf; then
+      fail_fix "the native kiosk is disabled and Surf is not installed, so no kiosk can start" "sudo apt-get install -y surf, then reboot"
+    elif [ "$(pgrep -u "$USER_NAME" -x surf 2>/dev/null | awk 'NF{n++} END{print n+0}')" -ge 1 ]; then
+      ok "the web kiosk (Surf) is running the display"
+    else
+      info_quiet "the web kiosk is the selected display but Surf is not running right now"
     fi
   fi
 }
@@ -1452,7 +2026,7 @@ check_system(){
 
   if [ "$MODE" = full ] && have journalctl; then
     local oom
-    oom="$(journalctl -k -b -n 300 --no-pager 2>/dev/null | grep -Ei 'out of memory|oom-kill|killed process.*(surf|webkit|dashboard)' | tail -3 | trim_line || true)"
+    oom="$(journalctl -k -b -n 300 --no-pager 2>/dev/null | grep -Ei 'out of memory|oom-kill|killed process.*(surf|webkit|dashgo-kiosk|dashboard)' | tail -3 | trim_line || true)"
     [ -z "$oom" ] && ok "current boot has no dashboard/browser OOM signature" || warn "current-boot memory-pressure event found: $oom"
     # Normal mmcblk discovery/partition lines are expected at boot. Review only
     # concrete block-device timeout/reset/I/O signatures or filesystem failures.
@@ -1577,6 +2151,7 @@ check_configuration
 check_data
 check_server
 check_kiosk
+check_native_kiosk
 check_resilience_state
 check_system
 check_online_release

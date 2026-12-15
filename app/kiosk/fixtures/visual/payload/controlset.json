@@ -1,0 +1,56 @@
+{
+  "_note": "F22j synthetic Settings-page payload. Every value is fictional: the location is 0.5/0.5 'Sample Town', the person is 'Person A'. /api/profile, /api/lock/status, /api/location, /api/household/people and /api/todo/status are answered from these objects by the capture harness (scenes_boot.js `window.__CTRLP`).",
+  "state": "control",
+  "status": { "wifi": {}, "profile": "balanced", "profileLabel": "Balanced" },
+  "lock": {
+    "enabled": true,
+    "available": true,
+    "timeout": "session",
+    "timeoutLabel": "Until the console closes",
+    "options": [
+      { "value": "every_open", "label": "Every open", "seconds": 0 },
+      { "value": "1m", "label": "1 minute", "seconds": 60 },
+      { "value": "5m", "label": "5 minutes", "seconds": 300 },
+      { "value": "session", "label": "Console session", "seconds": null },
+      { "value": "30m", "label": "30 minutes", "seconds": 1800 },
+      { "value": "2h", "label": "2 hours", "seconds": 7200 },
+      { "value": "day", "label": "24 hours", "seconds": 86400 }
+    ]
+  },
+  "location": { "lat": 0.5, "lon": 0.5, "locationName": "Sample Town", "city": "Sample Town" },
+  "people": {
+    "note": "People are shared by household apps. Manage them here once.",
+    "people": [
+      {
+        "id": "p-a",
+        "name": "Person A",
+        "state": "active",
+        "inboxPinConfigured": true,
+        "impact": { "chores": 2, "todo": 1 },
+        "notifications": { "routeConfigured": false, "deliveryEnabled": false, "urgentHousehold": false, "privateMessages": false, "privatePreviews": false }
+      },
+      {
+        "id": "p-b",
+        "name": "Person B",
+        "state": "active",
+        "inboxPinConfigured": false,
+        "impact": {},
+        "notifications": { "routeConfigured": false, "deliveryEnabled": false, "urgentHousehold": false, "privateMessages": false, "privatePreviews": false }
+      },
+      {
+        "id": "p-c",
+        "name": "Person C",
+        "state": "archived",
+        "inboxPinConfigured": false,
+        "impact": { "routines": 1 },
+        "notifications": { "routeConfigured": false }
+      }
+    ]
+  },
+  "todo": {
+    "map": {},
+    "lists": [],
+    "syncActive": false,
+    "people": []
+  }
+}

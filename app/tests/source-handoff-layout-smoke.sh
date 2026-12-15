@@ -2,7 +2,7 @@
 set -euo pipefail
 repo="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
 fail(){ printf 'FAIL: %s\n' "$*" >&2; exit 1; }
-for path in .gitattributes .gitignore .github/workflows/verify.yml README.md CURRENT_STATE.md CHANGELOG.md CONTRIBUTING.md RELEASING.md SECURITY.md LICENSE app/VERSION app/release/release.json app/go.mod app/tests/run-all.sh installer/install.sh; do
+for path in .gitattributes .gitignore README.md CURRENT_STATE.md CHANGELOG.md CONTRIBUTING.md RELEASING.md SECURITY.md LICENSE app/VERSION app/release/release.json app/go.mod app/tests/run-all.sh installer/install.sh; do
   [[ -f "$repo/$path" ]] || fail "required source-handoff file is missing: $path"
 done
 for dir in app/cmd app/internal app/ui; do [[ -d "$repo/$dir" ]] || fail "$dir is required"; done

@@ -10,7 +10,7 @@ import (
 // instead of cloning it.
 func TestWarmLoadReturnsSharedSnapshotWithoutClone(t *testing.T) {
 	service := testService(t)
-	if err := service.Write(map[string]any{"profile": "balanced"}); err != nil {
+	if err := service.Write(map[string]any{"fontPreset": "readable"}); err != nil {
 		t.Fatal(err)
 	}
 	first := service.Load()
@@ -18,7 +18,7 @@ func TestWarmLoadReturnsSharedSnapshotWithoutClone(t *testing.T) {
 	if got, want := reflect.ValueOf(second).Pointer(), reflect.ValueOf(first).Pointer(); got != want {
 		t.Fatal("warm Load must return the shared snapshot, not a clone")
 	}
-	if first["profile"] != "balanced" {
+	if first["fontPreset"] != "readable" {
 		t.Fatalf("snapshot content wrong: %#v", first)
 	}
 }
@@ -29,7 +29,7 @@ func TestWarmLoadReturnsSharedSnapshotWithoutClone(t *testing.T) {
 // the service snapshot or the persisted file.
 func TestMutateWorkingCopyDoesNotCorruptSharedSnapshot(t *testing.T) {
 	service := testService(t)
-	if err := service.Write(map[string]any{"profile": "balanced"}); err != nil {
+	if err := service.Write(map[string]any{"fontPreset": "readable"}); err != nil {
 		t.Fatal(err)
 	}
 	before := service.Load()

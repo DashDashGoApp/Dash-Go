@@ -12,7 +12,7 @@ func TestSettingsWriteKeepsLastGoodAndBootRestoresIt(t *testing.T) {
 	dash := t.TempDir()
 	a := &app{dash: dash, configDir: filepath.Join(dash, "config"), cacheDir: filepath.Join(dash, "cache"), settingsFile: filepath.Join(dash, "config", "settings.json")}
 	a.ensureDirs()
-	good := map[string]any{"profile": "lite", "agendaDays": float64(10), "showEventMaps": false}
+	good := map[string]any{"agendaDays": float64(10), "showEventMaps": false}
 	if err := a.writeSettings(good); err != nil {
 		t.Fatal(err)
 	}
@@ -27,8 +27,11 @@ func TestSettingsWriteKeepsLastGoodAndBootRestoresIt(t *testing.T) {
 	if err != nil {
 		t.Fatalf("restored settings invalid: %v", err)
 	}
-	if restored["profile"] != "lite" {
-		t.Fatalf("expected restored profile, got %#v", restored)
+	if restored["agendaDays"] != float64(10) || restored["showEventMaps"] != false {
+		t.Fatalf("expected restored last-good values, got %#v", restored)
+	}
+	if _, present := restored["profile"]; present {
+		t.Fatalf("last-good restore resurrected a retired tier name: %#v", restored)
 	}
 	marker := readHealthFile(a.configRevertFile())
 	if marker["state"] != "reverted" {

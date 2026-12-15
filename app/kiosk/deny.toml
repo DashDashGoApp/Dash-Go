@@ -1,0 +1,70 @@
+# cargo-deny policy for dashgo-kiosk (Dash-Go 2.0.0 native kiosk).
+# Fail-closed supply-chain gate, mirrored by the Builder's 36-cargo-deny.sh.
+# Reviewed against cargo-deny 0.22.0. Widening any list below is an owner decision.
+
+[graph]
+# Only the five release targets; host-only/Windows-only crates in the lock
+# (e.g. windows-sys) are not part of any shipped binary.
+targets = [
+  "aarch64-unknown-linux-musl",
+  "arm-unknown-linux-musleabihf",
+  "armv7-unknown-linux-musleabihf",
+  "i686-unknown-linux-musl",
+  "x86_64-unknown-linux-musl",
+]
+all-features = false
+no-default-features = false
+
+[advisories]
+# RustSec advisory DB. Vulnerable, unmaintained, unsound and yanked crates all fail.
+db-urls = ["https://github.com/rustsec/advisory-db"]
+unmaintained = "all"
+unsound = "all"
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Exact allow-list. An expression is accepted only when it can be satisfied
+# with these licenses (e.g. "Unlicense OR MIT" passes via MIT).
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "Zlib",
+  "ISC",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+]
+confidence-threshold = 0.93
+exceptions = []
+unused-allowed-license = "allow"
+
+[licenses.private]
+# The kiosk crate itself is publish = false (MIT); it is still license-checked.
+ignore = false
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = false
+highlight = "all"
+# No C in the graph: the rust-lld-only static musl build depends on it.
+deny = [
+  { crate = "cc", reason = "C toolchain in the graph breaks rust-lld-only musl builds" },
+  { crate = "cmake", reason = "C toolchain in the graph breaks rust-lld-only musl builds" },
+  { crate = "pkg-config", reason = "system C libraries are not allowed in the kiosk" },
+  { crate = "bindgen", reason = "C FFI generation is not allowed in the kiosk" },
+  { crate = "vcpkg", reason = "system C libraries are not allowed in the kiosk" },
+  { crate = "openssl-sys", reason = "C TLS is not allowed in the kiosk" },
+  { crate = "ring", reason = "compiles C/asm; the kiosk has no TLS (plan D27: tiles come via the Go server)" },
+  { crate = "aws-lc-sys", reason = "compiles C; the kiosk has no TLS (plan D27)" },
+]
+
+[sources]
+# crates.io only: no git dependencies, no alternate registries.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

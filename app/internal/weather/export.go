@@ -17,8 +17,14 @@ const (
 	RefreshLowQuotaMinimumMinutes = weatherRefreshLowQuotaMinimumMinutes
 )
 
-func (s *Service) AQI(ctx context.Context) map[string]any            { return s.aqiPayload(ctx) }
-func (s *Service) Payload() any                                      { return s.weatherPayload() }
+func (s *Service) AQI(ctx context.Context) map[string]any { return s.aqiPayload(ctx) }
+func (s *Service) Payload() any                           { return s.weatherPayload() }
+
+// Alerts is the `alerts` array and its `alertsStatus` sidecar for the existing
+// /api/weather payload. It never fails; see weather_alerts.go.
+func (s *Service) Alerts(ctx context.Context) ([]any, map[string]any) {
+	return s.alertsPayload(ctx)
+}
 func (s *Service) Fetch(ctx context.Context) (map[string]any, error) { return s.fetchGoWeather(ctx) }
 func (s *Service) RefreshLive(ctx context.Context) (map[string]any, error) {
 	return s.refreshWeatherLive(ctx)
@@ -46,6 +52,20 @@ func (s *Service) RefreshPolicyForSettings(values map[string]any) map[string]any
 func (s *Service) RefreshMinutes() int { return s.weatherRefreshMinutes() }
 
 func (s *Service) RadarStatus() map[string]any { return s.radarStatus() }
+
+// RadarStatusFrames is `/api/radar/status` plus the server-owned `frames`
+// timeline (the RainViewer index, cached for its refresh period). The plain
+// RadarStatus() stays a pure settings snapshot so settings writes and tests
+// never touch the network.
+func (s *Service) RadarStatusFrames(ctx context.Context) map[string]any {
+	status := s.radarStatus()
+	status["frames"] = s.radarFramesPayload(ctx)
+	return status
+}
+
+// HandleMapTile is `/api/map/tile`: the OSM base-map proxy used by the radar
+// stage and any future interactive map.
+func (s *Service) HandleMapTile(w http.ResponseWriter, r *http.Request) { s.handleMapTile(w, r) }
 
 func (s *Service) RadarTileURL(provider string, z, x, y int) (string, error) {
 	return s.radarTileURL(provider, z, x, y)

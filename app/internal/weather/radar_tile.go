@@ -14,6 +14,10 @@ import (
 
 const radarProxyRequestLimit = 90
 
+// radarTileMaxZoom is the radar pyramid cap: a regional sweep asks for zoom 6
+// or 7, so anything deeper is a caller error, not a workload.
+const radarTileMaxZoom = 12
+
 // radarProxyRequestDeadline bounds one keyed-proxy tile request end to end.
 const radarProxyRequestDeadline = 12 * time.Second
 
@@ -35,6 +39,11 @@ var radarHTTPClient = &http.Client{
 }
 
 func (s *Service) radarAllowRequest(provider string) bool {
+	return s.allowRequestN(provider, radarProxyRequestLimit)
+}
+
+// allowRequestN is the sliding one-minute upstream cap with an explicit limit.
+func (s *Service) allowRequestN(provider string, limit int) bool {
 	s.radarMu.Lock()
 	defer s.radarMu.Unlock()
 	if s.radarRequestTimes == nil {
@@ -48,7 +57,7 @@ func (s *Service) radarAllowRequest(provider string) bool {
 			kept = append(kept, ts)
 		}
 	}
-	if len(kept) >= radarProxyRequestLimit {
+	if len(kept) >= limit {
 		s.radarRequestTimes[provider] = kept
 		return false
 	}
@@ -57,20 +66,7 @@ func (s *Service) radarAllowRequest(provider string) bool {
 }
 
 func radarTileCoordinates(r *http.Request) (int, int, int, error) {
-	q := r.URL.Query()
-	z, err := strconv.Atoi(q.Get("z"))
-	if err != nil || z < 0 || z > 12 {
-		return 0, 0, 0, fmt.Errorf("invalid zoom")
-	}
-	x, err := strconv.Atoi(q.Get("x"))
-	if err != nil || x < 0 || x >= 1<<z {
-		return 0, 0, 0, fmt.Errorf("invalid tile x")
-	}
-	y, err := strconv.Atoi(q.Get("y"))
-	if err != nil || y < 0 || y >= 1<<z {
-		return 0, 0, 0, fmt.Errorf("invalid tile y")
-	}
-	return z, x, y, nil
+	return tileCoordinates(r, radarTileMaxZoom)
 }
 
 func (s *Service) radarTileURL(provider string, z, x, y int) (string, error) {
@@ -100,13 +96,32 @@ func (s *Service) radarTileURL(provider string, z, x, y int) (string, error) {
 	}
 }
 
+// handleRadarTile serves ONE radar layer. Keyed providers keep their original
+// path unchanged (below); the two keyless providers 1.5.26's browser fetched
+// directly — RainViewer's tiles and NOAA's WMS — are proxied here so a
+// loopback-only kiosk can paint them. `custom_xyz` stays browser-direct and is
+// still refused, exactly as before.
 func (s *Service) handleRadarTile(w http.ResponseWriter, r *http.Request) {
 	provider := radarNormalizeProviderID(r.URL.Query().Get("provider"))
 	spec, known := radarProviderSpecs[provider]
-	if !known || !spec.KeyRequired {
+	if !known {
 		s.err(w, "unsupported radar provider", http.StatusBadRequest)
 		return
 	}
+	if !spec.KeyRequired {
+		if provider == "rainviewer" || provider == "nws" {
+			s.handleKeylessRadarTile(w, r, provider)
+			return
+		}
+		s.err(w, "unsupported radar provider", http.StatusBadRequest)
+		return
+	}
+	s.handleKeyedRadarTile(w, r, provider)
+}
+
+// handleKeyedRadarTile is the original keyed proxy, unchanged: known keyed
+// provider, backoff gate, network gate, rate limit, coordinates, keyed URL.
+func (s *Service) handleKeyedRadarTile(w http.ResponseWriter, r *http.Request, provider string) {
 	if until, reason, _, active := s.providerBackoffActive("radar-" + provider); active {
 		w.Header().Set("Retry-After", strconv.FormatInt(max(int64(1), int64(time.Until(until).Seconds())), 10))
 		s.err(w, "radar provider is cooling down: "+reason, http.StatusServiceUnavailable)

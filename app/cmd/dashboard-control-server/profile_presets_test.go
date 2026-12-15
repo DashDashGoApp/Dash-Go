@@ -33,6 +33,7 @@ func TestMissingSettingsAreNotSeeded(t *testing.T) {
 
 func TestApplyProfilePresetKeepsPersonalAndLegacySettings(t *testing.T) {
 	a := testProfileApp(t)
+	t.Setenv("DASHGO_DEVICE_MODEL", zeroModel)
 	// Settings are persisted as JSON, so decoded numeric values are float64.
 	// Keep this legacy fixture valid under the current safety boundary while
 	// proving that applying a profile does not overwrite retired settings.
@@ -48,8 +49,13 @@ func TestApplyProfilePresetKeepsPersonalAndLegacySettings(t *testing.T) {
 		t.Fatal(err)
 	}
 	settings := a.loadSettings()
-	if got := settings["profile"]; got != "lite" {
-		t.Fatalf("profile=%v", got)
+	// The preset applies the seven value keys it owns; the retired tier name is
+	// neither written nor kept.
+	if got, present := settings["profile"]; present {
+		t.Fatalf("preset application persisted a tier name: %v", got)
+	}
+	if got := settings["weeksBelow"]; got != float64(8) {
+		t.Fatalf("weeksBelow=%v, want the Lite value 8", got)
 	}
 	for key, want := range personal {
 		if key == "profile" {
@@ -82,6 +88,7 @@ func TestProfilePresetsKeepSecondsOn(t *testing.T) {
 
 func TestProfileCustomStateTracksRetainedControls(t *testing.T) {
 	a := testProfileApp(t)
+	t.Setenv("DASHGO_DEVICE_MODEL", zeroModel)
 	if _, err := a.applyProfilePreset("lite"); err != nil {
 		t.Fatal(err)
 	}
@@ -159,6 +166,7 @@ func TestProfileRetainedEditsAreBoundedAndAlertCadenceAutomatic(t *testing.T) {
 
 func TestProfileChangedSettingsExposeProfileDefaultAndCurrent(t *testing.T) {
 	a := testProfileApp(t)
+	t.Setenv("DASHGO_DEVICE_MODEL", zeroModel)
 	if _, err := a.applyProfilePreset("lite"); err != nil {
 		t.Fatal(err)
 	}

@@ -243,16 +243,20 @@ func TestWeatherRefreshGuardrailsUseConfiguredProviderBudget(t *testing.T) {
 	if _, err := a.updateProfileValues(map[string]any{"refreshWxMinutes": 90}); err == nil {
 		t.Fatal("retired weather cadence must not return to Profile editing")
 	}
+	// A stored profile name from 1.5.26 is retired and cannot outrank the board:
+	// this host has no device tree, so the derived tier is balanced.
 	if err := fileio.WriteJSON(a.settingsFile, map[string]any{"weatherProviders": []any{"openmeteo"}, "profile": "lite"}); err != nil {
 		t.Fatal(err)
 	}
-	if got := a.weatherRefreshMinutes(); got != 45 {
-		t.Fatalf("lite automatic weather cadence=%d, want 45", got)
-	}
-	if err := fileio.WriteJSON(a.settingsFile, map[string]any{"weatherProviders": []any{"openmeteo"}, "profile": "balanced"}); err != nil {
-		t.Fatal(err)
-	}
 	if got := a.weatherRefreshMinutes(); got != 30 {
-		t.Fatalf("balanced automatic weather cadence=%d, want 30", got)
+		t.Fatalf("stored lite name changed the derived cadence: got=%d want 30", got)
+	}
+	t.Setenv("DASHGO_DEVICE_MODEL", zeroModel)
+	if got := a.weatherRefreshMinutes(); got != 45 {
+		t.Fatalf("zero2 derived weather cadence=%d, want 45", got)
+	}
+	t.Setenv("DASHGO_DEVICE_MODEL", "")
+	if got := a.weatherRefreshMinutes(); got != 30 {
+		t.Fatalf("balanced derived weather cadence=%d, want 30", got)
 	}
 }

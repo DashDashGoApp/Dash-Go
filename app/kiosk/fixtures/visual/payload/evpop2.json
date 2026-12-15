@@ -1,0 +1,20 @@
+{
+ "_comment": "SYNTHETIC payload for the R5 event-popup witness `evpop2` (1920x1080 lite). One EVENTS-shaped row: 'Tool Library Planning' 07:00-08:30 of the pinned day, calendar 'Cal A', a LOCATION ('100 Example Way, Sampletown...' \u2014 obviously fictional, no lat/lon) and a multi-line DESCRIPTION (`ev.desc`) with one long unbroken token. Closes the two R5 holes evpop (calendar-only) left: the location row and `.eventpopupdesc`. lite profile => CONFIG.showInteractiveMaps is false (config-defaults.js:99, config-runtime.js:96-97 only enables it for highPerf profiles), so the location paints `.eventlocationtext`, not the interactive `.locbtn`. The map fetch still fires (event-popup.js:78 popupDefer -> event-maps.js:105) and scenes_boot answers `/api/event-map` with a deterministic not-ok payload, so the `.eventmap` skeleton removes itself with no network.",
+ "pin": [
+  2026,
+  10,
+  19,
+  12,
+  34,
+  56
+ ],
+ "event": {
+  "startMs": 1795093200000,
+  "endMs": 1795098600000,
+  "title": "Tool Library Planning",
+  "cal": "Cal A",
+  "color": "#7fd6a8",
+  "location": "100 Example Way, Sampletown Community Tool Library, Unit 4, Second Floor",
+  "desc": "Quarterly planning for the neighbourhood tool library volunteers.\nBring the printed agenda and the sample inventory sheet.\nEvery count is checked against TOOLLIBRARYINVENTORYREFERENCECODE0042ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 before the totals are signed off."
+ }
+}

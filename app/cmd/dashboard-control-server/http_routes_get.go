@@ -29,7 +29,7 @@ func (a *app) handleGet(w http.ResponseWriter, r *http.Request, path string) {
 		return
 	}
 	if path == "/api/weather" {
-		a.json(w, a.weatherPayload())
+		a.json(w, a.weatherPayloadForHTTP(r.Context()))
 		return
 	}
 	if path == "/api/weather/aqi" {
@@ -51,11 +51,15 @@ func (a *app) handleGet(w http.ResponseWriter, r *http.Request, path string) {
 		return
 	}
 	if path == "/api/radar/status" {
-		a.json(w, a.radarStatus())
+		a.json(w, a.radarStatusForHTTP(r.Context()))
 		return
 	}
 	if path == "/api/radar/tile" {
 		a.handleRadarTile(w, r)
+		return
+	}
+	if path == "/api/map/tile" {
+		a.handleMapTile(w, r)
 		return
 	}
 	if path == "/api/calendar/writeback/status" {

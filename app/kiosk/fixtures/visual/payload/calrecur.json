@@ -1,0 +1,37 @@
+{
+  "_comment": "SYNTHETIC payload for the F18c recurring-manage witness `calrecur`: a writeback-eligible RECURRING event whose capability carries all three actions (canEdit + canOccurrenceEdit + canSeriesEdit + canSkip), so `calendarWritebackRecurringManage` paints both scope sections and every button. The occurrence is the pinned day 2026-11-19 10:00 local. Fictional calendar/event only.",
+  "event": {
+    "startMs": 1795104000000,
+    "endMs": 1795106700000,
+    "title": "Boiler Check",
+    "cal": "Cal A",
+    "calUrl": "sample://cal/a",
+    "color": "#7fd6a8",
+    "location": "Sample Hall",
+    "desc": "Fictional note.",
+    "allDay": false,
+    "writeback": {
+      "candidate": true,
+      "canEdit": true,
+      "canOccurrenceEdit": true,
+      "canSeriesEdit": true,
+      "canSkip": true,
+      "occurrenceMs": 1795104000000
+    }
+  },
+  "status": {
+    "enabled": true,
+    "requirePin": false,
+    "calendars": [
+      {
+        "source": "sample://cal/a",
+        "name": "Cal A",
+        "provider": "caldav",
+        "writable": true,
+        "enabled": true,
+        "sync": "",
+        "deleteAllowed": true
+      }
+    ]
+  }
+}

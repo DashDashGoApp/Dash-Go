@@ -1,0 +1,67 @@
+{
+ "_comment": "SYNTHETIC payload for the F18b writable DAY popup witness `dayw`: the same timed day as `day.json` plus a stubbed writeback registry (two writable calendars), so `calendarWritebackMountDayAdd` inserts the `+ Add event` row as #popbody's first child (calendar-writeback.js:165-170).",
+ "pin": [
+  2026,
+  10,
+  19,
+  12,
+  34,
+  56
+ ],
+ "day": {
+  "d": 0,
+  "events": [
+   {
+    "startMs": 1795100400000,
+    "endMs": 1795105800000,
+    "title": "Event B0"
+   },
+   {
+    "startMs": 1795102200000,
+    "endMs": 1795107600000,
+    "title": "Event B1"
+   },
+   {
+    "startMs": 1795104000000,
+    "endMs": 1795111200000,
+    "title": "Event B2"
+   },
+   {
+    "startMs": 1795114800000,
+    "endMs": 1795118400000,
+    "title": "Event B3"
+   },
+   {
+    "startMs": 1795125600000,
+    "endMs": 1795127400000,
+    "title": "Event B4"
+   },
+   {
+    "startMs": 1795133700000,
+    "endMs": 1795136400000,
+    "title": "Event B5"
+   }
+  ]
+ },
+ "status": {
+  "enabled": true,
+  "calendars": [
+   {
+    "source": "sample://cal/a",
+    "name": "Cal A",
+    "provider": "caldav",
+    "writable": true,
+    "enabled": true,
+    "deleteAllowed": true
+   },
+   {
+    "source": "sample://cal/b",
+    "name": "Cal B",
+    "provider": "google",
+    "writable": true,
+    "enabled": true,
+    "deleteAllowed": true
+   }
+  ]
+ }
+}

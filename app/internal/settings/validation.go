@@ -64,12 +64,9 @@ func ValidateShape(values map[string]any, validateRadar RadarValidator) error {
 			return err
 		}
 	}
-	if raw, ok := values["profile"]; ok && raw != nil {
-		s, ok := raw.(string)
-		if !ok || NormalizeProfileName(s) == "" {
-			return fmt.Errorf("settings.profile must be a supported profile name")
-		}
-	}
+	// A retired `profile` name is tolerated and ignored: the tier is derived
+	// from the board, and boot migration drops the key. No value of it may make
+	// a valid settings file invalid.
 	return ValidateDashboardTypographySettings(values)
 }
 

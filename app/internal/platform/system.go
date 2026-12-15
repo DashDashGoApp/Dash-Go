@@ -54,7 +54,11 @@ func (s *Service) FreshSystemStatus() map[string]any {
 	if s.fontStatusPayload != nil {
 		choices = s.fontStatusPayload()
 	}
-	return map[string]any{"hostname": host, "terminalAccessEnabled": s.TerminalAccessEnabled(), "profile": prof["current"], "profileLabel": prof["label"], "profileDetail": prof["detail"], "theme": theme, "load": FirstLoadAvg(), "mem_avail_mb": avail, "swap_used_mb": swap, "disk_free_mb": DiskFreeMB(s.dashDir), "uptime": UptimeHuman(), "map": mapsStatus, "wifi": map[string]any{"ssid": WiFiSSID(), "signal": WiFiSignal(), "ip": PrimaryIP()}, "temp_c": CPUTempC(), "freq_mhz": CPUFreqMHz(), "throttled": ThrottledStatus(), "cached": false, "cache_age_s": 0, "goServer": true, "runtime": runtime.Version(), "fontsPresent": fonts["present"], "fontsMissing": fonts["missing"], "fontDir": fonts["dir"], "fontChoices": choices}
+	status := map[string]any{"hostname": host, "terminalAccessEnabled": s.TerminalAccessEnabled(), "profile": prof["current"], "profileLabel": prof["label"], "profileDetail": prof["detail"], "theme": theme, "load": FirstLoadAvg(), "mem_avail_mb": avail, "swap_used_mb": swap, "disk_free_mb": DiskFreeMB(s.dashDir), "uptime": UptimeHuman(), "map": mapsStatus, "wifi": map[string]any{"ssid": WiFiSSID(), "signal": WiFiSignal(), "ip": PrimaryIP()}, "temp_c": CPUTempC(), "freq_mhz": CPUFreqMHz(), "throttled": ThrottledStatus(), "cached": false, "cache_age_s": 0, "goServer": true, "runtime": runtime.Version(), "fontsPresent": fonts["present"], "fontsMissing": fonts["missing"], "fontDir": fonts["dir"], "fontChoices": choices}
+	// 2.0.0: which display runtime the launcher started (native kiosk vs Surf), so
+	// Control never presents a browser-shaped status for a native kiosk device.
+	maps.Copy(status, s.KioskStatusForConsole())
+	return status
 }
 func (s *Service) SystemStatus() map[string]any {
 	now := s.nowTime()

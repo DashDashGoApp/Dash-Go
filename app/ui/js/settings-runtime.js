@@ -49,8 +49,8 @@ const WEATHER_ICON_STYLES={
 };
 const SEASONAL_DECOR_MODES={
   off:{label:"Off",summary:"No holiday decoration layer."},
-  subtle:{label:"Subtle",summary:"Five quiet static SVG accents in empty days and event days with enough clear space."},
-  standard:{label:"Standard",summary:"Up to ten visible static accents in empty days and event days with enough clear space, including Lite."}
+  subtle:{label:"Subtle",summary:"About every fourth eligible day: empty days and event days with enough clear space."},
+  standard:{label:"Standard",summary:"About every other eligible day: empty days and event days with enough clear space."}
 };
 function visualChoice(map,value,fallback){ return map[value] ? value : fallback; }
 // Dashboard typography is intentionally target-scoped. Legacy fontPreset still

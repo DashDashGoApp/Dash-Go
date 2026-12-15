@@ -109,12 +109,11 @@ func (s *Service) clockTrustworthy(now time.Time) bool {
 	return floor > 0 && now.Unix() >= floor
 }
 
+// cronEventIntervalMin keeps the calendar event cache on the quieter cadence
+// for the one low-memory tier. The tier comes from the board, never from a
+// stored profile name.
 func (s *Service) cronEventIntervalMin(settings map[string]any) int {
-	profile := strings.ToLower(jsonutil.StringValue(settings["profile"]))
-	if profile == "" {
-		profile = strings.ToLower(strings.TrimSpace(s.getString("profile", "balanced")))
-	}
-	if profile == "lite" || profile == "zero2" || profile == "low" {
+	if s.runtimeTierValue() == "lite" {
 		return 20
 	}
 	return 10
@@ -248,8 +247,15 @@ func (s *Service) DeviceHealth() map[string]any {
 		post.Level = "ok"
 	}
 	if raw := ReadHealthFile(postPath); raw != nil {
+		// Soak 2026-12-08 (P6): `state` is AUTHORITATIVE for this marker; the `level`
+		// field is legacy — no current writer sets it (update_records_cli.go has no
+		// level field), so a stale `level:"recovering"` from an older writer survived
+		// a successful update and made the sampler flag postUpdate non-ok every tick.
+		// NOTE: do NOT map "recovering"->ok in HealthFactFromState — it is a real
+		// level there (safe-mode, dashboard-resilience-lib.sh) and the device/data
+		// roll-up deliberately skips it.
 		switch strings.ToLower(strings.TrimSpace(jsonutil.TextValue(raw["state"]))) {
-		case "pending", "running", "recovering":
+		case "pending", "running", "recovering", "success", "recovered", "no-update":
 			post.Level = "ok"
 		case "failed", "fail", "error":
 			post.Level = "failing"

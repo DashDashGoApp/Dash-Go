@@ -1,0 +1,77 @@
+{
+  "_comment": "SYNTHETIC /api/todo/dock summary + /api/todo/status for the `dockexp` capture unit (T5-dock, the EXPANDED dashboard Lists dock). Provider-agnostic slot shape (lists_ticker.rs:37-40): TWO lists, four open tasks (one completed row proves the ticker/body filter, one task carries an assignee so the `.listsdock-task-person` line is exercised), totalOpenCount 4. Names are invented; nothing here is household data.",
+  "pin": [
+    2026,
+    10,
+    19,
+    12,
+    34,
+    56
+  ],
+  "summary": {
+    "totalOpenCount": 4,
+    "slots": [
+      {
+        "slot": "home",
+        "listId": "list-home",
+        "title": "Home Chores",
+        "openCount": 2,
+        "items": [
+          {
+            "id": "t2",
+            "title": "Sort the recycling",
+            "status": "notStarted",
+            "assignee": "Sam"
+          },
+          {
+            "id": "t1",
+            "title": "Water the plants",
+            "status": "notStarted"
+          },
+          {
+            "id": "t3",
+            "title": "Clean the filter",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "slot": "grocery",
+        "listId": "list-grocery",
+        "title": "Groceries",
+        "openCount": 2,
+        "items": [
+          {
+            "id": "t4",
+            "title": "Oat milk",
+            "status": "notStarted"
+          },
+          {
+            "id": "t5",
+            "title": "Sourdough",
+            "status": "notStarted"
+          }
+        ]
+      }
+    ]
+  },
+  "empty": {
+    "slots": [],
+    "totalOpenCount": 0
+  },
+  "status": {
+    "lists": [
+      {
+        "id": "list-home",
+        "displayName": "Home Chores"
+      },
+      {
+        "id": "list-grocery",
+        "displayName": "Groceries"
+      }
+    ],
+    "inboundSync": {
+      "lastError": ""
+    }
+  }
+}

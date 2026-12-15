@@ -7,6 +7,7 @@ import (
 
 	"github.com/DashDashGoApp/Dash-Go/app/internal/jsonutil"
 	platformpkg "github.com/DashDashGoApp/Dash-Go/app/internal/platform"
+	settingspkg "github.com/DashDashGoApp/Dash-Go/app/internal/settings"
 )
 
 // Stable main-package aliases keep routes, CLI wiring, and integration tests
@@ -31,7 +32,8 @@ func (a *app) platformService() *platformpkg.Service {
 			LoadSettings: a.loadSettings, ConfigString: a.configString, ConfigRevertFile: a.configRevertFile,
 			CalendarEntries: a.platformCalendarEntries, CalendarHealthEnabled: func() bool { return len(a.platformCalendarEntries()) > 0 },
 			MessagesHealthEnabled: a.platformMessagesHealthEnabled, WeatherRefreshMinutes: a.weatherRefreshMinutes,
-			FontStatus: a.fontStatus, ProfilePayload: func() map[string]any { return a.profilePayloadForSettings(a.loadSettings()) }, CurrentTheme: a.currentTheme,
+			RuntimeTier: settingspkg.RuntimeTier,
+			FontStatus:  a.fontStatus, ProfilePayload: func() map[string]any { return a.profilePayloadForSettings(a.loadSettings()) }, CurrentTheme: a.currentTheme,
 			FontStatusPayload: func() any { return a.fontStatusPayload() }, MapCacheStatus: a.mapCacheStatus,
 			ActionHistory: func() any { return a.actionHistory(25) }, SystemUpdateStatus: a.systemUpdateStatus,
 			EventURLToPath: a.eventURLToPath, WeatherDoctorFindings: a.platformWeatherDoctorFindings,

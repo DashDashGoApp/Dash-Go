@@ -97,8 +97,8 @@ function assignmentControls(item,pending){
 }
 function assignmentRow(chore,item,actionLocked){
   const row=make("article","cw-assignment"),copy=make("div");
-  copy.appendChild(make("strong","",chore.name));
   if(item){
+    copy.appendChild(make("strong","",chore.name));
     const pending=!!activeSpinFor(chore)&&spinInProgress();
     const detail=make("span","",pending?"Wheel spinning…":item.personName||"Unassigned");
     if(!pending)detail.appendChild(document.createTextNode(" ")),detail.appendChild(statusChip(item));

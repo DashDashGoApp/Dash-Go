@@ -31,7 +31,7 @@ fi
 
 need_line "$SUM" 'github.com/unraid/apprise-go v0.2.6 h1:N+nZ6jl/dW/HAVEQNnrmcbiW42DoHBN6v2c73rMUGE0='
 need_line "$SUM" 'github.com/unraid/apprise-go v0.2.6/go.mod h1:GC0RrJAgW5/giJaJwP8FV9Dd/XMBc5BbQE2wCmDoj+w='
-need_line "$SUM" 'github.com/gomarkdown/markdown v0.0.0-20260417124207-7d523f7318df h1:Mwihr/o+v4L5h56rwHLOE20+hh7Okhwno5BHz3zDuao='
+need_line "$SUM" 'github.com/gomarkdown/markdown v0.0.0-20260724235538-61af6e1e6971 h1:Qoqh9ZuBuqoeWZSyTfv+n1lezKuAyMFMQzOewVvFFTo='
 
 # Generated browser-bundle minification is part of the compiled server's asset
 # generator. Keep both the direct minifier and its parser dependency pinned,
@@ -60,8 +60,8 @@ need_notice 'github.com/tdewolff/parse/v2' 'v2.8.12' 'MIT'
 # Do not retain a stale indirect requirement merely because it also appears in
 # the broader module metadata graph; `go mod tidy -diff` blocks that drift.
 for spec in \
-  'golang.org/x/net v0.62.0 BSD 3-Clause' \
-  'golang.org/x/crypto v0.58.0 BSD 3-Clause'; do
+  'golang.org/x/net v0.64.0 BSD 3-Clause' \
+  'golang.org/x/crypto v0.60.0 BSD 3-Clause'; do
   module=${spec%% *}
   rest=${spec#* }
   version=${rest%% *}
@@ -80,10 +80,10 @@ done
 # all five release binaries as SPDX runtime dependencies.
 for spec in \
   'github.com/unraid/apprise-go|v0.2.6|BSD 2-Clause' \
-  'github.com/gomarkdown/markdown|v0.0.0-20260417124207-7d523f7318df|BSD 2-Clause' \
-  'golang.org/x/crypto|v0.58.0|BSD 3-Clause' \
+  'github.com/gomarkdown/markdown|v0.0.0-20260724235538-61af6e1e6971|BSD 2-Clause' \
+  'golang.org/x/crypto|v0.60.0|BSD 3-Clause' \
   'golang.org/x/mod|v0.36.0|BSD 3-Clause' \
-  'golang.org/x/net|v0.62.0|BSD 3-Clause' \
+  'golang.org/x/net|v0.64.0|BSD 3-Clause' \
   'golang.org/x/sync|v0.21.0|BSD 3-Clause' \
   'golang.org/x/sys|v0.48.0|BSD 3-Clause' \
   'golang.org/x/term|v0.46.0|BSD 3-Clause' \
@@ -103,9 +103,9 @@ fi
 if grep -Fq 'golang.org/x/crypto v0.51.0' "$MOD" "$SUM"; then
   fail 'vulnerable golang.org/x/crypto v0.51.0 lock residue must not remain'
 fi
-need_line "$SUM" 'golang.org/x/crypto v0.58.0 h1:COkYLr4k7nDI4r6QtMML2AfzeIswWHAJthLS6K/M/54='
-need_line "$SUM" 'golang.org/x/crypto v0.58.0/go.mod h1:Xh+kl5A+M0gMiWDytH2Hhr5Z7WbNCpv/eB/EFgfSk+w='
-need_line "$SUM" 'golang.org/x/net v0.62.0 h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY='
-need_line "$SUM" 'golang.org/x/net v0.62.0/go.mod h1:WgDCOTH8iwtB66T4/GfI94AHo/hhdb7Hah9NDseQfiI='
+need_line "$SUM" 'golang.org/x/crypto v0.60.0 h1:ZZMKc4TJTB73XU6H3cfAlI5bOWTnn47DUwAop52Vv/I='
+need_line "$SUM" 'golang.org/x/crypto v0.60.0/go.mod h1:NhOHI5RBk/SM9yMD4GtHS6kNo+dnvAWYDXffMinM6+U='
+need_line "$SUM" 'golang.org/x/net v0.64.0 h1:53ifrhEzp+ONK30skBCpjs0ucZyn/eIpWUhqQQjrFNM='
+need_line "$SUM" 'golang.org/x/net v0.64.0/go.mod h1:gOcQcV4PHo2QhD63hJ2d6hB5KrznRWNqYXmFsfIVSWc='
 
 printf 'PASS: reviewed Go dependency notices and tidy Go dependency locks are present; the builder will verify the linked release-binary graph\n'

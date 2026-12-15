@@ -1,0 +1,14 @@
+{
+ "_comment": "SYNTHETIC payload for the R5 event-popup witness `evpop3` (1920x1080 lite): a writeback-ELIGIBLE event so `calendarWritebackEventActions` paints (event-popup.js:76, calendar-writeback.js:106-145). The status registry is stubbed in scenes_boot.js from window.__WBS (enabled, one writable calendar whose `source` matches the payload's calUrl), so the section renders its note + Manage/Delete buttons with no control-server call. All strings and the calendar source are obviously fake.",
+ "pin": [2026, 10, 19, 12, 34, 56],
+ "event": {
+  "startMs": 1795104000000,
+  "endMs": 1795106700000,
+  "title": "Chip Repair",
+  "cal": "Cal A",
+  "calUrl": "sample://cal/a",
+  "color": "#7fd6a8",
+  "writeback": { "candidate": true, "canEdit": true, "canOccurrenceEdit": false, "canSeriesEdit": false, "canSkip": false }
+ },
+ "status": { "enabled": true, "calendars": [ { "source": "sample://cal/a", "writable": true, "enabled": true, "deleteAllowed": true } ] }
+}

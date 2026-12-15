@@ -57,12 +57,12 @@ func radarKnownProvider(id string) bool {
 	return ok
 }
 
+// radarProfileTier reports the one derived tier. The enhanced tier no longer
+// exists, so anything that is not the low-memory tier reads as balanced.
 func radarProfileTier(profile string) string {
 	switch strings.ToLower(strings.TrimSpace(profile)) {
 	case "lite", "zero2", "low", "low-power", "ultra-lite":
 		return "lite"
-	case "enhanced", "maximum", "x86", "high":
-		return "enhanced"
 	default:
 		return "balanced"
 	}
@@ -101,7 +101,9 @@ func (s *Service) radarConfig() radarConfig {
 	settings := s.loadSettings()
 	cfg.Lat = anyFloatDefault(settings["lat"], cfg.Lat)
 	cfg.Lon = anyFloatDefault(settings["lon"], cfg.Lon)
-	cfg.Profile = strOr(settings["profile"], cfg.Profile)
+	// The Radar tier follows the board-derived runtime tier; a stored profile
+	// name no longer outranks it.
+	cfg.Profile = s.profileBaseForSettings(settings)
 	if s := strings.TrimSpace(strOr(settings["radarCustomTiles"], "")); s != "" {
 		cfg.CustomTiles = s
 	}

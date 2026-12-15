@@ -30,6 +30,37 @@ KIOSK_STOPPING=0
 SURF_PID=""
 FULLSCREEN_PID=""
 LITE_DEFERRED_PID=""
+# Dual runtime (2.0.0): `native` is the dashgo-kiosk binary, `web` is surf/WebKit.
+# Resolved once by select_kiosk_runtime; KIOSK_NATIVE_FALLBACK records that the
+# native launch already failed and the web path is now the permanent choice.
+KIOSK_NATIVE_BIN="${DASH_KIOSK_BIN:-$BIN_DIR/dashgo-kiosk}"
+# The native renderer's runtime data: the captured paint-style tables
+# (visual/styles_<W>x<H>.json) and the theme slot maps (themes/, sibling of visual/).
+# Without them the kiosk can only paint an empty frame, so native is not "present".
+KIOSK_NATIVE_DATA="${DASHGO_KIOSK_DATA:-$DASH/kiosk-data}"
+KIOSK_RUNTIME=""
+KIOSK_RUNTIME_SOURCE=""
+KIOSK_NATIVE_FALLBACK=0
+# Failback state (2.0.0 R1). A native launch that cannot start, crash-loops, or
+# ships for the wrong architecture is remembered for that exact binary so the
+# next launch goes straight to web (no black flash, no flap) and every decision
+# is mirrored into a machine-readable status file Doctor/Control/the updater can
+# read instead of parsing logs.
+KIOSK_STATUS_FILE="$CACHE_DIR/kiosk-runtime-status.json"
+KIOSK_NATIVE_FALLBACK_FILE="$CACHE_DIR/kiosk-native-fallback"
+KIOSK_NATIVE_FAILURES="$CACHE_DIR/kiosk-native-failures"
+KIOSK_NATIVE_MAX_FAILURES="${DASH_KIOSK_NATIVE_MAX_FAILURES:-3}"
+# R1b: ONE strike counter for every native failure kind (start failure, crash, watchdog
+# hang kill), and one 24 h window — a device that fails three times in a day is a device
+# whose binary does not work on it; a device that fails once and then runs for a day is not.
+KIOSK_NATIVE_FAILURE_WINDOW="${DASH_KIOSK_NATIVE_FAILURE_WINDOW:-86400}"
+# The watchdog's note to this loop: the pid it killed for being hung (so the exit is
+# counted as a `hang` strike and not as a second, bogus `crash`).
+KIOSK_HANG_FLAG="$CACHE_DIR/kiosk-native-hang"
+KIOSK_NATIVE_PATH=""
+KIOSK_NATIVE_REJECT=""
+KIOSK_STATUS_REASON=""
+KIOSK_WATCHDOG_PID=""
 
 
 # The helper library is intentionally sourced after globals are initialized.
@@ -51,20 +82,152 @@ kiosk_log "kiosk session started pid=$$ display=${DISPLAY:-:0}"
 # engine produced a later performance complaint on this device.
 kiosk_log "engine webkitgtk=$(dpkg-query -W -f='${Version}' libwebkit2gtk-4.1-0 2>/dev/null || echo unknown)"
 
-# Low-memory profile helper. Keep this self-contained so kiosk.sh can make
-# launch-smoothing decisions even before the control server/installer is run.
+# 0. Dashboard runtime selection (2.0.0 dual runtime).
+# The DECISION lives in bin/dashboard-kiosk-lib.sh (`kiosk_runtime_select`): Doctor's
+# scheduler check and the cron writer call the very same function, so no two tools can
+# disagree about whether this device runs the native kiosk or Surf.
+# Rule, highest precedence first:
+#   DASH_KIOSK_RUNTIME=native|web   (environment, always wins)
+#   kioskRuntime: "native"|"web"    (config/config.local.js, the same file the
+#                                    local runtime/theme knobs live in)
+#   auto (default)                  native when the kiosk binary AND its runtime
+#                                   data are usable, otherwise web
+# An explicit `native` with no usable binary logs the downgrade instead of
+# leaving a black screen. `web`/`surf`/`off`/`0`/`false` all mean the web path.
+# A remembered failure for the SAME binary (cache/kiosk-native-fallback) keeps
+# the web path even when native is requested: a device that already proved the
+# binary cannot paint must not flash a black frame on every boot. The way back
+# is a new binary (the next successful update), removing the marker, or an
+# explicit DASH_KIOSK_RUNTIME=native.
+# R1b: a failure is now a STRIKE (see `kiosk_note_native_failure`); three of them inside
+# one 24 h window — for the same binary — write that marker. They are not cleared on a
+# session boundary any more: they age out, or a new binary retires them.
+kiosk_record_native_fallback(){  # reason
+  local tmp="$KIOSK_NATIVE_FALLBACK_FILE.tmp.$$"
+  mkdir -p "$CACHE_DIR" 2>/dev/null || return 1
+  printf 'reason=%s\nbinary=%s\nat=%s\n' \
+    "$(printf '%s' "${1:-unknown}" | tr -d '"\\' | tr '\n' ' ')" \
+    "$(kiosk_native_fingerprint 2>/dev/null || echo unknown)" \
+    "$(date -Is 2>/dev/null || date '+%Y-%m-%dT%H:%M:%S%z')" > "$tmp" 2>/dev/null &&
+    mv -f "$tmp" "$KIOSK_NATIVE_FALLBACK_FILE" 2>/dev/null || rm -f "$tmp" 2>/dev/null
+  return 0
+}
+kiosk_clear_native_fallback(){
+  [ -f "$KIOSK_NATIVE_FALLBACK_FILE" ] || return 0
+  rm -f "$KIOSK_NATIVE_FALLBACK_FILE" 2>/dev/null || true
+  kiosk_log "native retry: remembering-fallback cleared (binary changed or removed)"
+}
+# R1b: the STRIKE FILE. One line per native failure — `<epoch> <kind> <binary-sha256>` — with
+# kind ∈ {start, crash, hang}. A strike counts only when it is inside the window AND belongs to
+# the binary currently installed: a new binary (an update) retires the whole history, and time
+# retires a strike by itself, so nothing has to clear the file at a session boundary.
+kiosk_prune_native_failures(){  # drop aged/foreign lines (call before counting)
+  local now cutoff sha tmp
+  [ -f "$KIOSK_NATIVE_FAILURES" ] || return 0
+  now="$(date +%s)"; cutoff=$(( now - KIOSK_NATIVE_FAILURE_WINDOW ))
+  sha="$(kiosk_native_fingerprint 2>/dev/null || true)"
+  [ -n "$sha" ] || { rm -f "$KIOSK_NATIVE_FAILURES" 2>/dev/null || true; return 0; }
+  tmp="$KIOSK_NATIVE_FAILURES.tmp.$$"
+  awk -v c="$cutoff" -v s="$sha" '$1 ~ /^[0-9]+$/ && $1 >= c && $3 == s' "$KIOSK_NATIVE_FAILURES" > "$tmp" 2>/dev/null &&
+    mv -f "$tmp" "$KIOSK_NATIVE_FAILURES" 2>/dev/null || rm -f "$tmp" 2>/dev/null
+}
+kiosk_native_failure_count(){  # in-window strikes for the CURRENT binary
+  local now cutoff sha
+  [ -f "$KIOSK_NATIVE_FAILURES" ] || { printf '0\n'; return 0; }
+  now="$(date +%s)"; cutoff=$(( now - KIOSK_NATIVE_FAILURE_WINDOW ))
+  sha="$(kiosk_native_fingerprint 2>/dev/null || true)"
+  [ -n "$sha" ] || { printf '0\n'; return 0; }
+  awk -v c="$cutoff" -v s="$sha" '$1 ~ /^[0-9]+$/ && $1 >= c && $3 == s {n++} END{print n+0}' \
+    "$KIOSK_NATIVE_FAILURES" 2>/dev/null || printf '0\n'
+}
+kiosk_note_native_failure(){  # kind -> echoes the in-window strike count INCLUDING this one
+  local kind="${1:-crash}" now cutoff sha tmp
+  now="$(date +%s)"; cutoff=$(( now - KIOSK_NATIVE_FAILURE_WINDOW ))
+  sha="$(kiosk_native_fingerprint 2>/dev/null || echo unknown)"
+  mkdir -p "$CACHE_DIR" 2>/dev/null || { printf '0\n'; return 0; }
+  tmp="$KIOSK_NATIVE_FAILURES.tmp.$$"
+  { [ -f "$KIOSK_NATIVE_FAILURES" ] &&
+      awk -v c="$cutoff" -v s="$sha" '$1 ~ /^[0-9]+$/ && $1 >= c && $3 == s' "$KIOSK_NATIVE_FAILURES"
+    printf '%s %s %s\n' "$now" "$kind" "$sha"; } > "$tmp" 2>/dev/null &&
+    mv -f "$tmp" "$KIOSK_NATIVE_FAILURES" 2>/dev/null || rm -f "$tmp" 2>/dev/null
+  kiosk_native_failure_count
+}
+# Kept for the update path (a deliberate reset, not a routine one).
+kiosk_clear_native_failures(){ rm -f "$KIOSK_NATIVE_FAILURES" 2>/dev/null || true; }
+# The native kiosk's own liveness record: written at boot and at most every
+# 10 min by the frame loop (kiosk-beat.json in the rotator state dir).
+kiosk_native_beat_age(){
+  local f="${XDG_CACHE_HOME:-$HOME/.cache}/dashgo/kiosk-beat.json" mtime
+  [ -f "$f" ] || return 1
+  mtime="$(stat -c %Y "$f" 2>/dev/null || echo 0)"
+  [ "$mtime" -gt 0 ] || return 1
+  printf '%s\n' "$(( $(date +%s) - mtime ))"
+}
+kiosk_native_beat_fresh(){  # [max_age_seconds]
+  local age
+  age="$(kiosk_native_beat_age 2>/dev/null || true)"
+  [ -n "$age" ] || return 1
+  [ "$age" -ge 0 ] && [ "$age" -le "${1:-120}" ]
+}
+# One machine-readable line per state change; Doctor, Dashboard Control and the
+# post-update verifier read this instead of parsing logs.
+kiosk_status(){  # state reason [pid]
+  local state="$1" reason tmp="$KIOSK_STATUS_FILE.tmp.$$"
+  reason="$(printf '%s' "${2:-}" | tr -d '"\\' | tr '\n\r' '  ')"
+  mkdir -p "$CACHE_DIR" 2>/dev/null || return 0
+  printf '{"runtime":"%s","source":"%s","state":"%s","reason":"%s","pid":"%s","attempts":%s,"binary":"%s","version":"%s","updated":"%s"}\n' \
+    "${KIOSK_RUNTIME:-unknown}" "${KIOSK_RUNTIME_SOURCE:-unknown}" "$state" "$reason" "${3:-}" \
+    "$(kiosk_native_failure_count)" "${KIOSK_NATIVE_PATH:-}" \
+    "$(head -1 "$DASH/VERSION" 2>/dev/null | tr -d '[:space:]')" \
+    "$(date -Is 2>/dev/null || date '+%Y-%m-%dT%H:%M:%S%z')" > "$tmp" 2>/dev/null &&
+    mv -f "$tmp" "$KIOSK_STATUS_FILE" 2>/dev/null || rm -f "$tmp" 2>/dev/null
+  return 0
+}
+select_kiosk_runtime(){
+  local reason=""
+  resolve_kiosk_native_bin || true
+  # A remembered failure is about one binary. Once the binary changes (an
+  # update installed a new one, or it was removed) the memory is stale.
+  if [ -f "$KIOSK_NATIVE_FALLBACK_FILE" ] && ! kiosk_native_fallback_active; then
+    kiosk_clear_native_fallback
+  fi
+  # R1b: strikes age out (24 h) or belong to a binary that is no longer installed, so the
+  # file is pruned here instead of being cleared at every session — the whole point of the
+  # counter is that it survives a reboot (a 3-strike fallback that forgets at boot is a
+  # 100 %-black-screen loop on a device whose binary cannot run).
+  kiosk_prune_native_failures
+  kiosk_runtime_select
+  reason="$KIOSK_RUNTIME_REASON"
+  KIOSK_STATUS_REASON="$reason"
+  # The native renderer loads faces from $DASH/ui/fonts; state it explicitly so a
+  # non-standard checkout (or the launcher smoke fixtures) cannot fall back to
+  # $HOME/dashboard/ui/fonts and paint blank glyphs.
+  if [ "$KIOSK_RUNTIME" = native ]; then
+    export DASHGO_KIOSK_FONTS="${DASHGO_KIOSK_FONTS:-$DASH/ui/fonts}"
+    export DASHGO_KIOSK_FIXTURES="${DASHGO_KIOSK_FIXTURES:-$KIOSK_NATIVE_DATA/visual}"
+  fi
+  if [ "$KIOSK_RUNTIME" = web ] && kiosk_native_present; then
+    kiosk_log "dashboard runtime=web source=$KIOSK_RUNTIME_SOURCE (native binary present but not selected${reason:+: $reason})"
+  fi
+  # Exactly one line per launch names the chosen runtime; the release logs grep it.
+  kiosk_log "dashboard runtime=$KIOSK_RUNTIME source=$KIOSK_RUNTIME_SOURCE binary=$KIOSK_NATIVE_PATH${reason:+ reason=$reason}"
+  printf 'dashboard runtime=%s source=%s\n' "$KIOSK_RUNTIME" "$KIOSK_RUNTIME_SOURCE"
+  kiosk_status starting "$reason"
+}
+select_kiosk_runtime
+
+# Runtime tier helper. There is no performance-profile setting any more: the
+# tier is DERIVED from the board (the same rule and DASHGO_DEVICE_MODEL seam as
+# the Go server), so only Pi Zero-class hardware keeps the low-memory runtime.
+# Keep this self-contained so kiosk.sh can make launch-smoothing decisions even
+# before the control server/installer is run.
 dashboard_profile(){
-  local cfg="$DASH/config/config.local.js" p=""
-  if [ -r "$cfg" ]; then
-    p="$(sed -nE 's/.*profile[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' "$cfg" | head -1 | tr '[:upper:]' '[:lower:]')"
-  fi
-  if [ -z "$p" ]; then
-    case "$(tr -d '\000' </proc/device-tree/model 2>/dev/null || true)" in *"Zero"*|*"Zero 2"*) p="lite";; *) p="balanced";; esac
-  fi
-  printf '%s\n' "$p"
+  local model
+  model="${DASHGO_DEVICE_MODEL-$(tr -d '\000' </proc/device-tree/model 2>/dev/null || true)}"
+  case "$model" in *"Zero"*) printf '%s\n' lite;; *) printf '%s\n' balanced;; esac
 }
 is_lite_profile(){
-  case "$(dashboard_profile)" in lite|zero2|low|low-power) return 0;; *) return 1;; esac
+  case "$(dashboard_profile)" in lite) return 0;; *) return 1;; esac
 }
 run_lite_deferred(){
   # Stagger helper work after surf has painted. On Pi Zero 2 W, running cache
@@ -102,7 +265,7 @@ if is_lite_profile; then
   export WEBKIT_DISABLE_COMPOSITING_MODE=1
   unset WEBKIT_FORCE_COMPOSITING_MODE
 else
-  # Larger-memory profiles retain the existing GPU compositing experiment.
+  # Every other board retains the existing GPU compositing experiment.
   export WEBKIT_FORCE_COMPOSITING_MODE=1
   export WEBKIT_DISABLE_COMPOSITING_MODE=0
 fi
@@ -200,8 +363,14 @@ wait_for_initial_clock(){
   dash_clock_verified && { dash_record_clock_confirmed kiosk >/dev/null 2>&1 || true; dash_clear_clock_unverified; return 0; }
   local deadline=$(( $(date +%s) + ${DASH_TIME_SYNC_WAIT_SECONDS:-75} ))
   local splash_started=0 splash_pid=""
-  if command -v surf >/dev/null 2>&1; then
+  if [ "$KIOSK_RUNTIME" = native ]; then
+    # Same page, same lifetime as the surf splash below; the binary blocks until killed.
+    # Use the resolved path: it is the one the arch/exec pre-flight accepted.
+    "${KIOSK_NATIVE_PATH:-$KIOSK_NATIVE_BIN}" --scene-name splash >/dev/null 2>&1 & splash_pid=$!; splash_started=1
+    kiosk_log "splash: native --scene-name splash pid=$splash_pid"
+  elif command -v surf >/dev/null 2>&1; then
     surf "file://$DASH/ui/time-sync.html" >/dev/null 2>&1 & splash_pid=$!; splash_started=1
+    kiosk_log "splash: surf file=$DASH/ui/time-sync.html pid=$splash_pid"
   fi
   while [ "$KIOSK_STOPPING" -eq 0 ] && [ "$(date +%s)" -lt "$deadline" ]; do
     dash_clock_verified && { dash_record_clock_confirmed kiosk >/dev/null 2>&1 || true; dash_clear_clock_unverified; break; }
@@ -221,12 +390,24 @@ wait_for_local_server(){
   return 1
 }
 run_safe_mode_cycle(){
-  local reason="$1" page retry now pid=""
+  local reason="$1" page retry now pid="" remaining=0
   dash_enter_safe_mode "$reason"
   page="$(dash_safe_mode_page_path)"
   retry="$(dash_safe_mode_retry_after)"; now="$(date +%s)"
   kiosk_log "safe-mode entered reason=$reason retry_after=$retry"
-  command -v surf >/dev/null 2>&1 && surf "file://$page" >/dev/null 2>&1 & pid=$!
+  # The HTML page gets reason/host substituted into it by dash_enter_safe_mode and
+  # holds the countdown out-of-page; the native page takes the same values as flags.
+  [ "$retry" -gt "$now" ] 2>/dev/null && remaining=$(( retry - now ))
+  if [ "$KIOSK_RUNTIME" = native ]; then
+    "${KIOSK_NATIVE_PATH:-$KIOSK_NATIVE_BIN}" --scene-name safe-mode \
+      --reason "$reason" --retry-in "$remaining" \
+      --version "$(dashboard_version)" \
+      --host "$(hostname 2>/dev/null || printf dash-go)" >/dev/null 2>&1 & pid=$!
+    kiosk_log "safe-mode: native --scene-name safe-mode retry_in=${remaining}s pid=$pid"
+  elif command -v surf >/dev/null 2>&1; then
+    surf "file://$page" >/dev/null 2>&1 & pid=$!
+    kiosk_log "safe-mode: surf file=$page pid=$pid"
+  fi
   while [ "$KIOSK_STOPPING" -eq 0 ] && [ "$(date +%s)" -lt "$retry" ]; do sleep 2; done
   [ -n "$pid" ] && kill "$pid" 2>/dev/null || true
   [ -n "$pid" ] && wait "$pid" 2>/dev/null || true
@@ -243,9 +424,9 @@ while ! wait_for_local_server; do
 done
 
 # 1b/1c. Lightweight boot-time calendar prep.
-# On low-memory profiles, defer heavier helper work until WebKit has completed
+# On low-memory boards, defer heavier helper work until WebKit has completed
 # its initial page allocation/paint. This reduces the launch-time RAM cliff on
-# Pi Zero 2 W class devices. Other profiles keep the traditional eager refresh.
+# Pi Zero 2 W class devices. Every other board keeps the traditional eager refresh.
 "$BIN_DIR/gen-calendars.sh" >/dev/null 2>&1 || true
 if is_lite_profile; then
   run_lite_deferred
@@ -364,23 +545,119 @@ while [ "$KIOSK_STOPPING" -eq 0 ]; do
   fi
   URL="$(dashboard_url)"
   LAUNCH_STARTED="$(date +%s)"
-  kiosk_log "launching surf url=$URL"
-  surf "$URL" &
-  SURF_PID=$!
-  kiosk_log "surf launched pid=$SURF_PID"
-  (
-    fullscreen_surf "$SURF_PID" || true
-  ) &
-  FULLSCREEN_PID=$!
-  kiosk_log "fullscreen helper started pid=$FULLSCREEN_PID surf_pid=$SURF_PID"
+  if [ "$KIOSK_RUNTIME" = native ]; then
+    kiosk_log "launching native kiosk bin=$KIOSK_NATIVE_PATH port=$PORT url=$URL"
+    kiosk_status starting ""
+    # A beacon left by a PREVIOUS run must not be read as this child's heartbeat.
+    rm -f "$(kiosk_native_alive_file)" "$KIOSK_HANG_FLAG" 2>/dev/null || true
+    "$KIOSK_NATIVE_PATH" run --port "$PORT" &
+    SURF_PID=$!
+    # The native presenter maps its own fullscreen window (x11::present at the
+    # root size), so the wmctrl fullscreen helper is only needed by surf.
+    kiosk_log "native kiosk launched pid=$SURF_PID"
+    kiosk_status running "" "$SURF_PID"
+    # R1b: the hang WATCHDOG replaces R1's one-shot probe. The child's frame loop touches
+    # $XDG_RUNTIME_DIR/dashgo-kiosk.alive every 5 s (src/kiosk/alive.rs); after a 20 s grace
+    # the watchdog polls the beacon every 5 s and reports the state once (presenting), then
+    # SIGKILLs a child whose beacon is stale (> DASH_KIOSK_HANG_SECONDS) or that is stopped
+    # (state T) — and leaves its pid in $KIOSK_HANG_FLAG so the exit is counted as a `hang`
+    # strike below. It changes nothing else: the strike logic owns the decision.
+    kiosk_native_hang_watch "$SURF_PID" >/dev/null 2>&1 &
+    KIOSK_WATCHDOG_PID=$!
+  else
+    kiosk_log "launching surf url=$URL"
+    surf "$URL" &
+    SURF_PID=$!
+    kiosk_log "surf launched pid=$SURF_PID"
+    kiosk_status web "$KIOSK_STATUS_REASON" "$SURF_PID"
+    (
+      fullscreen_surf "$SURF_PID" || true
+    ) &
+    FULLSCREEN_PID=$!
+    kiosk_log "fullscreen helper started pid=$FULLSCREEN_PID surf_pid=$SURF_PID"
+  fi
   wait "$SURF_PID"
   SURF_RC=$?
-  kiosk_log "surf exited pid=$SURF_PID rc=$SURF_RC"
+  kiosk_log "kiosk process exited runtime=$KIOSK_RUNTIME pid=$SURF_PID rc=$SURF_RC"
   LAUNCH_AGE=$(( $(date +%s) - ${LAUNCH_STARTED:-0} ))
+
+  # R1b: ONE strike counter, three failure kinds, one 24 h window.
+  #   start — died inside the probe window (missing lib, exec format error, X11 mismatch);
+  #   crash — exited non-0/143 after it;
+  #   hang  — the watchdog above killed a frozen child (it left $KIOSK_HANG_FLAG).
+  # Every one of them records `<epoch> <kind> <sha>` and the child is relaunched; the THIRD
+  # strike in the window (DASH_KIOSK_NATIVE_MAX_FAILURES) writes the sticky marker and hands
+  # the session to web for good. Fewer than three, and the ordinary relaunch below runs with
+  # the existing restart backoff / safe-mode logic untouched.
+  NATIVE_FAILED=0
+  NATIVE_FAIL_KIND=""
+  NATIVE_FAIL_REASON=""
+  NATIVE_FAIL_PHRASE="failed to start"
+  if [ "$KIOSK_RUNTIME" = native ] && [ "$KIOSK_NATIVE_FALLBACK" -eq 0 ] &&
+     [ "$SURF_RC" -ne 0 ] && [ "$SURF_RC" -ne 143 ]; then
+    NATIVE_FAIL_KIND=crash
+    NATIVE_FAIL_REASON="crash rc=$SURF_RC"
+    NATIVE_FAIL_PHRASE="failed to stay up"
+    if [ -f "$KIOSK_HANG_FLAG" ] && [ "$(cat "$KIOSK_HANG_FLAG" 2>/dev/null || true)" = "$SURF_PID" ]; then
+      NATIVE_FAIL_KIND=hang
+      NATIVE_FAIL_REASON="hang watchdog rc=$SURF_RC"
+      NATIVE_FAIL_PHRASE="was hung (watchdog)"
+    elif [ "$LAUNCH_AGE" -lt "${DASH_KIOSK_NATIVE_PROBE_SECONDS:-15}" ]; then
+      NATIVE_FAIL_KIND=start
+      NATIVE_FAIL_PHRASE="failed to start"
+      case "$SURF_RC" in
+        126|127) NATIVE_FAIL_REASON="exec-error rc=$SURF_RC"; NATIVE_FAIL_PHRASE="failed to exec" ;;
+        *) NATIVE_FAIL_REASON="start-failed rc=$SURF_RC" ;;
+      esac
+    fi
+    rm -f "$KIOSK_HANG_FLAG" 2>/dev/null || true
+    strikes="$(kiosk_note_native_failure "$NATIVE_FAIL_KIND")"
+    kiosk_log "native kiosk strike kind=$NATIVE_FAIL_KIND rc=$SURF_RC age=${LAUNCH_AGE}s strikes=${strikes}/${KIOSK_NATIVE_MAX_FAILURES} window=${KIOSK_NATIVE_FAILURE_WINDOW}s"
+    if [ "$strikes" -ge "$KIOSK_NATIVE_MAX_FAILURES" ] 2>/dev/null; then
+      NATIVE_FAILED=1
+      NATIVE_FAIL_REASON="$NATIVE_FAIL_REASON strikes=$strikes/$KIOSK_NATIVE_MAX_FAILURES"
+    else
+      kiosk_log "native kiosk restart: strike ${strikes}/${KIOSK_NATIVE_MAX_FAILURES} not yet a fallback; relaunching native"
+      kiosk_status running "native-retry strikes=$strikes" ""
+      # ONE meter wins. `dash_note_kiosk_launch`'s own burst (5 launches / 120 s) exists for the
+      # web path, where there is no other counter; on native it would pre-empt the strike rule
+      # with a safe-mode page on any device whose MAX_FAILURES is raised. Clearing it here keeps
+      # the two from fighting: the strikes still hand the display to web at 3.
+      if declare -F dash_clear_kiosk_restart_state >/dev/null 2>&1; then dash_clear_kiosk_restart_state; fi
+    fi
+  fi
+  if [ "$NATIVE_FAILED" = 1 ]; then
+    KIOSK_NATIVE_FALLBACK=1
+    if command -v surf >/dev/null 2>&1; then
+      KIOSK_RUNTIME=web
+      KIOSK_RUNTIME_SOURCE="$KIOSK_RUNTIME_SOURCE-native-failed"
+      KIOSK_STATUS_REASON="$NATIVE_FAIL_REASON"
+      kiosk_record_native_fallback "$NATIVE_FAIL_REASON"
+      kiosk_log "FALLBACK: native kiosk $NATIVE_FAIL_PHRASE ($NATIVE_FAIL_REASON) after ${LAUNCH_AGE}s; switching dashboard runtime to web (surf)"
+      printf 'dashboard runtime=web source=native-failed rc=%s\n' "$SURF_RC"
+      kiosk_status fallback "$NATIVE_FAIL_REASON" ""
+      [ -n "${KIOSK_WATCHDOG_PID:-}" ] && kill "$KIOSK_WATCHDOG_PID" 2>/dev/null || true
+      KIOSK_WATCHDOG_PID=""
+    else
+      kiosk_log "FALLBACK IMPOSSIBLE: native kiosk $NATIVE_FAIL_PHRASE ($NATIVE_FAIL_REASON) after ${LAUNCH_AGE}s and surf is not installed; staying on native"
+      kiosk_status failed "$NATIVE_FAIL_REASON" ""
+    fi
+    SURF_PID=""
+    cleanup_stale_webkit
+    [ "$KIOSK_STOPPING" -eq 0 ] || break
+    sleep_unless_stopping 1 || break
+    continue
+  fi
   case "$SURF_RC" in
     0|143) : ;;
-    *) kiosk_log "surf exit looked unexpected rc=$SURF_RC"; browser_snapshot ;;
+    *) kiosk_log "kiosk exit looked unexpected runtime=$KIOSK_RUNTIME rc=$SURF_RC"; browser_snapshot ;;
   esac
+  if [ -n "${KIOSK_WATCHDOG_PID:-}" ] && kill -0 "$KIOSK_WATCHDOG_PID" 2>/dev/null; then
+    kill "$KIOSK_WATCHDOG_PID" 2>/dev/null || true
+    wait "$KIOSK_WATCHDOG_PID" 2>/dev/null || true
+  fi
+  KIOSK_WATCHDOG_PID=""
+
   # A browser that stayed up for the whole restart window proves the loop was
   # not a crash storm; clear stale launch history to avoid false safe-mode.
   if [ "$LAUNCH_AGE" -ge "${DASH_KIOSK_RESTART_WINDOW:-120}" ] 2>/dev/null; then dash_clear_kiosk_restart_state; fi

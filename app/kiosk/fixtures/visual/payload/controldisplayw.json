@@ -1,0 +1,53 @@
+{
+ "_comment": "SYNTHETIC payload for the F22e 'Weather & alerts' card capture: two fictional weather sources (no real provider, place or coordinate) plus the console's own Overview state so openCtrl paints its first page. Fictional names only.",
+ "state": "display",
+ "sec": "weatheralerts",
+ "lock": {
+  "enabled": false,
+  "available": true,
+  "timeout": "session",
+  "timeoutLabel": "Until idle",
+  "lockoutRemaining": 0,
+  "options": []
+ },
+ "status": {
+  "wifi": { "ssid": "SampleNet", "signal": 71, "ip": "203.0.113.7" },
+  "profile": "balanced",
+  "profileLabel": "Balanced",
+  "temp_c": 48.4,
+  "mem_avail_mb": 1830,
+  "disk_free_mb": 4096,
+  "hostname": "sample-kiosk",
+  "freq_mhz": 1500,
+  "load": 0.42,
+  "swap_used_mb": 12,
+  "throttled": "0x0",
+  "uptime": "3 days",
+  "fontsPresent": true
+ },
+ "doctor": { "exists": false },
+ "weather": {
+  "sourceHealth": [
+   {
+    "id": "primary",
+    "label": "Sample Ridge Weather",
+    "ok": true,
+    "freshness": "fresh",
+    "status": "active",
+    "tier": "primary",
+    "daysReturned": 7,
+    "dailyBudget": 500,
+    "dailyRequests": 3
+   },
+   {
+    "id": "backup",
+    "label": "Sample Bay Forecast",
+    "ok": true,
+    "freshness": "cached",
+    "status": "active_cached",
+    "tier": "backup",
+    "daysReturned": 7
+   }
+  ]
+ }
+}

@@ -57,10 +57,14 @@ func TestServiceMutateSerializesAndWritesLastGood(t *testing.T) {
 }
 
 func TestProfilePayloadUsesInjectedWeatherPolicyOnly(t *testing.T) {
+	t.Setenv("DASHGO_DEVICE_MODEL", "Raspberry Pi Zero 2 W Rev 1.0")
 	service := testService(t)
 	values, err := service.ApplyProfilePreset("lite")
 	if err != nil {
 		t.Fatal(err)
+	}
+	if _, stored := values["profile"]; stored {
+		t.Fatalf("preset application must not persist a tier name: %#v", values)
 	}
 	policy := map[string]any{"automatic": true, "minimumMinutes": 15}
 	payload := service.ProfilePayloadForSettings(values, policy)

@@ -128,6 +128,10 @@ func (s *Service) Load() map[string]any {
 	if err := json.Unmarshal(b, &values); err != nil {
 		values = map[string]any{}
 	}
+	// A settings file written before the single-tier release may still carry
+	// the retired profile name; every read path sees the value-only view, and
+	// the next write persists the removal.
+	stripRetiredProfile(values)
 	// The unmarshaled map becomes the snapshot directly; no one else
 	// references it, so a clone here would only cost a copy on every cold
 	// read. The service never mutates the snapshot in place; Write
@@ -162,7 +166,7 @@ func (s *Service) Mutate(mut func(map[string]any) error) (map[string]any, error)
 	if err := s.Write(values); err != nil {
 		return nil, err
 	}
-	return values, nil
+	return withoutRetiredProfile(values), nil
 }
 
 func (s *Service) Update(mut func(map[string]any)) (map[string]any, error) {
@@ -203,6 +207,8 @@ func ReadObject(path string, validateRadar RadarValidator) (map[string]any, erro
 // the live file, atomically writes it, and snapshots valid content as last-good
 // only after the live write succeeds.
 func (s *Service) Write(values map[string]any) error {
+	// The retired profile name is never persisted, whatever a caller sends.
+	values = withoutRetiredProfile(values)
 	if err := ValidateShape(values, s.validateRadar); err != nil {
 		return err
 	}
@@ -217,9 +223,14 @@ func (s *Service) Write(values map[string]any) error {
 	return nil
 }
 
-// EnsureSafeAtBoot runs only during process start. A malformed live settings
-// file falls back to a previously validated last-good snapshot when possible.
+// EnsureSafeAtBoot runs only during process start. It first migrates the
+// retired performance-profile name out of the live file and its last-good
+// snapshot (keeping every saved value), then falls back to a previously
+// validated last-good snapshot when the live file is malformed, and finally
+// publishes the board-derived tier into config.local.js.
 func (s *Service) EnsureSafeAtBoot() {
+	s.migrateRetiredProfileFiles()
+	s.syncConfigLocalTier(RuntimeTier())
 	if _, err := os.Stat(s.settingsFile); os.IsNotExist(err) {
 		return
 	}

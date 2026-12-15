@@ -75,6 +75,47 @@ func TestRadarTileCoordinatesAndKeyedURL(t *testing.T) {
 	}
 }
 
+// TestMapTileRouteIsLoopbackOnlyAndValidated: `/api/map/tile` is registered on
+// the same loopback-only, same-origin API mux as every other kiosk route, and
+// bad z/x/y is a 400 before any upstream work happens.
+func TestMapTileRouteIsLoopbackOnlyAndValidated(t *testing.T) {
+	a := radarTestApp(t)
+	mux := a.httpRoutes()
+
+	local := httptest.NewRequest(http.MethodGet, "/api/map/tile?z=2&x=9&y=0", nil)
+	local.RemoteAddr = "127.0.0.1:12345"
+	res := httptest.NewRecorder()
+	mux.ServeHTTP(res, local)
+	if res.Code != http.StatusBadRequest {
+		t.Fatalf("loopback bad-coordinate status=%d body=%s", res.Code, res.Body.String())
+	}
+
+	remote := httptest.NewRequest(http.MethodGet, "/api/map/tile?z=2&x=1&y=1", nil)
+	remote.RemoteAddr = "203.0.113.9:12345"
+	blocked := httptest.NewRecorder()
+	mux.ServeHTTP(blocked, remote)
+	if blocked.Code != http.StatusForbidden || !strings.Contains(blocked.Body.String(), `"loopback only"`) {
+		t.Fatalf("non-loopback status=%d body=%s", blocked.Code, blocked.Body.String())
+	}
+
+	// Unsupported methods keep the API's JSON 405, exactly like every other route.
+	put := httptest.NewRequest(http.MethodPut, "/api/map/tile?z=2&x=1&y=1", nil)
+	put.RemoteAddr = "127.0.0.1:12345"
+	notAllowed := httptest.NewRecorder()
+	mux.ServeHTTP(notAllowed, put)
+	if notAllowed.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("PUT status=%d", notAllowed.Code)
+	}
+
+	radar := httptest.NewRequest(http.MethodGet, "/api/radar/tile?provider=rainviewer&z=13&x=0&y=0&t=now", nil)
+	radar.RemoteAddr = "127.0.0.1:12345"
+	radarRes := httptest.NewRecorder()
+	mux.ServeHTTP(radarRes, radar)
+	if radarRes.Code != http.StatusBadRequest {
+		t.Fatalf("radar z=13 status=%d body=%s", radarRes.Code, radarRes.Body.String())
+	}
+}
+
 func TestRadarProviderFrameModesAreSourceOwned(t *testing.T) {
 	if got := radarFrameMode("rainviewer"); got != "source" {
 		t.Fatalf("RainViewer frame mode=%q, want source", got)

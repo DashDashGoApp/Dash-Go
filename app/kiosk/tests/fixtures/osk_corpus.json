@@ -1,0 +1,1447 @@
+{
+ "layouts": {
+  "text": [
+   [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "0"
+   ],
+   [
+    "Q",
+    "W",
+    "E",
+    "R",
+    "T",
+    "Y",
+    "U",
+    "I",
+    "O",
+    "P"
+   ],
+   [
+    "A",
+    "S",
+    "D",
+    "F",
+    "G",
+    "H",
+    "J",
+    "K",
+    "L",
+    "'"
+   ],
+   [
+    "Z",
+    "X",
+    "C",
+    "V",
+    "B",
+    "N",
+    "M",
+    ",",
+    ".",
+    ":"
+   ],
+   [
+    "?123",
+    "SHIFT",
+    "space",
+    "⌫",
+    "hide",
+    "Enter"
+   ]
+  ],
+  "date": [
+   [
+    "1",
+    "2",
+    "3"
+   ],
+   [
+    "4",
+    "5",
+    "6"
+   ],
+   [
+    "7",
+    "8",
+    "9"
+   ],
+   [
+    "⌫",
+    "0",
+    "hide",
+    "Enter"
+   ],
+   []
+  ],
+  "mmdd": [
+   [
+    "1",
+    "2",
+    "3"
+   ],
+   [
+    "4",
+    "5",
+    "6"
+   ],
+   [
+    "7",
+    "8",
+    "9"
+   ],
+   [
+    "⌫",
+    "0",
+    "hide",
+    "Enter"
+   ],
+   []
+  ],
+  "time": [
+   [
+    "1",
+    "2",
+    "3"
+   ],
+   [
+    "4",
+    "5",
+    "6"
+   ],
+   [
+    "7",
+    "8",
+    "9"
+   ],
+   [
+    "⌫",
+    "0",
+    "hide",
+    "Enter"
+   ],
+   []
+  ],
+  "numbers": [
+   [
+    "1",
+    "2",
+    "3"
+   ],
+   [
+    "4",
+    "5",
+    "6"
+   ],
+   [
+    "7",
+    "8",
+    "9"
+   ],
+   [
+    "⌫",
+    "0",
+    "hide",
+    "Enter"
+   ],
+   []
+  ],
+  "number": [
+   [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "0"
+   ],
+   [
+    "Q",
+    "W",
+    "E",
+    "R",
+    "T",
+    "Y",
+    "U",
+    "I",
+    "O",
+    "P"
+   ],
+   [
+    "A",
+    "S",
+    "D",
+    "F",
+    "G",
+    "H",
+    "J",
+    "K",
+    "L",
+    "'"
+   ],
+   [
+    "Z",
+    "X",
+    "C",
+    "V",
+    "B",
+    "N",
+    "M",
+    ",",
+    ".",
+    ":"
+   ],
+   [
+    "?123",
+    "SHIFT",
+    "space",
+    "⌫",
+    "hide",
+    "Enter"
+   ]
+  ],
+  "textSymbols": [
+   [
+    "!",
+    "@",
+    "#",
+    "$",
+    "%",
+    "&",
+    "*",
+    "(",
+    ")",
+    "/"
+   ],
+   [
+    "-",
+    "_",
+    "=",
+    "+",
+    "\\",
+    "?",
+    ";",
+    ":",
+    "'",
+    "\""
+   ],
+   [
+    ",",
+    ".",
+    "<",
+    ">",
+    "[",
+    "]",
+    "{",
+    "}",
+    "|",
+    "`"
+   ],
+   [
+    "ABC",
+    "SHIFT",
+    "space",
+    "⌫",
+    "hide",
+    "Enter"
+   ]
+  ],
+  "textShiftOff": [
+   [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "0"
+   ],
+   [
+    "q",
+    "w",
+    "e",
+    "r",
+    "t",
+    "y",
+    "u",
+    "i",
+    "o",
+    "p"
+   ],
+   [
+    "a",
+    "s",
+    "d",
+    "f",
+    "g",
+    "h",
+    "j",
+    "k",
+    "l",
+    "'"
+   ],
+   [
+    "z",
+    "x",
+    "c",
+    "v",
+    "b",
+    "n",
+    "m",
+    ",",
+    ".",
+    ":"
+   ],
+   [
+    "?123",
+    "SHIFT",
+    "space",
+    "⌫",
+    "hide",
+    "Enter"
+   ]
+  ],
+  "textCaps": [
+   [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "0"
+   ],
+   [
+    "Q",
+    "W",
+    "E",
+    "R",
+    "T",
+    "Y",
+    "U",
+    "I",
+    "O",
+    "P"
+   ],
+   [
+    "A",
+    "S",
+    "D",
+    "F",
+    "G",
+    "H",
+    "J",
+    "K",
+    "L",
+    "'"
+   ],
+   [
+    "Z",
+    "X",
+    "C",
+    "V",
+    "B",
+    "N",
+    "M",
+    ",",
+    ".",
+    ":"
+   ],
+   [
+    "?123",
+    "CAPS",
+    "space",
+    "⌫",
+    "hide",
+    "Enter"
+   ]
+  ]
+ },
+ "cases": [
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "h",
+    "i"
+   ],
+   "value": "Hi",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "SHIFT",
+    "h",
+    "i"
+   ],
+   "value": "hi",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "h",
+    "SHIFT",
+    "i"
+   ],
+   "value": "HI",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "SHIFT",
+    "SHIFT",
+    "SHIFT",
+    "a",
+    "b"
+   ],
+   "value": "AB",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": true,
+    "caps": true,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "SHIFT",
+    "wait:800",
+    "SHIFT",
+    "a",
+    "b"
+   ],
+   "value": "Ab",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "SHIFT",
+    "SHIFT",
+    "a",
+    "b",
+    "SHIFT",
+    "c"
+   ],
+   "value": "AbC",
+   "inputEvents": 3,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "SHIFT",
+    "SHIFT",
+    "SHIFT",
+    "a",
+    "b",
+    "SHIFT",
+    "c"
+   ],
+   "value": "ABc",
+   "inputEvents": 3,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "space",
+    "a"
+   ],
+   "value": " a",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "1",
+    "a"
+   ],
+   "value": "1a",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "?123",
+    "!",
+    "ABC",
+    "a"
+   ],
+   "value": "!a",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "SHIFT",
+    "?123",
+    "!",
+    "ABC",
+    "a"
+   ],
+   "value": "!a",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "a",
+    "SHIFT",
+    "SHIFT",
+    "SHIFT",
+    "b"
+   ],
+   "value": "Ab",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "Hello",
+   "seq": [
+    "⌫",
+    "⌫",
+    "p"
+   ],
+   "value": "HelP",
+   "inputEvents": 3,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "",
+   "seq": [
+    "⌫",
+    "⌫",
+    "a"
+   ],
+   "value": "A",
+   "inputEvents": 3,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "x",
+   "seq": [
+    "hide"
+   ],
+   "value": "x",
+   "inputEvents": 0,
+   "state": {
+    "layer": "letters",
+    "shift": true,
+    "caps": false,
+    "open": false
+   },
+   "submitted": null
+  },
+  {
+   "mode": "text",
+   "initial": "ok",
+   "seq": [
+    "submit"
+   ],
+   "value": "ok",
+   "inputEvents": 0,
+   "state": {
+    "layer": "letters",
+    "shift": true,
+    "caps": false,
+    "open": false
+   },
+   "submitted": "ok"
+  },
+  {
+   "mode": "date",
+   "initial": "",
+   "seq": [
+    "2",
+    "0",
+    "2",
+    "6",
+    "1",
+    "1",
+    "1",
+    "9"
+   ],
+   "value": "2026-11-19",
+   "inputEvents": 8,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "date",
+   "initial": "",
+   "seq": [
+    "2",
+    "0",
+    "2",
+    "6",
+    "1"
+   ],
+   "value": "2026-1",
+   "inputEvents": 5,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "date",
+   "initial": "",
+   "seq": [
+    "2",
+    "0",
+    "2",
+    "6",
+    "1",
+    "1",
+    "1",
+    "9",
+    "5"
+   ],
+   "value": "2026-11-19",
+   "inputEvents": 9,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "date",
+   "initial": "2026-11-19",
+   "seq": [
+    "⌫"
+   ],
+   "value": "2026-11-1",
+   "inputEvents": 1,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "date",
+   "initial": "2026-1",
+   "seq": [
+    "⌫"
+   ],
+   "value": "2026",
+   "inputEvents": 1,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "date",
+   "initial": "2026-11-",
+   "seq": [
+    "⌫"
+   ],
+   "value": "2026-11",
+   "inputEvents": 1,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "date",
+   "initial": "",
+   "seq": [
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0",
+    "0"
+   ],
+   "value": "0000-00-00",
+   "inputEvents": 8,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "date",
+   "initial": "2026/11/19",
+   "seq": [
+    "⌫"
+   ],
+   "value": "2026-11-1",
+   "inputEvents": 1,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "date",
+   "initial": "",
+   "seq": [
+    "1",
+    "submit"
+   ],
+   "value": "1",
+   "inputEvents": 1,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": false
+   },
+   "submitted": "1"
+  },
+  {
+   "mode": "mmdd",
+   "initial": "",
+   "seq": [
+    "1",
+    "0",
+    "0",
+    "4"
+   ],
+   "value": "10-04",
+   "inputEvents": 4,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "mmdd",
+   "initial": "",
+   "seq": [
+    "1",
+    "0",
+    "0"
+   ],
+   "value": "10-0",
+   "inputEvents": 3,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "mmdd",
+   "initial": "",
+   "seq": [
+    "1",
+    "0",
+    "0",
+    "4",
+    "9"
+   ],
+   "value": "10-04",
+   "inputEvents": 5,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "mmdd",
+   "initial": "10-04",
+   "seq": [
+    "⌫",
+    "⌫"
+   ],
+   "value": "10",
+   "inputEvents": 2,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "mmdd",
+   "initial": "10-",
+   "seq": [
+    "⌫"
+   ],
+   "value": "10",
+   "inputEvents": 1,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "mmdd",
+   "initial": "",
+   "seq": [
+    "1",
+    "3",
+    "4",
+    "5"
+   ],
+   "value": "13-45",
+   "inputEvents": 4,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "mmdd",
+   "initial": "2026-11-19",
+   "seq": [
+    "1"
+   ],
+   "value": "20-26",
+   "inputEvents": 1,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "time",
+   "initial": "",
+   "seq": [
+    "2",
+    "2",
+    "3",
+    "0"
+   ],
+   "value": "22:30",
+   "inputEvents": 4,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "time",
+   "initial": "",
+   "seq": [
+    "9",
+    "3",
+    "0"
+   ],
+   "value": "93:0",
+   "inputEvents": 3,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "time",
+   "initial": "",
+   "seq": [
+    "2",
+    "2",
+    "3",
+    "0",
+    "5"
+   ],
+   "value": "22:30",
+   "inputEvents": 5,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "time",
+   "initial": "22:30",
+   "seq": [
+    "⌫",
+    "⌫"
+   ],
+   "value": "22",
+   "inputEvents": 2,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "time",
+   "initial": "22:",
+   "seq": [
+    "⌫"
+   ],
+   "value": "22",
+   "inputEvents": 1,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "time",
+   "initial": "",
+   "seq": [
+    "9",
+    "9",
+    "9",
+    "9"
+   ],
+   "value": "99:99",
+   "inputEvents": 4,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "time",
+   "initial": "08:00",
+   "seq": [
+    "⌫",
+    "⌫",
+    "⌫",
+    "⌫",
+    "7"
+   ],
+   "value": "7",
+   "inputEvents": 5,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "numbers",
+   "initial": "",
+   "seq": [
+    "1",
+    "2"
+   ],
+   "value": "12",
+   "inputEvents": 2,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "numbers",
+   "initial": "",
+   "seq": [
+    "0",
+    "0",
+    "7"
+   ],
+   "value": "007",
+   "inputEvents": 3,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "numbers",
+   "initial": "1",
+   "seq": [
+    "⌫",
+    "⌫",
+    "5"
+   ],
+   "value": "5",
+   "inputEvents": 3,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "numbers",
+   "initial": "",
+   "seq": [
+    "9",
+    "9",
+    "9",
+    "9",
+    "9",
+    "9",
+    "9",
+    "9",
+    "9",
+    "9",
+    "9",
+    "9"
+   ],
+   "value": "999999999999",
+   "inputEvents": 12,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "numbers",
+   "initial": "a1b2",
+   "seq": [
+    "3"
+   ],
+   "value": "123",
+   "inputEvents": 1,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "numbers",
+   "initial": "4",
+   "seq": [
+    "hide"
+   ],
+   "value": "4",
+   "inputEvents": 0,
+   "state": {
+    "layer": "numbers",
+    "shift": false,
+    "caps": false,
+    "open": false
+   },
+   "submitted": null
+  },
+  {
+   "mode": "number",
+   "initial": "",
+   "seq": [
+    "1",
+    "2"
+   ],
+   "value": "12",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "number",
+   "initial": "",
+   "seq": [
+    "a",
+    "1"
+   ],
+   "value": "A1",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "number",
+   "initial": "2",
+   "seq": [
+    "⌫",
+    "x"
+   ],
+   "value": "X",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "(unset)",
+   "initial": "",
+   "seq": [
+    "a",
+    "b"
+   ],
+   "value": "Ab",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  },
+  {
+   "mode": "",
+   "initial": "",
+   "seq": [
+    "a",
+    "b"
+   ],
+   "value": "Ab",
+   "inputEvents": 2,
+   "state": {
+    "layer": "letters",
+    "shift": false,
+    "caps": false,
+    "open": true
+   },
+   "submitted": null
+  }
+ ],
+ "oskH": {},
+ "map": {
+  "cases": [
+   {
+    "initial": "",
+    "seq": [
+     "p",
+     "i",
+     "z",
+     "z",
+     "a"
+    ],
+    "value": "Pizza",
+    "searched": null
+   },
+   {
+    "initial": "",
+    "seq": [
+     "SHIFT",
+     "SHIFT",
+     "SHIFT",
+     "a",
+     "b"
+    ],
+    "value": "AB",
+    "searched": null
+   },
+   {
+    "initial": "Chicago",
+    "seq": [
+     "⌫",
+     "⌫",
+     "x"
+    ],
+    "value": "ChicaX",
+    "searched": null
+   },
+   {
+    "initial": "Chicago",
+    "seq": [
+     "clear",
+     "a"
+    ],
+    "value": "A",
+    "searched": null
+   },
+   {
+    "initial": "",
+    "seq": [
+     "?123",
+     "#",
+     "ABC",
+     "a"
+    ],
+    "value": "#a",
+    "searched": null
+   },
+   {
+    "initial": "tacos",
+    "seq": [
+     "Search"
+    ],
+    "value": "tacos",
+    "searched": "tacos"
+   }
+  ],
+  "layoutOpen": [
+   [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "0"
+   ],
+   [
+    "Q",
+    "W",
+    "E",
+    "R",
+    "T",
+    "Y",
+    "U",
+    "I",
+    "O",
+    "P"
+   ],
+   [
+    "A",
+    "S",
+    "D",
+    "F",
+    "G",
+    "H",
+    "J",
+    "K",
+    "L",
+    "'"
+   ],
+   [
+    "Z",
+    "X",
+    "C",
+    "V",
+    "B",
+    "N",
+    "M",
+    ",",
+    ".",
+    ":"
+   ],
+   [
+    "?123",
+    "SHIFT",
+    "space",
+    "clear",
+    "⌫",
+    "Search"
+   ]
+  ],
+  "reopenLabelsRow2": [
+   "q",
+   "w",
+   "e",
+   "r",
+   "t",
+   "y",
+   "u",
+   "i",
+   "o",
+   "p"
+  ],
+  "reopenTypedB": "B"
+ },
+ "source": {
+  "repo": "Dash-Go",
+  "commit": "ca1f051",
+  "version": "1.5.26",
+  "files": [
+   "app/ui/js/shared-osk.js",
+   "app/ui/js/map-keyboard-controls.js",
+   "app/ui/js/map-interactive.js#mapKeyType"
+  ]
+ }
+}

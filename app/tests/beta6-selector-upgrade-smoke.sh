@@ -88,6 +88,7 @@ find_payload_root(){ printf '%s\n' "$1/release/app"; }
 validate_download(){ [ -f "$2" ]; }
 update_cli_supports(){ return 1; }
 manifest_verify_shell(){ return 0; }
+manifest_kiosk_runtime_require(){ return 0; }
 manifest_file_list_shell(){ cat <<'FILES'
 index.html
 kiosk.sh

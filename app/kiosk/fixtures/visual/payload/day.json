@@ -1,0 +1,46 @@
+{
+ "_comment": "SYNTHETIC payload for T3-V3 crop 5 (day-popup timeline, overlap3-style: B0/B1/B2 mutually overlapping). Absolute startMs/endMs are America/Chicago wall times of the pinned day 2026-11-19.",
+ "pin": [
+  2026,
+  10,
+  19,
+  12,
+  34,
+  56
+ ],
+ "day": {
+  "d": 0,
+  "events": [
+   {
+    "startMs": 1795100400000,
+    "endMs": 1795105800000,
+    "title": "Event B0"
+   },
+   {
+    "startMs": 1795102200000,
+    "endMs": 1795107600000,
+    "title": "Event B1"
+   },
+   {
+    "startMs": 1795104000000,
+    "endMs": 1795111200000,
+    "title": "Event B2"
+   },
+   {
+    "startMs": 1795114800000,
+    "endMs": 1795118400000,
+    "title": "Event B3"
+   },
+   {
+    "startMs": 1795125600000,
+    "endMs": 1795127400000,
+    "title": "Event B4"
+   },
+   {
+    "startMs": 1795133700000,
+    "endMs": 1795136400000,
+    "title": "Event B5"
+   }
+  ]
+ }
+}

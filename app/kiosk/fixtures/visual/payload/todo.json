@@ -1,0 +1,48 @@
+{
+ "status": {
+  "map": {
+   "todo": "local-todo",
+   "grocery": "local-grocery"
+  },
+  "lists": [
+   {
+    "id": "local-todo",
+    "displayName": "To Do",
+    "origin": "local"
+   },
+   {
+    "id": "local-grocery",
+    "displayName": "Grocery",
+    "origin": "local"
+   }
+  ],
+  "syncActive": false,
+  "people": []
+ },
+ "tasks": [
+  {
+   "id": "t1",
+   "title": "Water the ferns",
+   "status": "notStarted",
+   "importance": "normal"
+  },
+  {
+   "id": "t2",
+   "title": "Label the seed trays",
+   "status": "notStarted",
+   "importance": "normal"
+  },
+  {
+   "id": "t3",
+   "title": "Sharpen the plane blade",
+   "status": "completed",
+   "importance": "normal"
+  },
+  {
+   "id": "t4",
+   "title": "Sort the recycling",
+   "status": "notStarted",
+   "importance": "normal"
+  }
+ ]
+}

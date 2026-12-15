@@ -1,0 +1,42 @@
+{
+ "_comment": "SYNTHETIC payload for the F18 calendar event form (EDIT) witness `caledit`: the evpop3 writeback-eligible event, so the form opens on its single fixed calendar row and its Save/Delete copy is the edit variant.",
+ "pin": [
+  2026,
+  10,
+  19,
+  12,
+  34,
+  56
+ ],
+ "event": {
+  "startMs": 1795104000000,
+  "endMs": 1795106700000,
+  "title": "Chip Repair",
+  "cal": "Cal A",
+  "calUrl": "sample://cal/a",
+  "color": "#7fd6a8",
+  "location": "Sample Hall",
+  "desc": "Fictional note.",
+  "allDay": false,
+  "writeback": {
+   "candidate": true,
+   "canEdit": true,
+   "canOccurrenceEdit": false,
+   "canSeriesEdit": false,
+   "canSkip": false
+  }
+ },
+ "status": {
+  "enabled": true,
+  "calendars": [
+   {
+    "source": "sample://cal/a",
+    "name": "Cal A",
+    "provider": "caldav",
+    "writable": true,
+    "enabled": true,
+    "deleteAllowed": true
+   }
+  ]
+ }
+}

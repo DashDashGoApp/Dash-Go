@@ -1,0 +1,59 @@
+{
+ "pin": [
+  2026,
+  10,
+  19,
+  12,
+  0,
+  0
+ ],
+ "board": "dark",
+ "strokes": [
+  {
+   "id": 1,
+   "tool": "pen",
+   "color": "auto",
+   "w": 3,
+   "pts": [
+    [
+     220,
+     300
+    ],
+    [
+     260,
+     330
+    ],
+    [
+     300,
+     300
+    ],
+    [
+     340,
+     330
+    ]
+   ],
+   "persistent": true,
+   "createdAt": 1763560000000,
+   "expiresAt": null
+  },
+  {
+   "id": 2,
+   "tool": "marker",
+   "color": "#86bae5",
+   "w": 3,
+   "pts": [
+    [
+     420,
+     360
+    ],
+    [
+     520,
+     360
+    ]
+   ],
+   "persistent": false,
+   "createdAt": 1763560000000,
+   "expiresAt": 1763732800000
+  }
+ ]
+}

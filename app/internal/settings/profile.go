@@ -127,15 +127,10 @@ func ProfileValuesFor(name string, values map[string]any) map[string]any {
 	return out
 }
 
+// ProfileBaseForSettings reports the one derived runtime tier. Neither a saved
+// setting nor config.local.js can outrank the board: there is no stored tier.
 func (s *Service) ProfileBaseForSettings(values map[string]any) string {
-	base := NormalizeProfileName(fmt.Sprint(values["profile"]))
-	if base == "" {
-		base = NormalizeProfileName(s.ConfigString("profile", "balanced"))
-	}
-	if base == "" {
-		base = "balanced"
-	}
-	return base
+	return RuntimeTier()
 }
 
 func profileValuesEqual(left, right any) bool {
@@ -230,6 +225,7 @@ func (s *Service) ProfilePayloadForSettings(values map[string]any, weatherRefres
 		detail = "Based on " + profileLabel(base) + " · adjusted " + fmt.Sprintf("%d", len(diverged)) + " setting(s)"
 	}
 	return map[string]any{
+		"tier":    base,
 		"current": current, "base": base, "custom": custom, "diverged": diverged, "changedSettings": changed,
 		"nearest": nearestProfile(base, values), "label": label, "detail": detail,
 		"values": ProfileValuesFor(base, values), "settings": values,
@@ -327,32 +323,34 @@ func NormalizeProfileSet(set map[string]any) (map[string]any, error) {
 	return out, nil
 }
 
-// UpdateProfileValues applies reviewed Custom overrides and persists the real
-// base profile rather than a synthetic Custom tier.
+// UpdateProfileValues applies reviewed overrides to the seven value keys. It
+// never persists a tier name: the tier is derived from the board.
 func (s *Service) UpdateProfileValues(set map[string]any) (map[string]any, error) {
 	clean, err := NormalizeProfileSet(set)
 	if err != nil {
 		return nil, err
 	}
 	return s.Update(func(values map[string]any) {
-		values["profile"] = s.ProfileBaseForSettings(values)
+		delete(values, retiredProfileKey)
 		for key, value := range clean {
 			values[key] = value
 		}
 	})
 }
 
-// ApplyProfilePreset resets only profile-owned values, preserving household and
-// unrelated settings exactly as before.
+// ApplyProfilePreset resets only the seven value keys a preset owns, preserving
+// household and unrelated settings exactly as before. The tier name itself is
+// never stored: the web fallback may still ask for a value preset, and it gets
+// values only.
 func (s *Service) ApplyProfilePreset(name string) (map[string]any, error) {
 	profile, ok := ProfileByName(name)
 	if !ok {
-		return nil, fmt.Errorf("unknown performance profile")
+		return nil, fmt.Errorf("unknown performance preset")
 	}
 	return s.Update(func(values map[string]any) {
 		for key, value := range profile.Values {
 			values[key] = value
 		}
-		values["profile"] = profile.Name
+		delete(values, retiredProfileKey)
 	})
 }

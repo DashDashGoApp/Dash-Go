@@ -114,3 +114,72 @@ func TestTodoDashboardDockEndpointReturnsCacheOnlySummary(t *testing.T) {
 		t.Fatalf("dock summary = %#v, want cache-only selected list summaries", summary)
 	}
 }
+
+// Q40 (D35) evidence gate: the dock ticker's summary is fed by the DEVICE-LOCAL lists, not
+// by Microsoft To Do sync. A fresh device has no token file (todoCloudSyncEnabled false, and
+// no list is cloud-syncable), yet the default dock slots map to the permanent local lists
+// "local-todo"/"local-grocery" (todoDefaultMap, todo_store.go:30) which the list index always
+// keeps (mergeTodoDefaultLists, todo_store.go:261). Open items written through the local task
+// endpoint must therefore appear in the dock summary slots — the surface the 1.5.26 ticker
+// consumes via GET /api/todo/dock (lists-dock.js:146-150) — so the ticker keeps working after
+// D31 removes Microsoft To Do entirely.
+func TestTodoDashboardDockSummaryFeedsFromDeviceLocalListsWithoutMicrosoft(t *testing.T) {
+	a := newTodoTestApp(t)
+	if a.todoCloudSyncEnabled() {
+		t.Fatal("fresh test device must not have Microsoft cloud sync enabled")
+	}
+	if a.todoListCloudSyncEnabled(todoLocalTodoListID) || a.todoListCloudSyncEnabled(todoLocalGroceryListID) {
+		t.Fatal("the permanent local lists must not be cloud-syncable on a device-local install")
+	}
+	if _, err := a.writeTodoSettings(func(todo map[string]any) { todo["dashboardDock"] = true }); err != nil {
+		t.Fatal(err)
+	}
+	for _, spec := range []struct{ list, title string }{
+		{todoLocalTodoListID, "Take the recycling out"},
+		{todoLocalGroceryListID, "Oat milk"},
+		{todoLocalGroceryListID, "Dish soap"},
+	} {
+		if _, err := a.upsertTodoTask(spec.list, map[string]any{"title": spec.title}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	summary := a.todoDashboardDockSummary()
+	byList := map[string]todoDashboardDockSlot{}
+	for _, slot := range summary.Slots {
+		byList[slot.ListID] = slot
+	}
+	if summary.TotalOpenCount != 3 || len(summary.Slots) != 2 {
+		t.Fatalf("dock summary without Microsoft = %#v, want both device-local lists with every open item counted", summary)
+	}
+	todoSlot, ok := byList[todoLocalTodoListID]
+	if !ok || todoSlot.Slot != "todo" || todoSlot.Title != "To Do" || todoSlot.OpenCount != 1 || len(todoSlot.Items) != 1 || todoSlot.Items[0].Title != "Take the recycling out" {
+		t.Fatalf("local To Do list missing from dock summary slots: %#v", summary.Slots)
+	}
+	grocerySlot, ok := byList[todoLocalGroceryListID]
+	if !ok || grocerySlot.Slot != "grocery" || grocerySlot.Title != "Grocery" || grocerySlot.OpenCount != 2 || len(grocerySlot.Items) != 2 {
+		t.Fatalf("local Grocery list missing from dock summary slots: %#v", summary.Slots)
+	}
+
+	// The same payload the web ticker fetches must carry the local slots.
+	w := httptest.NewRecorder()
+	r := httptest.NewRequest(http.MethodGet, "/api/todo/dock", nil)
+	if !a.handleTodoGet(w, r, "/api/todo/dock") {
+		t.Fatal("dashboard dock summary route was not handled")
+	}
+	if w.Code != http.StatusOK {
+		t.Fatalf("dashboard dock summary returned %d: %s", w.Code, w.Body.String())
+	}
+	var wire todoDashboardDockSummary
+	if err := json.Unmarshal(w.Body.Bytes(), &wire); err != nil {
+		t.Fatalf("dock summary wire payload invalid: %v", err)
+	}
+	if wire.TotalOpenCount != 3 || len(wire.Slots) != 2 {
+		t.Fatalf("ticker-visible dock summary = %#v, want the device-local slots with open counts 1+2", wire)
+	}
+	for _, slot := range wire.Slots {
+		if slot.ListID != todoLocalTodoListID && slot.ListID != todoLocalGroceryListID {
+			t.Fatalf("dock summary slot %q is not a device-local list", slot.ListID)
+		}
+	}
+}

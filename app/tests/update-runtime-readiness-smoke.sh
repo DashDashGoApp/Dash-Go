@@ -58,6 +58,10 @@ require_manifest_cli 'runVerifyReleaseManifestCLI'
 require_manifest_cli 'runReleaseFileListCLI'
 require_manifest_cli 'maxReleaseManifestBytes'
 require_manifest_cli 'io.LimitReader'
+require_manifest_cli 'kioskRuntime'
+require_manifest_cli 'nativeKioskDeclarationProblem'
+require_inst 'manifest_kiosk_runtime_require'
+require_inst 'kioskRuntime'
 require_purge_cli 'runPurgeStaleManagedCLI'
 require_records_cli 'writeJSONPrivateFile'
 require_records_cli 'runUpdateRecordCLI'
@@ -82,9 +86,17 @@ fi
 if grep -Fq 'dashboard-health-guard.sh' "$VERIFIER"; then
   echo 'FAIL: post-update verifier still depends on a guard that intentionally skips while update.lock is held' >&2; exit 1
 fi
-for token in 'service_is_active' 'kiosk_pause_released' 'browser_observed' 'rollback-attempted' 'rollback-succeeded'; do
+for token in 'service_is_active' 'kiosk_pause_released' 'browser_observed' 'rollback-attempted' 'rollback-succeeded' 'manifest_kiosk_runtime_problem'; do
   grep -Fq "$token" "$VERIFIER" || { echo "FAIL: post-update verifier lacks $token" >&2; exit 1; }
 done
+# A 2.x payload is refused before any live file is replaced: the declaration
+# check must run before the critical-file inventory and the commit loop.
+payload_block="$(sed -n '/^install_release_payload()/,/^}/p' "$INSTALLER")"
+declaration_at="$(printf '%s\n' "$payload_block" | grep -n -m1 'manifest_kiosk_runtime_require' | cut -d: -f1)"
+critical_at="$(printf '%s\n' "$payload_block" | grep -n -m1 'local critical_files=' | cut -d: -f1)"
+[ -n "$declaration_at" ] && [ -n "$critical_at" ] && [ "$declaration_at" -lt "$critical_at" ] || {
+  echo 'FAIL: the native kiosk declaration check must run before the payload is committed' >&2; exit 1
+}
 for token in '/usr/sbin/visudo' '$SUDO -k' 'dashboard_update_service_is_ready' 'update_exit_cleanup' 'write_updater_migration_receipt'; do
   require_inst "$token"
 done

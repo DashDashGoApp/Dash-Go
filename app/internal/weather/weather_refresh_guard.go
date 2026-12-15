@@ -81,7 +81,7 @@ func weatherRefreshProfileDefaultMinutes(profile string) int {
 }
 
 // weatherRefreshPolicyForSettings receives the already-loaded settings map so
-// the Settings service can request a profile payload without importing Weather.
+// the Settings service can request a tier payload without importing Weather.
 func (s *Service) weatherRefreshPolicyForSettings(settings map[string]any) map[string]any {
 	cfg := s.Config()
 	providers := weatherRefreshProviders(settings["weatherProviders"], cfg.Providers)
@@ -98,21 +98,21 @@ func (s *Service) weatherRefreshPolicyForSettings(settings map[string]any) map[s
 		"guardedProviders":       guarded,
 		"providerMinutes":        providerMinutes,
 		"slowestProviderMinutes": minimum,
-		"effectiveMinutes":       weatherRefreshEffectiveMinutes(settings, weatherRefreshHardMinimumMinutes),
+		"effectiveMinutes":       s.weatherRefreshEffectiveMinutes(settings, weatherRefreshHardMinimumMinutes),
 	}
 }
 
-// The dashboard checks the aggregate forecast at its profile cadence. Each
+// The dashboard checks the aggregate forecast at its derived-tier cadence. Each
 // provider cache independently enforces its own quota-safe minimum, so a
 // low-quota source no longer makes every other selected source equally stale.
-func weatherRefreshEffectiveMinutes(settings map[string]any, minimum int) int {
-	profile := normalizeProfileName(strOr(settings["profile"], "balanced"))
+func (s *Service) weatherRefreshEffectiveMinutes(settings map[string]any, minimum int) int {
+	profile := normalizeProfileName(s.profileBaseForSettings(settings))
 	return max(weatherRefreshProfileDefaultMinutes(profile), minimum)
 }
 
 func (s *Service) weatherRefreshMinutes() int {
 	settings := s.loadSettings()
-	return weatherRefreshEffectiveMinutes(settings, weatherRefreshHardMinimumMinutes)
+	return s.weatherRefreshEffectiveMinutes(settings, weatherRefreshHardMinimumMinutes)
 }
 
 func (s *Service) weatherProviderFreshTTLGo(id string) time.Duration {

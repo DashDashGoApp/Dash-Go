@@ -1,0 +1,11 @@
+{
+ "_comment": "SYNTHETIC payload for the R5 event-popup witness (`evpop`). One EVENTS-shaped row (startMs/endMs, America/Chicago wall time of the pinned day 2026-11-19): 'Morning Brief' 07:00-07:45, the dash.json event the spec names, carrying the calendar name every real event has (EventsCache cal_name) and NO location (so the popup never triggers the interactive-map fetch) and no description: exactly the calendar-only case whose 'No additional details.' line 1.5.26 paints (event-popup.js:75).",
+ "pin": [2026, 10, 19, 12, 34, 56],
+ "event": {
+  "startMs": 1795093200000,
+  "endMs": 1795095900000,
+  "title": "Morning Brief",
+  "cal": "Cal A",
+  "color": "#7fd6a8"
+ }
+}

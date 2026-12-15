@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Keep the build/test gate discoverable and release-blocking rather than an
-# undocumented one-off. The source archive must carry its runner, CI workflow,
-# and maintainer instruction together.
+# undocumented one-off. The source archive must carry its runner and the
+# maintainer instruction together. Since 2.0.0 the local runner IS the release
+# gate: RELEASING.md says so, and it must not require a GitHub Actions workflow
+# the repository does not ship (it once named `.github/workflows/verify.yml`,
+# which never existed, so this contract could not pass).
 set -euo pipefail
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 REPO="$(CDPATH= cd -- "$ROOT/.." && pwd)"
 RUNNER="$ROOT/tests/run-all.sh"
-WORKFLOW="$REPO/.github/workflows/verify.yml"
 RELEASING="$REPO/RELEASING.md"
-for file in "$RUNNER" "$WORKFLOW" "$RELEASING"; do
+for file in "$RUNNER" "$RELEASING"; do
   [ -f "$file" ] || { echo "FAIL: missing release gate component: $file" >&2; exit 1; }
 done
 bash -n "$RUNNER"
@@ -19,17 +21,16 @@ need "$RUNNER" 'vet ./...' 'Go vet gate'
 need "$RUNNER" 'test -count=1 ./...' 'Go test gate'
 need "$RUNNER" 'shellcheck' 'shellcheck gate'
 need "$RUNNER" 'SHELLCHECK_REQUIRED_VERSION="0.9.0"' 'pinned ShellCheck version'
-need "$RUNNER" 'cd "$APP_ROOT"' 'repository-root CI working-directory normalization'
+need "$RUNNER" 'cd "$APP_ROOT"' 'repository-root working-directory normalization'
 need "$RUNNER" '--severity=error' 'ShellCheck release-blocking severity policy'
 need "$RUNNER" "-name '*-smoke.sh'" 'shell smoke discovery'
 need "$RUNNER" "-name '*-smoke.mjs'" 'Node smoke discovery'
-need "$WORKFLOW" 'actions/checkout@v5' 'checkout action'
-need "$WORKFLOW" 'actions/setup-go@v6' 'Go setup action'
-need "$WORKFLOW" 'app/tests/run-all.sh' 'CI gate invocation'
-need "$WORKFLOW" 'version=0.9.0' 'CI ShellCheck version pin'
-need "$WORKFLOW" '700324c6dd0ebea0117591c6cc9d7350d9c7c5c287acbad7630fa17b1d4d9e2f' 'CI ShellCheck archive checksum pin'
 need "$RELEASING" 'app/tests/run-all.sh' 'release checklist gate requirement'
-need "$RELEASING" '.github/workflows/verify.yml' 'source handoff workflow requirement'
+need "$RELEASING" 'This local gate IS the release gate' 'local gate is the release gate'
 need "$RELEASING" 'ShellCheck 0.9.0' 'release checklist ShellCheck policy'
 need "$RELEASING" '--bootstrap-selector-integrity' 'beta.6 bridge release instruction'
-printf '%s\n' 'PASS: full local/CI gate and beta.6 migration requirement remain release-documentation contracts'
+if grep -Fq '.github/workflows/' "$RELEASING" && [ ! -d "$REPO/.github/workflows" ]; then
+  echo 'FAIL: RELEASING.md requires a GitHub workflow the repository does not ship' >&2
+  exit 1
+fi
+printf '%s\n' 'PASS: the local release gate and the beta.6 migration requirement remain release-documentation contracts'

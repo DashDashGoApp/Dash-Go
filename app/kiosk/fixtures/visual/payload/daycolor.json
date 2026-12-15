@@ -1,0 +1,13 @@
+{
+  "_comment": "F6c day-popup CALENDAR-COLOUR unit (daycolors). Two COLORED calendars, four timed rows on the pinned 2026-11-19 (America/Chicago): Studio #e0524f (two rows) and Workshop #4f6ad8 (two rows). Every row carries `cal` (the calendar name the card's dot row shows) and `color` (the value dtApplyCardColor writes inline, event-popup.js:229-251). Synthetic data only.",
+  "pin": [2026, 10, 19, 12, 0, 0],
+  "day": {
+    "d": 0,
+    "events": [
+      { "startMs": 1795100400000, "endMs": 1795105800000, "title": "Studio Session", "cal": "Studio", "color": "#e0524f" },
+      { "startMs": 1795104000000, "endMs": 1795108500000, "title": "Site Visit", "cal": "Studio", "color": "#e0524f" },
+      { "startMs": 1795109400000, "endMs": 1795113000000, "title": "Workshop Repair", "cal": "Workshop", "color": "#4f6ad8" },
+      { "startMs": 1795118400000, "endMs": 1795122000000, "title": "Parts Run", "cal": "Workshop", "color": "#4f6ad8" }
+    ]
+  }
+}

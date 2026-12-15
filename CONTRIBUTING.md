@@ -20,7 +20,7 @@ A good Dash-Go contribution:
 - Works through touch interactions as well as keyboard and mouse development workflows.
 - Fits the existing Dash-Go visual language and theme system.
 - Avoids unnecessary always-on timers, network work, large retained DOM trees, and memory-heavy behavior.
-- Remains practical for the Raspberry Pi Zero 2 W Lite profile.
+- Remains practical on the Raspberry Pi Zero 2 W, which runs the low-memory runtime automatically.
 - Includes focused tests for changed behavior.
 
 Before proposing a major new household app or provider integration, open a discussion describing the household problem, primary user flow, local/offline behavior, data ownership, resource impact, and correction path.
@@ -61,7 +61,7 @@ Before submitting:
 - Run Go formatting for any changed Go source.
 - Test touch changes through Dash-Go’s real pointer-release path, not only synthetic browser clicks.
 - Review visible interface changes at both 1920×1080 and 1024×600.
-- Consider Lite-profile impact whenever a change adds timers, observers, animation, image work, layout measurement, network activity, retained state, or background processing.
+- Consider Pi Zero 2 W impact whenever a change adds timers, observers, animation, image work, layout measurement, network activity, retained state, or background processing: that board runs the derived low-memory tier with no user knob.
 
 For changes that affect releases, installers, generated assets, packaging, or published artifacts, maintainers run the local release builder before publication.
 
@@ -105,7 +105,7 @@ A pull request should include:
 - Screenshots or a short recording for visible UI changes, where practical.
 - Tests added or updated.
 - Documentation changes, when relevant.
-- Any Lite-profile or Raspberry Pi Zero 2 W performance considerations.
+- Any Raspberry Pi Zero 2 W performance considerations (the derived low-memory tier).
 - A note describing any migration, compatibility, or user-data effect.
 
 Keep pull requests narrow. Separate unrelated cleanup, refactors, dependency upgrades, and user-facing behavior changes where practical.

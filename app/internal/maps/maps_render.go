@@ -179,7 +179,12 @@ func (s *Service) renderLayeredTileSVG(p mapProviderGo, lat, lon float64, zoom i
 
 func (s *Service) renderStaticProvider(p mapProviderGo, lat, lon float64, zoom int) ([]byte, string, error) {
 	u := fmt.Sprintf("https://staticmap.openstreetmap.de/staticmap.php?center=%.6f,%.6f&zoom=%d&size=520x220&maptype=mapnik&markers=%.6f,%.6f,red-pushpin", lat, lon, zoom, lat, lon)
-	b, ctype, err := fetchMapURL(u, 10*time.Second, 1024*1024)
+	// Same total-render budget as the tile paths: `mapHTTPClient` carries no
+	// client timeout, so without this ctx a wedged staticmap.de read held a
+	// kiosk map request for the full 10 s instead of the 6 s deadline.
+	ctx, cancel := context.WithTimeout(context.Background(), mapRenderDeadline)
+	defer cancel()
+	b, ctype, err := fetchMapURLContext(ctx, u, 10*time.Second, 1024*1024)
 	if err != nil {
 		return nil, "", err
 	}

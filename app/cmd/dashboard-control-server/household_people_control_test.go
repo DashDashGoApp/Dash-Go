@@ -11,6 +11,12 @@ import (
 	"github.com/DashDashGoApp/Dash-Go/app/internal/jsonutil"
 )
 
+// householdRosterDeadlockGuard bounds the two "the People control must not re-enter the household
+// roster lock" checks below. A re-entry blocks forever, so any finite deadline catches it; 2 s was
+// too tight for a loaded CI machine (it fired at 2.15 s during the 2.0.0 release build's
+// `go test -p 8 ./...`, while the same test passes 25/25 in ~0.27 s each on an idle host).
+const householdRosterDeadlockGuard = 15 * time.Second
+
 func TestHouseholdPeopleControlDeleteReassignsOpenLocalWork(t *testing.T) {
 	a := testApp(t)
 	disableCalendarCacheRefreshForTest(t, a)
@@ -38,7 +44,7 @@ func TestHouseholdPeopleControlDeleteReassignsOpenLocalWork(t *testing.T) {
 		if !handled {
 			t.Fatal("People control route was not handled")
 		}
-	case <-time.After(2 * time.Second):
+	case <-time.After(householdRosterDeadlockGuard):
 		t.Fatal("People deletion must finish without re-entering the household roster lock while building its response")
 	}
 	if w.Code != http.StatusOK {
@@ -79,7 +85,7 @@ func TestHouseholdPeopleImpactForRosterDoesNotReenterPeopleLock(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-	case <-time.After(2 * time.Second):
+	case <-time.After(householdRosterDeadlockGuard):
 		t.Fatal("People impact must use its supplied roster and must not re-enter the household roster lock")
 	}
 }

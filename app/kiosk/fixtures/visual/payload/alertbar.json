@@ -1,0 +1,16 @@
+{
+ "_comment": "SYNTHETIC payload for the alertbar witness (`alertbar`, bar mode). `loadAlerts` is stubbed in every capture (scenes_boot.js:19), so the unit seeds the app's own ALERTS list with one hand-built activeAlerts-shaped object (settings-alerts.js:23-31) and calls renderAlerts() — the real banner painter, not a mock. One SEVERE alert ending 17:00 the pinned day, so `fmtUntil` takes the same-day branch and the bar text is 'EVENT · until HH:MM'. `docked:false` keeps `alertDisplayMode` on the 'bar' branch. All names are fictional (Sample County).",
+ "alerts": [
+  {
+   "event": "Severe Thunderstorm Warning",
+   "severity": "severe",
+   "area": "Sample County",
+   "headline": "Damaging wind gusts expected.",
+   "desc": "Move indoors and stay away from windows until the storm has passed.",
+   "instruction": "Shelter in an interior room on the lowest floor.",
+   "endsLocal": [2026, 10, 19, 17, 0]
+  }
+ ],
+ "docked": false,
+ "dockedRank": 0
+}

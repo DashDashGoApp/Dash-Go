@@ -92,6 +92,10 @@ printf '%s\n' "$*" > "${MANIFEST_TEST_LOG:?}"
 VERIFY
 chmod +x "$TMP/manifest-verifier"
 warn(){ printf '%s\n' "$*" >> "$TMP/warnings"; }
+# The manifest declaration gate has its own coverage (installer-native-kiosk
+# smoke and kiosk-runtime-selection-manifest smoke); this test owns the
+# verifier argument contract only.
+manifest_kiosk_runtime_require(){ return 0; }
 release_server_for_host(){ printf '%s\n' "$TMP/manifest-verifier"; }
 MANIFEST_TEST_LOG="$TMP/manifest-log" verify_installed_release_manifest "$VERSION"
 for token in '--verify-release-manifest' '--manifest' "$DASH/manifest.json" '--root' "$DASH" '--version' "$VERSION" '--target-bin' 'bin/dashboard-control-server-linux-'; do

@@ -1,0 +1,61 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "urn:test:alert:severe-1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "urn:test:alert:severe-1",
+        "event": "Severe Thunderstorm Warning",
+        "severity": "Severe",
+        "certainty": "Likely",
+        "urgency": "Immediate",
+        "areaDesc": "Sample County; Test Township",
+        "headline": "Severe Thunderstorm Warning issued for Sample County",
+        "description": "Synthetic test alert used by the Dash-Go weather tests.",
+        "instruction": "This is a test instruction.",
+        "onset": "2026-11-19T17:00:00-06:00",
+        "effective": "2026-11-19T17:00:00-06:00",
+        "expires": "2026-11-19T23:00:00-06:00",
+        "ends": "2026-11-19T22:00:00-06:00",
+        "status": "Actual",
+        "messageType": "Alert",
+        "category": "Met"
+      }
+    },
+    {
+      "id": "urn:test:alert:moderate-1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "urn:test:alert:moderate-1",
+        "event": "Flood Watch",
+        "severity": "Moderate",
+        "areaDesc": "Sample County",
+        "headline": "Flood Watch for Sample County",
+        "description": "Synthetic watch used by the Dash-Go weather tests.",
+        "expires": "2026-11-20T06:00:00-06:00"
+      }
+    },
+    {
+      "id": "urn:test:alert:minor-1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {
+        "id": "urn:test:alert:minor-1",
+        "event": "Frost Advisory",
+        "severity": "Minor",
+        "areaDesc": "Sample County",
+        "description": "Synthetic advisory used by the Dash-Go weather tests.",
+        "ends": "2026-11-19T09:00:00-06:00"
+      }
+    },
+    {
+      "id": "urn:test:alert:empty-1",
+      "type": "Feature",
+      "geometry": null,
+      "properties": {}
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+ "_comment": "F22f synthetic System page payload: every name, host and log line is fictional; timestamps sit at the pinned capture clock. Unit controlsyspower.",
+ "state": "system",
+ "lock": {
+  "enabled": false,
+  "available": true,
+  "timeout": "session",
+  "timeoutLabel": "Until idle",
+  "lockoutRemaining": 0,
+  "options": []
+ },
+ "status": {
+  "wifi": {
+   "ssid": "SampleNet",
+   "signal": 71,
+   "ip": "10.0.0.9"
+  },
+  "profile": "balanced",
+  "profileLabel": "Balanced",
+  "temp_c": 48.4,
+  "mem_avail_mb": 1830,
+  "disk_free_mb": 4096,
+  "hostname": "sample-kiosk",
+  "freq_mhz": 1500,
+  "load": 0.42,
+  "swap_used_mb": 12,
+  "throttled": "0x0",
+  "uptime": "3 days",
+  "fontsPresent": true,
+  "map": {
+   "provider": {
+    "primary": "osm",
+    "primaryLabel": "OpenStreetMap"
+   },
+   "imageCount": 12,
+   "imageLocationCount": 4,
+   "prewarm": {
+    "running": false,
+    "lastEnd": 1796999000
+   }
+  }
+ },
+ "doctor": {
+  "exists": true,
+  "state": "healthy",
+  "label": "Healthy",
+  "checkedAt": 1796999300,
+  "fixCount": 1,
+  "failCount": 0,
+  "warnCount": 2,
+  "issues": [
+   {
+    "section": "Calendar source",
+    "message": "Sample feed has not changed in 9 days",
+    "level": "warn"
+   },
+   {
+    "section": "Event cache",
+    "message": "Cache rebuilt from 3 sources",
+    "level": "info"
+   }
+  ]
+ },
+ "update": {
+  "installedVersion": "1.5.26",
+  "availability": {
+   "ok": true,
+   "status": "update-available",
+   "updateAvailable": true,
+   "availableVersion": "1.5.27",
+   "track": "stable",
+   "fetchedAt": 1796999000
+  },
+  "preflight": {
+   "canStart": true,
+   "label": "Ready"
+  },
+  "backupKeep": 1,
+  "backups": [
+   {
+    "name": "pre-update-1.5.26-a.zip",
+    "reason": "Before update to 1.5.27",
+    "kind": "pre-update",
+    "version": "1.5.26",
+    "createdAt": 1796998800,
+    "size": 154321
+   },
+   {
+    "name": "manual-2026-12-20.zip",
+    "reason": "Manual snapshot before a big change",
+    "kind": "manual",
+    "version": "1.5.26",
+    "createdAt": 1796995200,
+    "size": 151209
+   }
+  ]
+ },
+ "sysupdate": {
+  "running": false,
+  "state": "success",
+  "label": "Up to date",
+  "ready": true,
+  "scriptPresent": true,
+  "sudoPresent": true,
+  "aptGetPresent": true,
+  "rebootRecommended": false,
+  "logExists": true,
+  "logSize": 18432,
+  "completedAt": 1796997000
+ },
+ "terminal": {
+  "enabled": true,
+  "ready": true,
+  "shortcutReady": true,
+  "xterm": true,
+  "xbindkeys": true,
+  "displayAvailable": true,
+  "browserRunning": true,
+  "pinEnabled": true,
+  "state": "healthy"
+ },
+ "history": {
+  "entries": [
+   {
+    "label": "Backup created",
+    "kind": "backup",
+    "detail": "manual-2026-12-20.zip \u00b7 42 files",
+    "state": "success",
+    "at": 1796999400
+   },
+   {
+    "label": "Health check",
+    "kind": "doctor",
+    "detail": "1 fixed \u00b7 0 fail \u00b7 2 warn",
+    "state": "success",
+    "at": 1796999300
+   },
+   {
+    "label": "Terminal opened",
+    "kind": "terminal",
+    "detail": "Local maintenance shell",
+    "state": "running",
+    "at": 1796999100
+   },
+   {
+    "label": "System update",
+    "kind": "system-update",
+    "detail": "apt reported one held package",
+    "state": "failed",
+    "at": 1796997000
+   },
+   {
+    "label": "Calendar sync",
+    "kind": "sync",
+    "detail": "Sample feed refreshed",
+    "state": "check",
+    "at": 1796994000
+   }
+  ]
+ },
+ "log": {
+  "log": "2026-12-20T18:02:11Z preflight ok\n2026-12-20T18:02:14Z staged dashgo-1.5.27\n2026-12-20T18:02:19Z verified payload sha256\n2026-12-20T18:02:22Z backup pre-update-1.5.26-a.zip written\n2026-12-20T18:02:30Z committing dashboard files\n2026-12-20T18:02:41Z runtime check ok\n"
+ }
+}

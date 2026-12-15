@@ -1,0 +1,425 @@
+{
+  "_comment": "SYNTHETIC multi-day gate payload: dash.json + seven multi-day events (2.0.0). Gate: tests/calspan_dash_capture.rs",
+  "pin": [
+    2026,
+    10,
+    19,
+    12,
+    34,
+    56
+  ],
+  "events": [
+    {
+      "d": 0,
+      "allDay": true,
+      "title": "Tidy Workshop",
+      "owner": "chore-wheel",
+      "uid": "ag-chore"
+    },
+    {
+      "d": 0,
+      "allDay": true,
+      "title": "Gutter Flush",
+      "owner": "maintenance",
+      "uid": "ag-maint"
+    },
+    {
+      "d": 0,
+      "h": 7,
+      "mi": 0,
+      "title": "Morning Brief",
+      "dur": 45
+    },
+    {
+      "d": 0,
+      "h": 12,
+      "mi": 30,
+      "title": "Lunch Sync",
+      "dur": 45
+    },
+    {
+      "d": 0,
+      "h": 16,
+      "mi": 0,
+      "title": "Quick Check",
+      "dur": 0
+    },
+    {
+      "d": 1,
+      "h": 9,
+      "mi": 0,
+      "title": "alpha bravo charlie delta echo foxtrot golf hotel india kilo lima mike november oscar papa quebec romeo sierra tango uni",
+      "dur": 60
+    },
+    {
+      "d": 1,
+      "h": 18,
+      "mi": 30,
+      "title": "Night Route"
+    },
+    {
+      "d": 2,
+      "allDay": true,
+      "title": "Filter Swap",
+      "owner": "maintenance"
+    },
+    {
+      "d": 2,
+      "allDay": true,
+      "title": "Evening Wind-Down",
+      "owner": "routines"
+    },
+    {
+      "d": 3,
+      "h": 8,
+      "mi": 0,
+      "title": "Event A0",
+      "dur": 30
+    },
+    {
+      "d": 3,
+      "h": 8,
+      "mi": 0,
+      "title": "Event A1",
+      "dur": 90
+    },
+    {
+      "d": 3,
+      "h": 13,
+      "mi": 0,
+      "title": "Cable Pull",
+      "dur": 60
+    },
+    {
+      "d": 4,
+      "allDay": true,
+      "title": "alpha bravo charlie delta echo foxtrot golf hotel india kilo lima mike november oscar papa quebec romeo sierra tango uni"
+    },
+    {
+      "d": 6,
+      "h": 6,
+      "mi": 45,
+      "title": "Hi",
+      "dur": 30
+    },
+    {
+      "d": 7,
+      "h": 20,
+      "mi": 0,
+      "title": "Chore Timed",
+      "dur": 30,
+      "owner": "chore-wheel"
+    },
+    {
+      "d": 8,
+      "h": 10,
+      "mi": 0,
+      "title": "Twin Event",
+      "dur": 60,
+      "uid": "u-a"
+    },
+    {
+      "d": 8,
+      "h": 10,
+      "mi": 0,
+      "title": "Twin Event",
+      "dur": 60,
+      "uid": "u-b"
+    },
+    {
+      "d": 10,
+      "h": 5,
+      "mi": 15,
+      "title": "Slot One",
+      "dur": 15
+    },
+    {
+      "d": 10,
+      "h": 7,
+      "mi": 0,
+      "title": "Slot Two",
+      "dur": 15
+    },
+    {
+      "d": 10,
+      "h": 9,
+      "mi": 45,
+      "title": "Slot Three",
+      "dur": 15
+    },
+    {
+      "d": 10,
+      "h": 12,
+      "mi": 0,
+      "title": "Slot Four",
+      "dur": 15
+    },
+    {
+      "d": 10,
+      "h": 15,
+      "mi": 30,
+      "title": "Slot Five",
+      "dur": 15
+    },
+    {
+      "d": 10,
+      "h": 21,
+      "mi": 15,
+      "title": "Slot Six",
+      "dur": 15
+    },
+    {
+      "d": 12,
+      "allDay": true,
+      "title": "alpha bravo charlie delta echo foxtrot golf hotel india kilo lima mike november oscar papa quebec romeo sierra tango uni",
+      "owner": "chore-wheel"
+    },
+    {
+      "d": 15,
+      "h": 8,
+      "mi": 5,
+      "title": "Standup",
+      "dur": 65
+    },
+    {
+      "d": 18,
+      "h": 23,
+      "mi": 55,
+      "title": "Late Watch"
+    },
+    {
+      "d": 13,
+      "h": 6,
+      "mi": 0,
+      "title": "Chip 00",
+      "dur": 50
+    },
+    {
+      "d": 13,
+      "h": 7,
+      "mi": 0,
+      "title": "Chip 01",
+      "dur": 50
+    },
+    {
+      "d": 13,
+      "h": 8,
+      "mi": 0,
+      "title": "Chip 02",
+      "dur": 50
+    },
+    {
+      "d": 13,
+      "h": 9,
+      "mi": 0,
+      "title": "Chip 03",
+      "dur": 50
+    },
+    {
+      "d": 13,
+      "h": 10,
+      "mi": 0,
+      "title": "Chip 04",
+      "dur": 50
+    },
+    {
+      "d": 13,
+      "h": 11,
+      "mi": 0,
+      "title": "Chip 05",
+      "dur": 50
+    },
+    {
+      "d": 13,
+      "h": 12,
+      "mi": 0,
+      "title": "Chip 06",
+      "dur": 50
+    },
+    {
+      "d": 13,
+      "h": 13,
+      "mi": 0,
+      "title": "Chip 07",
+      "dur": 50
+    },
+    {
+      "d": 13,
+      "h": 14,
+      "mi": 0,
+      "title": "Chip 08",
+      "dur": 50
+    },
+    {
+      "d": 13,
+      "h": 15,
+      "mi": 0,
+      "title": "Chip 09",
+      "dur": 50
+    },
+    {
+      "d": 13,
+      "h": 16,
+      "mi": 0,
+      "title": "Chip 10",
+      "dur": 50
+    },
+    {
+      "d": 13,
+      "h": 17,
+      "mi": 0,
+      "title": "Chip 11",
+      "dur": 50
+    },
+    {
+      "d": 1,
+      "allDay": true,
+      "dur": 4320,
+      "title": "Lake Cabin Weekend"
+    },
+    {
+      "d": 2,
+      "h": 9,
+      "mi": 0,
+      "dur": 3360,
+      "title": "Regional Conference"
+    },
+    {
+      "d": 7,
+      "allDay": true,
+      "dur": 5760,
+      "title": "Grandma Visiting"
+    },
+    {
+      "d": 8,
+      "allDay": true,
+      "dur": 2880,
+      "title": "Thanksgiving Trip"
+    },
+    {
+      "d": 9,
+      "allDay": true,
+      "dur": 2880,
+      "title": "Pie Bake Off"
+    },
+    {
+      "d": 8,
+      "allDay": true,
+      "dur": 4320,
+      "title": "Fourth Lane Demoted"
+    },
+    {
+      "d": 12,
+      "allDay": true,
+      "dur": 4320,
+      "title": "Ski Trip"
+    }
+  ],
+  "wx": {
+    "_weatherLocalDay": "2026-11-19",
+    "current": {
+      "temperature_2m": 66.6,
+      "apparent_temperature": 61.3,
+      "wind_speed_10m": 12.4,
+      "relative_humidity_2m": 58,
+      "weather_code": 2
+    },
+    "daily": {
+      "time": [
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-21",
+        "2026-11-22",
+        "2026-11-23",
+        "2026-11-24",
+        "2026-11-25",
+        "2026-11-26",
+        "2026-11-27",
+        "2026-11-28",
+        "2026-11-29",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04"
+      ],
+      "weather_code": [
+        3,
+        2,
+        61,
+        45,
+        96,
+        0,
+        63,
+        80,
+        99,
+        51,
+        71,
+        3,
+        1,
+        65,
+        48,
+        95
+      ],
+      "temperature_2m_max": [
+        68,
+        71,
+        64,
+        59,
+        62,
+        70,
+        66,
+        63,
+        61,
+        58,
+        67,
+        72,
+        69,
+        65,
+        60,
+        66
+      ],
+      "temperature_2m_min": [
+        45,
+        48,
+        44,
+        41,
+        43,
+        47,
+        46,
+        42,
+        40,
+        39,
+        44,
+        49,
+        46,
+        43,
+        40,
+        45
+      ],
+      "uv_index_max": [
+        6.4,
+        5.2,
+        7.1,
+        3.3,
+        8.8,
+        1.2,
+        4.4,
+        9.9,
+        0.4,
+        2.2,
+        5.5,
+        6.6,
+        10.5,
+        7.7,
+        3.1,
+        4.9
+      ]
+    }
+  },
+  "aqi": {
+    "current": {
+      "us_aqi": 55
+    }
+  }
+}

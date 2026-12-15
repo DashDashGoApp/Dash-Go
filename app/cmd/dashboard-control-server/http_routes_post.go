@@ -194,8 +194,10 @@ func (a *app) handlePost(w http.ResponseWriter, r *http.Request, path string) {
 	case "/api/display/on":
 		a.runXset(w, "on")
 	case "/api/browser/restart":
-		rc := runCmd("pkill", "-x", "surf")
-		a.json(w, map[string]any{"restarted": rc == 0})
+		// Runtime-aware since 2.0.0: the native kiosk is not `surf`, so the
+		// recycle targets whichever display process is actually on the glass
+		// (`browser_restart.go`).
+		a.json(w, a.restartDisplay())
 	case "/api/terminal/open":
 		res, err := a.openTerminal()
 		if err != nil {

@@ -1,0 +1,36 @@
+{
+ "_comment": "SYNTHETIC payload for the F22d Theme card capture: a small synthetic theme catalogue (fictional names only) with the Readability/Core groups open and one closed group, so the grid math (2 open groups + a closed summary) is exercised without the device's 60-theme list.",
+ "state": "display",
+ "themes": {
+  "current": "basic",
+  "base": "basic",
+  "seasonal": false,
+  "themes": ["basic", "readable", "highcontrast", "largeprint", "midnight", "forest", "paper", "softmorning"]
+ },
+ "lock": {
+  "enabled": false,
+  "available": true,
+  "timeout": "session",
+  "timeoutLabel": "Until idle",
+  "lockoutRemaining": 0,
+  "options": []
+ },
+ "status": {
+  "wifi": {"ssid": "SampleNet", "signal": 71, "ip": "10.0.0.9"},
+  "profile": "balanced",
+  "profileLabel": "Balanced",
+  "temp_c": 48.4,
+  "mem_avail_mb": 1830,
+  "disk_free_mb": 4096,
+  "hostname": "sample-kiosk",
+  "freq_mhz": 1500,
+  "load": 0.42,
+  "swap_used_mb": 12,
+  "throttled": "0x0",
+  "uptime": "3 days",
+  "fontsPresent": true,
+  "map": {"provider": {"primary": "osm", "primaryLabel": "OpenStreetMap"}, "imageCount": 12,
+          "imageLocationCount": 4, "prewarm": {"running": false, "lastEnd": 1796999000}}
+ },
+ "doctor": {"exists": true, "label": "Healthy", "checkedAt": 1796999000, "fixCount": 1, "failCount": 0, "warnCount": 2, "issues": []}
+}

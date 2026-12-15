@@ -29,6 +29,10 @@ type Config struct {
 	ProviderKeys      map[string]string
 	AllowPrivateWxAPI bool
 	CacheDir          string
+	// AlertsEnabled is CONFIG.weatherAlerts.enabled: the same gate the 1.5.26
+	// browser applies before it polls NWS. False means /api/weather never
+	// fetches alerts and reports `alerts: []` with a disabled status.
+	AlertsEnabled bool
 }
 
 type weatherFetchJobGo struct {

@@ -1,0 +1,36 @@
+{
+  "pin": [2026, 10, 19, 12, 0, 0],
+  "state": {
+    "schema": 1,
+    "revision": 7,
+    "people": [
+      { "id": "p1", "name": "Ari Voss" },
+      { "id": "p2", "name": "Bea Lindqvist" },
+      { "id": "p3", "name": "Cal Moreau" },
+      { "id": "p4", "name": "Dana Ruiz" }
+    ],
+    "chores": [
+      { "id": "c1", "name": "Wipe Porch Rail", "createdAt": "2026-09-01T12:00:00.000Z",
+        "cadence": { "type": "daily", "day": 0, "every": 1, "anchorDate": "2026-09-01" },
+        "effort": 2, "eligible": ["p1", "p2", "p3", "p4"] },
+      { "id": "c2", "name": "Sort Recycling", "createdAt": "2026-09-01T12:00:00.000Z",
+        "cadence": { "type": "weekdays", "day": 0, "every": 1, "anchorDate": "2026-09-01" },
+        "effort": 1, "eligible": ["p1", "p2", "p3", "p4"] },
+      { "id": "c3", "name": "Water Ferns", "createdAt": "2026-09-01T12:00:00.000Z",
+        "cadence": { "type": "daily", "day": 0, "every": 1, "anchorDate": "2026-09-01" },
+        "effort": 1, "eligible": ["p1", "p2", "p3", "p4"] },
+      { "id": "c4", "name": "Scrub Bird Feeder", "createdAt": "2026-09-01T12:00:00.000Z",
+        "cadence": { "type": "weekly", "day": 4, "every": 1, "anchorDate": "2026-09-01" },
+        "effort": 3, "eligible": ["p1", "p2"] }
+    ],
+    "assignments": [
+      { "id": "a-2026-11-18-alpha", "date": "2026-11-18", "choreId": "c1", "personId": "p3",
+        "status": "completed", "choreName": "Wipe Porch Rail", "personName": "Cal Moreau", "source": "manual" },
+      { "id": "a-2026-11-19-bravo", "date": "2026-11-19", "choreId": "c1", "personId": "p2",
+        "status": "completed", "choreName": "Wipe Porch Rail", "personName": "Bea Lindqvist", "source": "spin" },
+      { "id": "a-2026-11-19-charlie", "date": "2026-11-19", "choreId": "c4", "personId": "p1",
+        "status": "skipped", "choreName": "Scrub Bird Feeder", "personName": "Ari Voss", "source": "manual" }
+    ],
+    "settings": { "horizonDays": 14, "calendarOutputEnabled": true }
+  }
+}

@@ -13,9 +13,6 @@
 #           ~/install.sh --repair                repair install: fresh app
 #                                                files, restored settings and
 #                                                calendars (preserves settings)
-#           ~/install.sh --repair --reset-profile
-#                                                explicitly reapply detected
-#                                                performance-profile defaults
 #           ~/install.sh --doctor [--full]       run the installed doctor
 #                                                directly from SSH/terminal
 #           ~/install.sh --remove                uninstall Dash-Go offline
@@ -178,6 +175,62 @@ manifest_file_list_shell(){
     esac
     printf '%s\n' "$path"
   done < <(manifest_entries_shell "$manifest") | awk '!seen[$0]++'
+}
+# --- native kiosk runtime declaration (2.0.0+) ------------------------------
+# A 2.0.0+ manifest keeps "runtime": "go" for the Go server — the field every
+# 1.5.x installer/updater already reads — and adds "kioskRuntime": "native" to
+# declare that this payload's display runtime is the native kiosk. The kiosk
+# files it names must be in the managed inventory and on disk. A 2.x manifest
+# without that declaration fails closed before any live file is replaced.
+# This copy is deliberately independent of app/bin/dashboard-kiosk-lib.sh: the
+# installer runs before any payload file exists on a fresh device.
+# manifest_kiosk_runtime_problem MANIFEST ROOT [VERSION] — prints the reason the
+# manifest cannot be trusted, or nothing when it can.
+manifest_kiosk_runtime_problem(){
+  local manifest="${1:-}" root="${2:-}" version="${3:-}" raw major declared f saw_binary=0 saw_styles=0
+  [ -n "$manifest" ] && [ -n "$root" ] || { printf '%s\n' 'the release manifest or install root is missing'; return 0; }
+  [ -n "$version" ] || version="$(head -1 "$root/VERSION" 2>/dev/null | tr -d ' \r')"
+  major="${version%%.*}"
+  case "$major" in ''|*[!0-9]*) return 0 ;; esac
+  [ "$major" -ge 2 ] || return 0
+  raw="$(tr -d ' \t\n\r' < "$manifest" 2>/dev/null)" || { printf '%s\n' 'the release manifest is unreadable'; return 0; }
+  [ -n "$raw" ] || { printf '%s\n' 'the release manifest is empty'; return 0; }
+  printf '%s' "$raw" | grep -Fq '"runtime":"go"' ||
+    { printf '%s\n' 'the release manifest no longer declares the Go server runtime ("runtime": "go")'; return 0; }
+  declared="$(printf '%s' "$raw" | sed -nE 's/.*"kioskRuntime":"([^"]*)".*/\1/p' | head -1)"
+  [ "$declared" = native ] ||
+    { printf '%s\n' 'the release manifest does not declare the native kiosk runtime ("kioskRuntime": "native")'; return 0; }
+  printf '%s' "$raw" | grep -Fq '"path":"bin/dashgo-kiosk"' ||
+    { printf '%s\n' 'the release manifest does not name bin/dashgo-kiosk'; return 0; }
+  printf '%s' "$raw" | grep -Eq '"path":"bin/dashgo-kiosk-linux-[a-z0-9]+"' ||
+    { printf '%s\n' 'the release manifest does not name a per-architecture native kiosk binary'; return 0; }
+  printf '%s' "$raw" | grep -Fq '"path":"kiosk-data/themes/basic_palette.json"' ||
+    { printf '%s\n' 'the release manifest does not name the native kiosk theme palette'; return 0; }
+  printf '%s' "$raw" | grep -Eq '"path":"kiosk-data/visual/styles_[0-9]+x[0-9]+\.json"' ||
+    { printf '%s\n' 'the release manifest does not name a native kiosk style table'; return 0; }
+  [ -e "$root/bin/dashgo-kiosk" ] ||
+    { printf '%s\n' 'the installed bin/dashgo-kiosk selector is missing'; return 0; }
+  for f in "$root"/bin/dashgo-kiosk-linux-*; do
+    [ -e "$f" ] && { saw_binary=1; break; }
+  done
+  [ "$saw_binary" = 1 ] || { printf '%s\n' 'the installed per-architecture native kiosk binary is missing'; return 0; }
+  [ -f "$root/kiosk-data/themes/basic_palette.json" ] ||
+    { printf '%s\n' 'the installed native kiosk theme palette is missing'; return 0; }
+  for f in "$root"/kiosk-data/visual/styles_*x*.json; do
+    [ -e "$f" ] && { saw_styles=1; break; }
+  done
+  [ "$saw_styles" = 1 ] || { printf '%s\n' 'the installed native kiosk style table is missing'; return 0; }
+}
+manifest_kiosk_runtime_require(){  # manifest root version
+  local problem
+  problem="$(manifest_kiosk_runtime_problem "$1" "$2" "$3" 2>/dev/null || true)"
+  if [ -n "$problem" ]; then
+    warn "release $3 cannot be installed: $problem"
+    return 1
+  fi
+  case "${3%%.*}" in ''|*[!0-9]*) return 0 ;; esac
+  [ "${3%%.*}" -ge 2 ] && ok "release manifest declares the native kiosk runtime (kioskRuntime: native)"
+  return 0
 }
 json_array_lines(){
   local first=1 value
@@ -472,7 +525,6 @@ REMOVE_KEEP_INSTALLER=0
 REMOVE_REBOOT_AFTER=0
 HELP_MODE=0
 BUNDLE_INFO_MODE=0
-RESET_PROFILE=0
 # Repair tiers are deliberately opt-in. Plain --repair remains the narrow
 # application-file recovery path; --system and --packages widen recovery.
 REPAIR_SYSTEM=0
@@ -755,7 +807,6 @@ for arg in "$@"; do
   case "$arg" in
     remove|--remove|uninstall|--uninstall) REMOVE_MODE=1;;
     update|--update) [ "$REPAIR_MODE" = "1" ] && REPAIR_UPDATE_REQUESTED=1;;
-    --reset-profile) RESET_PROFILE=1;;
     --system) REPAIR_SYSTEM=1;;
     --packages) REPAIR_SYSTEM=1; REPAIR_PACKAGES=1;;
     --full) [ "$REPAIR_MODE" = "1" ] && { REPAIR_SYSTEM=1; REPAIR_PACKAGES=1; };;
@@ -1020,8 +1071,6 @@ Update, repair, and health commands:
   ./install.sh --update --track stable Explicitly use and save the stable track
   ./install.sh --repair                Restore the exact installed release while preserving personal settings and calendars
   ./install.sh --repair --update       Repair using the newest eligible GitHub Release
-  ./install.sh --repair --reset-profile
-                                       Refresh app files and explicitly restore detected profile defaults
   ./install.sh --repair --system       Also recover service, autologin, kiosk wiring, and scheduler
   ./install.sh --repair --system --packages
                                        Also install missing runtime packages (requires network + sudo)
@@ -1056,7 +1105,6 @@ Environment variables:
                   When this installer is inside a versioned local release bundle,
                   the bundle's own beta/stable version is authoritative.
   DASH_RADAR_ENV  optional override for the private radar-key file
-  PROFILE         lite, balanced, or enhanced (legacy maximum resolves to enhanced)
 
 Local device rehearsal:
   A validated Dash-Go GitHub Release bundle contains install.sh and its app payload.
@@ -1238,64 +1286,11 @@ bootstrap_mem_total_mb(){
   awk '/^MemTotal:/ {printf "%d\n", int(($2+1023)/1024); exit}' /proc/meminfo 2>/dev/null || echo 0
 }
 
-bootstrap_cpu_count(){
-  local n
-  n="$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || echo 1)"
-  printf '%s\n' "${n:-1}"
-}
-
-bootstrap_classify_device_profile(){
-  local model arch mem cpu
-  model="${DEVICE_MODEL:-$(bootstrap_read_device_model)}"
-  arch="${DASH_ARCH:-$(uname -m 2>/dev/null || echo unknown)}"
-  mem="$(bootstrap_mem_total_mb)"
-  cpu="$(bootstrap_cpu_count)"
-  case "$mem" in ''|*[!0-9]*) mem=0;; esac
-  case "$cpu" in ''|*[!0-9]*) cpu=1;; esac
-
-  case "$model" in
-    *"Raspberry Pi Zero"*|*"Raspberry Pi Model A"*|*"Raspberry Pi Model B"*|*"Raspberry Pi 1"*|*"Raspberry Pi 2"*|*"Raspberry Pi 3 Model A"*|*"Raspberry Pi 3A"*) echo lite; return 0;;
-    *"Raspberry Pi 3 Model B"*|*"Raspberry Pi 3B"*) echo balanced; return 0;;
-  esac
-
-  if [ "$mem" -gt 0 ] && [ "$mem" -lt 900 ]; then echo lite; return 0; fi
-  if [ "$mem" -ge 4096 ] && [ "$cpu" -ge 4 ]; then
-    case "$arch" in x86_64|amd64|aarch64|arm64) echo enhanced; return 0;; esac
-  fi
-  if [ "$mem" -ge 2250 ] && [ "$cpu" -ge 2 ]; then echo enhanced; return 0; fi
-  if [ "$mem" -ge 900 ]; then echo balanced; return 0; fi
-
-  echo balanced
-}
-
-bootstrap_dashboard_profile(){
-  local p f
-  p="${PROFILE:-}"
-  if [ -z "$p" ]; then
-    f="$CONFIG_DIR/config.local.js"
-    if [ -f "$f" ]; then
-      p="$(sed -nE 's/.*profile[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/p' "$f" | head -1 | tr '[:upper:]' '[:lower:]')"
-    fi
-  fi
-  [ -n "$p" ] || p="$(bootstrap_classify_device_profile)"
-  p="$(printf '%s\n' "$p" | tr '[:upper:]' '[:lower:]')"
-  case "$p" in maximum) p="enhanced";; standard|default) p="balanced";; zero2|low|low-power) p="lite";; esac
-  printf '%s\n' "$p"
-}
-
-bootstrap_profile_prefers_openbox_session(){
-  case "$(bootstrap_dashboard_profile)" in lite|zero2|low|low-power|balanced) return 0;; *) return 1;; esac
-}
-
 # Runtime helper names used by later installer sections. Keep these in the
 # standalone installer too; fresh x86/Debian installs cannot rely on
 # bin/dashboard-common.sh existing until after the app payload downloads.
 detect_xsession(){
   bootstrap_detect_xsession
-}
-
-profile_prefers_openbox_session(){
-  bootstrap_profile_prefers_openbox_session
 }
 
 lxsession_autostart_dir(){
@@ -1545,7 +1540,7 @@ installer_supported_platform(){
 
 installer_required_kiosk_packages(){
   # Keep this short and durable for the preflight. install_runtime_packages
-  # adds a profile-specific session stack later, after APT candidates are known.
+  # adds the session stack later, after APT candidates are known.
   printf '%s\n' surf openbox wmctrl x11-xserver-utils curl
 }
 
@@ -1668,9 +1663,9 @@ run_startup_preflight(){
   if [ "$mem_mb" -ge 900 ]; then
     preflight_item '✓' "RAM: ${mem_mb} MB"
   elif [ "$mem_mb" -ge 450 ]; then
-    preflight_item '✓' "RAM: ${mem_mb} MB (Lite profile is recommended on lower-memory devices)"
+    preflight_item '✓' "RAM: ${mem_mb} MB (low-memory process settings are selected automatically)"
   elif [ "$mem_mb" -ge 400 ]; then
-    preflight_item '!' "RAM: ${mem_mb} MB" 'below the recommended level; the dashboard may load slowly, and the Lite profile is recommended'
+    preflight_item '!' "RAM: ${mem_mb} MB" 'below the recommended level; the dashboard may load slowly'
   else
     preflight_item '!' "RAM: ${mem_mb} MB" 'very low memory; a Raspberry Pi Zero 2 W or newer is recommended'
   fi
@@ -1860,13 +1855,15 @@ remove_obsolete_shutdown_cleanup_service(){
   fi
 }
 
-# Recycle only the Surf process owned by the Dash-Go kiosk after an update or
-# setup change.  Do not use a global `pkill -x surf`: another local Surf
-# instance is not Dash-Go's browser to terminate.
+# Recycle only the display process owned by the Dash-Go kiosk after an update or
+# setup change.  Do not use a global `pkill -x surf`/`pkill -x dashgo-kiosk`:
+# another local instance is not Dash-Go's to terminate.
 dashboard_kiosk_pids(){
   pgrep -f "$DASH/kiosk.sh" 2>/dev/null | sort -n || true
 }
 
+# The 1.5.x web runtime's browser child (unchanged contract; reports/log lines
+# still name "Dash-Go Surf" where they always did).
 dashboard_surf_pids(){
   local kiosk child comm
   for kiosk in $(dashboard_kiosk_pids); do
@@ -1877,9 +1874,43 @@ dashboard_surf_pids(){
   done | sort -nu
 }
 
+# 2.0.0 dual runtime: the kiosk.sh loop relaunches whichever display process it
+# started, so one generic recycle covers both. The native presenter is the child
+# whose argv starts with `run` — the `--scene-name splash|safe-mode` status pages
+# are transient and must not be recycled out from under a boot.
+# The executable name is the only stable identity: a release ships
+# `bin/dashgo-kiosk` as a selector that execs `dashgo-kiosk-linux-<arch>`, so the
+# kernel reports that longer name and `comm` is truncated to 15 characters
+# ("dashgo-kiosk-li"). After an update has replaced the file under a live child,
+# /proc/<pid>/exe ends in " (deleted)" — which is precisely the stale process
+# this function exists to recycle.
+dashboard_native_pids(){
+  local kiosk child exe argv
+  for kiosk in $(dashboard_kiosk_pids); do
+    for child in $(pgrep -P "$kiosk" 2>/dev/null || true); do
+      exe="$(readlink "/proc/$child/exe" 2>/dev/null || true)"
+      [ -n "$exe" ] || continue
+      exe="${exe##*/}"; exe="${exe% (deleted)}"
+      case "$exe" in
+        dashgo-kiosk|dashgo-kiosk-linux-*) ;;
+        *) continue ;;
+      esac
+      argv="$(tr '\0' ' ' < "/proc/$child/cmdline" 2>/dev/null || true)"
+      case "$argv" in
+        *" run "*|*" run") printf '%s\n' "$child" ;;
+      esac
+    done
+  done | sort -nu
+}
+
+# Either runtime's live presenter, as one list.
+dashboard_kiosk_display_pids(){
+  { dashboard_surf_pids; dashboard_native_pids; } | sort -nu
+}
+
 restart_kiosk(){
-  local old_pids current_pids replacement_pid="" pid i=0 wait_seconds
-  old_pids="$(dashboard_surf_pids | tr '\n' ' ' || true)"
+  local old_pids current_pids replacement_pid="" pid i=0 wait_seconds display_name="Dash-Go kiosk display"
+  old_pids="$(dashboard_kiosk_display_pids | tr '\n' ' ' || true)"
   wait_seconds="${DASH_SURF_RELAUNCH_TIMEOUT:-30}"
   case "$wait_seconds" in *[!0-9]*|'') wait_seconds=30;; esac
   mkdir -p "$LOG_DIR" 2>/dev/null || true
@@ -1889,29 +1920,29 @@ restart_kiosk(){
       return 1
     fi
     if ! dashboard_kiosk_pids | grep -q .; then
-      warn "no Dash-Go kiosk loop is running; browser recovery requires a graphical-session restart"
+      warn "no Dash-Go kiosk loop is running; display recovery requires a graphical-session restart"
       return 1
     fi
     say "Confirming kiosk browser recovery"
-    printf '%s installer found no existing Dash-Go Surf; waiting for the active kiosk loop to launch one\n' "$(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_DIR/kiosk.log" 2>/dev/null || true
+    printf '%s installer found no existing Dash-Go display process; waiting for the active kiosk loop to launch one\n' "$(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_DIR/kiosk.log" 2>/dev/null || true
     while [ "$i" -lt "$wait_seconds" ]; do
-      replacement_pid="$(dashboard_surf_pids | head -n 1 || true)"
+      replacement_pid="$(dashboard_kiosk_display_pids | head -n 1 || true)"
       if [ -n "$replacement_pid" ]; then
-        printf '%s installer verified Dash-Go Surf pid=%s after recovery wait\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$replacement_pid" >> "$LOG_DIR/kiosk.log" 2>/dev/null || true
-        ok "kiosk browser is running as pid $replacement_pid"
+        printf '%s installer verified %s pid=%s after recovery wait\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$display_name" "$replacement_pid" >> "$LOG_DIR/kiosk.log" 2>/dev/null || true
+        ok "kiosk display is running as pid $replacement_pid"
         return 0
       fi
       i=$((i+1)); sleep 1
     done
-    warn "kiosk loop is running, but no Dash-Go Surf PID appeared within ${wait_seconds}s"
-    printf '%s installer could not verify Dash-Go Surf after recovery wait\n' "$(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_DIR/kiosk.log" 2>/dev/null || true
+    warn "kiosk loop is running, but no Dash-Go display process appeared within ${wait_seconds}s"
+    printf '%s installer could not verify a Dash-Go display process after recovery wait\n' "$(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_DIR/kiosk.log" 2>/dev/null || true
     return 1
   fi
-  say "Refreshing kiosk browser so changes take effect"
-  printf '%s installer requested targeted Dash-Go Surf recycle; keeping kiosk/session alive\n' "$(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_DIR/kiosk.log" 2>/dev/null || true
+  say "Refreshing kiosk display so changes take effect"
+  printf '%s installer requested targeted Dash-Go display recycle; keeping kiosk/session alive\n' "$(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_DIR/kiosk.log" 2>/dev/null || true
   for pid in $old_pids; do kill -TERM "$pid" 2>/dev/null || true; done
   while [ "$i" -lt "$wait_seconds" ]; do
-    current_pids="$(dashboard_surf_pids | tr '\n' ' ' || true)"
+    current_pids="$(dashboard_kiosk_display_pids | tr '\n' ' ' || true)"
     for pid in $current_pids; do
       case " $old_pids " in
         *" $pid "*) ;;
@@ -1919,18 +1950,18 @@ restart_kiosk(){
       esac
     done
     if [ -n "$replacement_pid" ]; then
-      printf '%s installer verified replacement Dash-Go Surf pid=%s after recycle\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$replacement_pid" >> "$LOG_DIR/kiosk.log" 2>/dev/null || true
-      ok "browser recycled; replacement Dash-Go Surf is running as pid $replacement_pid"
+      printf '%s installer verified replacement Dash-Go display pid=%s after recycle\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$replacement_pid" >> "$LOG_DIR/kiosk.log" 2>/dev/null || true
+      ok "kiosk display recycled; replacement process is running as pid $replacement_pid"
       return 0
     fi
     i=$((i+1)); sleep 1
   done
   if dashboard_kiosk_pids | grep -q .; then
-    warn "kiosk loop is running, but no replacement Dash-Go Surf PID appeared within ${wait_seconds}s"
+    warn "kiosk loop is running, but no replacement Dash-Go display process appeared within ${wait_seconds}s"
   else
-    warn "Dash-Go Surf was stopped but no kiosk loop was detected; it will return at the next login/reboot"
+    warn "the Dash-Go display was stopped but no kiosk loop was detected; it will return at the next login/reboot"
   fi
-  printf '%s installer could not verify a replacement Dash-Go Surf PID after recycle\n' "$(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_DIR/kiosk.log" 2>/dev/null || true
+  printf '%s installer could not verify a replacement Dash-Go display pid after recycle\n' "$(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_DIR/kiosk.log" 2>/dev/null || true
   return 1
 }
 
@@ -3004,6 +3035,10 @@ verify_installed_release_manifest(){
     warn "post-install package integrity verification failed"
     return 1
   fi
+  if ! manifest_kiosk_runtime_require "$DASH/manifest.json" "$DASH" "$version"; then
+    warn "post-install native kiosk declaration check failed"
+    return 1
+  fi
   return 0
 }
 
@@ -3219,6 +3254,65 @@ require_update_commit_space(){
   return 0
 }
 
+# 2.0.0: the native kiosk binary is per-arch. A release asset may carry
+# `bin/dashgo-kiosk` (single binary or a selector script, exactly like
+# `bin/dashboard-control-server`) and/or `bin/dashgo-kiosk-linux-<goarch>`.
+# Validate the one this host would exec and QUARANTINE a file built for another
+# CPU, so kiosk.sh's `auto` rule fails closed to the web runtime instead of
+# exec'ing an ELF for a different machine (the "exec format error" failure).
+native_kiosk_goarch(){
+  case "$(uname -m 2>/dev/null || true)" in
+    x86_64|amd64) printf 'amd64\n' ;;
+    i?86) printf '386\n' ;;
+    aarch64|arm64) printf 'arm64\n' ;;
+    armv6l) printf 'armv6\n' ;;
+    armv7l|armv8l) printf 'armv7\n' ;;
+  esac
+}
+# Empty for a non-ELF file (a selector script is legitimate), else e_machine.
+native_kiosk_elf_machine(){
+  local magic
+  magic="$(head -c 4 "$1" 2>/dev/null | od -An -tx1 2>/dev/null | tr -d ' \n')"
+  case "$magic" in 7f454c46) ;; *) return 0 ;; esac
+  od -An -tu1 -j18 -N2 "$1" 2>/dev/null | awk 'NF{print $1 + 256*$2; exit}'
+}
+native_kiosk_host_can_exec(){
+  local machine="$1"
+  case "$(uname -m 2>/dev/null || true):$machine" in
+    x86_64:62|amd64:62|x86_64:3|amd64:3|i?86:3) return 0 ;;
+    aarch64:183|arm64:183) return 0 ;;
+    armv7l:40|armv8l:40|armv6l:40) return 0 ;;
+  esac
+  return 1
+}
+native_kiosk_validate(){
+  local arch name bin have qdir="$BIN_DIR/.native-kiosk-quarantine" found=0
+  arch="$(native_kiosk_goarch)"
+  for name in dashgo-kiosk "dashgo-kiosk-linux-${arch:-none}"; do
+    bin="$BIN_DIR/$name"
+    [ -f "$bin" ] || continue
+    have="$(native_kiosk_elf_machine "$bin")"
+    if [ -n "$have" ] && ! native_kiosk_host_can_exec "$have"; then
+      mkdir -p "$qdir" 2>/dev/null || true
+      # A 2.x manifest must name a host-arch binary, so removing it also makes
+      # this payload fail its own post-install integrity check: an update is
+      # refused (and rolled back) instead of committing a kiosk this CPU cannot
+      # exec. Say that plainly — the log is the only thing the owner sees.
+      if mv -f "$bin" "$qdir/$name" 2>/dev/null; then
+        warn "native kiosk $name is built for another CPU (ELF machine $have); moved to $qdir, so this payload cannot select the native kiosk (a 2.x release without a host binary is refused)"
+      else
+        warn "native kiosk $name is built for another CPU (ELF machine $have); this payload cannot select the native kiosk"
+      fi
+      continue
+    fi
+    chmod 0755 "$bin" 2>/dev/null || true
+    found=1
+    if [ -n "$have" ]; then ok "native kiosk binary for this device is installed ($name)"; else ok "native kiosk selector is installed ($name)"; fi
+  done
+  [ "$found" = 1 ] || ok "this release carries no native kiosk binary; the kiosk stays on the web runtime"
+  return 0
+}
+
 install_release_payload(){
   local tarball="$1" version="$2" manifest_src="${3:-}" installer_src="${4:-}" stage extract src backup personal file_list rel failed=0 manifest_file generated_check canonical_installer=""
   mkdir -p "$DASH" "$BIN_DIR" "$CONFIG_DIR" "$CAL_DIR" "$CACHE_DIR" "$LOG_DIR" "$FONT_DIR" "$RUNTIME_FONT_DIR" "$BASE_DIR" || return 1
@@ -3268,6 +3362,11 @@ install_release_payload(){
       warn "release manifest verification failed; run ~/install.sh again after checking the downloaded release."
       rm -rf "$stage"; return 1
     fi
+  fi
+  # 2.0.0+: a 2.x payload must declare its display runtime and carry the kiosk
+  # files that declaration names. This runs before any live file is replaced.
+  if ! manifest_kiosk_runtime_require "$manifest_file" "$src" "$version"; then
+    rm -rf "$stage"; return 1
   fi
   # The generic server path is a portable shell selector, never a host-built
   # ELF. Validate that release contract before executing anything from staging;
@@ -3339,7 +3438,10 @@ install_release_payload(){
     return 1
   fi
 
-  chmod +x "$DASH/bin"/*.sh "$DASH/bin"/dashboard-control-server* "$DASH/kiosk.sh" 2>/dev/null || true
+  chmod +x "$DASH/bin"/*.sh "$DASH/bin"/dashboard-control-server* "$DASH/bin"/dashgo-kiosk* "$DASH/kiosk.sh" 2>/dev/null || true
+  # 2.0.0: prove the native kiosk binary is the right CPU and executable, or set
+  # it aside so the web runtime stays the selected one.
+  native_kiosk_validate || true
   if ! restore_personal_settings "$personal"; then
     rollback_release_transaction "$stage" "Could not restore protected personal settings after update" || true
     return 1
@@ -3437,7 +3539,7 @@ rollback_update_payload(){
   # A very old rollback target may predate the packaged selector. Reconstruct
   # only when it is entirely absent; never replace an existing manifest file.
   ensure_missing_go_selector_wrapper || true
-  chmod +x "$BIN_DIR"/*.sh "$BIN_DIR"/dashboard-control-server* "$DASH/kiosk.sh" 2>/dev/null || true
+  chmod +x "$BIN_DIR"/*.sh "$BIN_DIR"/dashboard-control-server* "$BIN_DIR"/dashgo-kiosk* "$DASH/kiosk.sh" 2>/dev/null || true
   local restored_version
   restored_version="$(cat "$DASH/VERSION" 2>/dev/null | head -1 || true)"
   [ -n "$restored_version" ] || return 1
@@ -3479,6 +3581,20 @@ run_post_update_verifier(){
   # The dedicated updater stays alive while this bounded verifier runs. This
   # keeps status truthful and avoids an unproven user-manager/setsid escape.
   "$verifier"
+}
+
+# One line for the SSH user at the end of an update: which display runtime the
+# launcher is running and, for the web fallback, why (R1 audit §13.1).
+report_display_runtime(){
+  local status="$DASH/cache/kiosk-runtime-status.json" raw runtime reason
+  raw="$(tr -d '\n' < "$status" 2>/dev/null || true)"
+  runtime="$(printf '%s' "$raw" | sed -n 's/.*"runtime":"\([a-z]*\)".*/\1/p')"
+  reason="$(printf '%s' "$raw" | sed -n 's/.*"reason":"\([^"]*\)".*/\1/p')"
+  case "$runtime" in
+    native) say "Display runtime: native kiosk (dashgo-kiosk)" ;;
+    web) say "Display runtime: web kiosk${reason:+ — $reason}" ;;
+    *) say "Display runtime: not reported yet; the display switches to the updated kiosk when its session next starts" ;;
+  esac
 }
 
 github_digest_sha256(){
@@ -4453,22 +4569,12 @@ install_runtime_packages(){
     PKGS="$BASE_PKGS"
     echo "Raspberry Pi mode: installing the lightweight browser/X11 helper set."
     if [ ! -f /etc/lightdm/lightdm.conf ] || ! ls /usr/share/xsessions/*.desktop >/dev/null 2>&1; then
-      if bootstrap_profile_prefers_openbox_session; then
-        PKGS="$PKGS xorg lightdm lightdm-gtk-greeter openbox dbus-x11"
-        echo "No complete graphical login/session stack detected; adding minimal Xorg + LightDM + Openbox for lite/balanced profile."
-      else
-        PKGS="$PKGS xorg lightdm lightdm-gtk-greeter lxde-core openbox dbus-x11"
-        echo "No complete graphical login/session stack detected; adding Xorg + LightDM + LXDE for enhanced profile."
-      fi
+      PKGS="$PKGS xorg lightdm lightdm-gtk-greeter openbox dbus-x11"
+      echo "No complete graphical login/session stack detected; adding minimal Xorg + LightDM + Openbox."
     fi
   elif [ "$IS_DEBIAN" = "1" ] && [ "$IS_X86" = "1" ]; then
-    if bootstrap_profile_prefers_openbox_session; then
-      PKGS="$BASE_PKGS xorg lightdm lightdm-gtk-greeter openbox dbus-x11"
-      echo "Debian x86 mode: installing minimal X11 + LightDM + Openbox for lite/balanced profile."
-    else
-      PKGS="$BASE_PKGS xorg lightdm lightdm-gtk-greeter lxde-core openbox dbus-x11"
-      echo "Debian x86 mode: installing the full X11 + LightDM + LXDE kiosk stack for enhanced profile."
-    fi
+    PKGS="$BASE_PKGS xorg lightdm lightdm-gtk-greeter openbox dbus-x11"
+    echo "Debian x86 mode: installing minimal X11 + LightDM + Openbox."
     echo "This lets a minimal Debian Bookworm/Trixie install boot directly into the dashboard."
   else
     warn "Unsupported platform for kiosk provisioning. Upgrade to a supported Debian-family image, then run ~/install.sh again."
@@ -4527,27 +4633,21 @@ install_runtime_packages(){
   fi
 
   KIOSK_SESSION="$(detect_xsession)"
-  if profile_prefers_openbox_session && [ "$KIOSK_SESSION" != "dashboard-openbox" ] && [ "$KIOSK_SESSION" != "dashboard-lite" ]; then
-    ok "current graphical session: $KIOSK_SESSION (dashboard-openbox will be installed if graphical autologin is configured)"
-  else
-    ok "preferred graphical session: $KIOSK_SESSION"
-  fi
+  ok "preferred graphical session: $KIOSK_SESSION"
 }
 
 provision_dashboard_autologin(){
   local mode="${1:-interactive}" kiosk_session ans_openbox_session
   say "Graphical autologin (LightDM) for user: $USER_NAME"
   kiosk_session="$(detect_xsession)"
-  if profile_prefers_openbox_session; then
-    if [ "$mode" = interactive ]; then
-      read -rp "Use minimal dashboard-openbox session for this profile? [Y/n] " ans_openbox_session
-    else
-      ans_openbox_session=y
-    fi
-    if [ "$ans_openbox_session" != n ] && [ "$ans_openbox_session" != N ]; then
-      write_dashboard_openbox_xsession || return 1
-      kiosk_session=dashboard-openbox
-    fi
+  if [ "$mode" = interactive ]; then
+    read -rp "Use the minimal dashboard-openbox session? [Y/n] " ans_openbox_session
+  else
+    ans_openbox_session=y
+  fi
+  if [ "$ans_openbox_session" != n ] && [ "$ans_openbox_session" != N ]; then
+    write_dashboard_openbox_xsession || return 1
+    kiosk_session=dashboard-openbox
   fi
   ensure_lightdm_default || true
   if command -v lightdm >/dev/null 2>&1 || [ -x /usr/sbin/lightdm ]; then
@@ -4580,7 +4680,12 @@ provision_dashboard_autostart_cron(){
       ok "session autostart -> kiosk.sh ($auto)"
     fi
   fi
-  if [ "$mode" = interactive ]; then
+  if declare -F kiosk_runtime_effective >/dev/null 2>&1 && [ "$(kiosk_runtime_effective 2>/dev/null)" = native ]; then
+    # The nightly Surf restart recycled WebKit's leak; the native kiosk has no WebKit, so
+    # there is nothing to ask and nothing to schedule (R1b owner ruling).
+    nightly_mode=off
+    ok "nightly browser restart not scheduled: this device runs the native kiosk"
+  elif [ "$mode" = interactive ]; then
     read -rp "Enable nightly browser restart? [Y/n] " nightly_answer
     case "$nightly_answer" in n|N) nightly_mode=off;; *) nightly_mode=on;; esac
   fi
@@ -4750,8 +4855,8 @@ restore_repair_user_data(){
 
   old_settings="$tmp/dashboard/config/settings.json"
   if [ -f "$old_settings" ]; then
-    # settings.json is user-owned state. Repair restores it byte-for-byte;
-    # profile defaults are applied only with --reset-profile after restore.
+    # settings.json is user-owned state. Repair restores it byte-for-byte and
+    # never resets a saved value.
     cp -p "$old_settings" "$SETTINGS_FILE" 2>/dev/null || return 1
   fi
 
@@ -5066,44 +5171,6 @@ prompt_fresh_restore_if_needed(){
   fi
 }
 
-repair_detect_profile_defaults(){
-  # Repair mode should rebuild profile/display defaults around the device that
-  # is running the repair, not blindly preserve an old profile from backup.
-  local guess model arch
-  model="${DEVICE_MODEL:-}"
-  arch="${DASH_ARCH:-$(uname -m 2>/dev/null || echo unknown)}"
-  guess="$(bootstrap_classify_device_profile)"
-
-  case "$guess" in
-    lite)
-      R_PROFILE="lite"; R_PROFILE_LABEL="Low-memory / Pi Zero-class"
-      R_SHOWSECS="false"; R_COMPSEC="18"; R_COMPFADEMS="650"
-      R_MAXEVENTS="6"; R_AGENDADAYS="10"; R_WEATHERDAYS="10"; R_WEEKSABOVE="1"; R_WEEKSBELOW="8"; R_ROWHEIGHT="205"; R_SIDEBARWIDTH="370"
-      R_CALREFRESH="15"; R_WXREFRESH="45"; R_ALERTREFRESH="10"; R_PIXELSHIFT="1"; R_SHOWMAPS="false"; R_SHOWINTERACTIVEMAPS="false"; R_LAYOUTPROFILE="auto";;
-    enhanced)
-      R_PROFILE="enhanced"; R_PROFILE_LABEL="2.2 GB+ capable device"
-      R_SHOWSECS="true"; R_COMPSEC="25"; R_COMPFADEMS="450"
-      R_MAXEVENTS="10"; R_AGENDADAYS="18"; R_WEATHERDAYS="16"; R_WEEKSABOVE="3"; R_WEEKSBELOW="12"; R_ROWHEIGHT="218"; R_SIDEBARWIDTH="400"
-      R_CALREFRESH="7"; R_WXREFRESH="30"; R_ALERTREFRESH="5"; R_PIXELSHIFT="2"; R_SHOWMAPS="true"; R_SHOWINTERACTIVEMAPS="true"; R_LAYOUTPROFILE="auto";;
-    *)
-      R_PROFILE="balanced"; R_PROFILE_LABEL="2 GB class / balanced"
-      R_SHOWSECS="true"; R_COMPSEC="15"; R_COMPFADEMS="600"
-      R_MAXEVENTS="8"; R_AGENDADAYS="14"; R_WEATHERDAYS="14"; R_WEEKSABOVE="2"; R_WEEKSBELOW="10"; R_ROWHEIGHT="210"; R_SIDEBARWIDTH="380"
-      R_CALREFRESH="10"; R_WXREFRESH="30"; R_ALERTREFRESH="5"; R_PIXELSHIFT="2"; R_SHOWMAPS="true"; R_SHOWINTERACTIVEMAPS="false"; R_LAYOUTPROFILE="auto";;
-  esac
-}
-
-apply_repair_profile_defaults(){
-  [ "${RESET_PROFILE:-0}" = "1" ] || return 0
-  repair_detect_profile_defaults
-  if [ ! -x "$BIN_DIR/dashboard-control-server" ]; then
-    repair_log "profile reset requested but Go server helper is missing"
-    return 1
-  fi
-  repair_log "explicit profile reset requested: $R_PROFILE ($R_PROFILE_LABEL)"
-  "$BIN_DIR/dashboard-control-server" --apply-profile-preset "$R_PROFILE" >> "$LOG_DIR/repair-install.log" 2>&1
-}
-
 update_lock_is_held(){
   [ -e "$CACHE_DIR/update.lock" ] || return 1
   command -v flock >/dev/null 2>&1 || return 1
@@ -5196,16 +5263,12 @@ run_repair_install(){
   repair_restore_discovered_preferences "$backup" || true
   repair_log "user data, credentials, and PIN configuration restored"
 
-  if [ "${RESET_PROFILE:-0}" = "1" ]; then
-    write_repair_status running "Repair install running" "Applying the explicitly requested performance profile defaults." "$backup" "${REPAIR_TARGET:-latest}" 0
-    apply_repair_profile_defaults || true
-  else
-    repair_log "preserved personalized profile settings (no --reset-profile requested)"
-  fi
+  repair_log "preserved personalized display settings (repair never resets saved values)"
 
   rm -f "$BIN_DIR/gen-events-cache.py" "$BIN_DIR/update-message-feeds.py" 2>/dev/null || true
   rm -rf "$DASH/server" 2>/dev/null || true
-  chmod +x "$BIN_DIR"/*.sh "$BIN_DIR"/dashboard-control-server* "$DASH/kiosk.sh" 2>/dev/null || true
+  chmod +x "$BIN_DIR"/*.sh "$BIN_DIR"/dashboard-control-server* "$BIN_DIR"/dashgo-kiosk* "$DASH/kiosk.sh" 2>/dev/null || true
+  native_kiosk_validate || true
   [ -x "$BIN_DIR/gen-calendars.sh" ] && "$BIN_DIR/gen-calendars.sh" >> "$LOG_DIR/repair-install.log" 2>&1 || true
   [ -x "$BIN_DIR/dashboard-control-server" ] && "$BIN_DIR/dashboard-lowprio.sh" "$BIN_DIR/dashboard-control-server" --gen-events-cache >> "$LOG_DIR/repair-install.log" 2>&1 || true
   repair_log "regenerated calendars/events after fresh app install"
@@ -5445,6 +5508,7 @@ if [ "$UPDATE_MODE" = "1" ]; then
   fi
   DASH_UPDATE_HEALTH_CHECKED=1 write_update_status success "Update complete" "Installed ${DASH_INSTALLED_VERSION:-latest}; runtime and bounded post-update health checks passed." 0 || true
   DASH_UPDATE_HEALTH_CHECKED=1 write_update_job success "Update complete" "Installed ${DASH_INSTALLED_VERSION:-latest}; runtime and bounded post-update health checks passed." 0 || true
+  report_display_runtime
   ok "update complete — local runtime and post-update health checks passed"
   exit 0
 fi
@@ -5705,7 +5769,7 @@ while [ -z "$MODE" ]; do
   printf '  %2s) %-28s %s\n' "$OPT_UPDATE_RECONFIGURE" "Update + reconfigure" "new files, then re-answer setup questions"
   echo
   echo "  SETTINGS"
-  printf '  %2s) %-28s %s\n' "$OPT_RECONFIGURE" "Reconfigure all" "profile, location, display, weather, messages, theme, birthdays"
+  printf '  %2s) %-28s %s\n' "$OPT_RECONFIGURE" "Reconfigure all" "location, display, weather, messages, theme, birthdays"
   printf '  %2s) %-28s %s\n' "$OPT_WEATHER_DISPLAY" "Weather display" "units, days shown, refresh, alert severity"
   printf '  %2s) %-28s %s\n' "$OPT_WEATHER_SOURCES" "Weather sources" "guided menu for free/keyed providers"
   printf '  %2s) %-28s %s\n' "$OPT_RADAR" "Weather radar" "choose provider + optional protected key"
@@ -5758,7 +5822,7 @@ custom_questionnaire(){
     "System update / optional platform trim (slow; rarely needed twice)"
     "Install runtime packages and fonts"
     "Download/refresh the dashboard app files"
-    "Setup questions (profile, location, units, theme, birthdays)"
+    "Setup questions (location, units, display, theme, birthdays)"
     "Weather display behavior (days, refresh, alerts, units)"
     "Weather source configuration (guided provider menu)"
     "Weather radar provider (on-demand; no background polling)"
@@ -5914,8 +5978,7 @@ case "$MODE" in
  WEATHER & MAPS
    * Pick a simple free forecast, a US blend, or an optional provider mix.
    * Radar is on-demand — it never polls or runs in the background.
-   * Static event maps remain lightweight; interactive maps are optional on
-     capable profiles.
+   * Static event maps remain lightweight; interactive maps are optional.
 
  HOUSEHOLD TOOLS
    * Local To Do, Grocery, Routines, Chore Wheel, Maintenance, Family Board,
@@ -6270,7 +6333,7 @@ fi
 fi
 
 # If the app payload is now present, prefer the shared helper implementation for
-# profile/session/sudo/no-lock logic. install.sh keeps bootstrap fallbacks above
+# tier/session/sudo/no-lock logic. install.sh keeps bootstrap fallbacks above
 # so first-run package installation can still work before the app exists.
 if [ -r "$BIN_DIR/dashboard-common.sh" ]; then
   # shellcheck disable=SC1090
@@ -6827,14 +6890,13 @@ EOFGEORESULTS
   done
 }
 
-# --- Device performance profile ----------------------------------------
-# Auto-detect the board, recommend a preset, and let the user confirm or
-# override it. These are only INSTALL DEFAULTS written to config.local.js;
-# the on-screen control panel can still change user-facing toggles later.
-# Lower-power profiles protect scroll/touch smoothness. Higher-performance
-# profiles spend the extra headroom on visibility: seconds, denser calendar
-# cells, longer agenda/weather lists, longer scroll window, and smoother/faster
-# compliment rotation.
+# --- Dashboard display defaults ----------------------------------------
+# Dash-Go runs ONE performance tier: the Balanced look and behaviour is the
+# base on every device, and the runtime tier (which only decides low-memory
+# process settings) is derived from the board by the server and the kiosk
+# launcher — never chosen here and never stored. These answers are INSTALL
+# DEFAULTS for config.local.js; the on-screen control panel can change the
+# values later.
 # Device-tree model files only exist on Raspberry Pi / ARM boards. Check for
 # readability before redirecting from them; otherwise bash prints a noisy
 # "No such file or directory" before stderr redirection can suppress it.
@@ -6852,26 +6914,11 @@ read_pi_model(){
 PIMODEL=""
 [ "$IS_PI" = "1" ] && PIMODEL="$DEVICE_MODEL"
 ARCH="$DASH_ARCH"
-GUESS="$(bootstrap_classify_device_profile)"
 
-set_profile_defaults(){
-  case "$1" in
-    lite)
-      PROFILE="lite"; PROFILE_LABEL="Low-memory / Pi Zero-class"
-      SHOWSECS=false; COMPSEC=18; COMPFADEMS=650
-      MAXEVENTS=6; AGENDADAYS=10; WEATHERDAYS=10; WEEKSABOVE=1; WEEKSBELOW=8; ROWHEIGHT=205; SIDEBARWIDTH=370
-      CALREFRESH=15; WXREFRESH=45; ALERTREFRESH=10; PIXELSHIFT=1; SHOWMAPS=false; SHOWINTERACTIVEMAPS=false; LAYOUTPROFILE=auto;;
-    enhanced)
-      PROFILE="enhanced"; PROFILE_LABEL="2.2 GB+ capable device"
-      SHOWSECS=true; COMPSEC=25; COMPFADEMS=450
-      MAXEVENTS=10; AGENDADAYS=18; WEATHERDAYS=16; WEEKSABOVE=3; WEEKSBELOW=12; ROWHEIGHT=218; SIDEBARWIDTH=400
-      CALREFRESH=7; WXREFRESH=30; ALERTREFRESH=5; PIXELSHIFT=2; SHOWMAPS=true; SHOWINTERACTIVEMAPS=true; LAYOUTPROFILE=auto;;
-    *)
-      PROFILE="balanced"; PROFILE_LABEL="2 GB class / balanced"
-      SHOWSECS=true; COMPSEC=15; COMPFADEMS=600
-      MAXEVENTS=8; AGENDADAYS=14; WEATHERDAYS=14; WEEKSABOVE=2; WEEKSBELOW=10; ROWHEIGHT=210; SIDEBARWIDTH=380
-      CALREFRESH=10; WXREFRESH=30; ALERTREFRESH=5; PIXELSHIFT=2; SHOWMAPS=true; SHOWINTERACTIVEMAPS=false; LAYOUTPROFILE=auto;;
-  esac
+set_interface_defaults(){
+  SHOWSECS=true; COMPSEC=15; COMPFADEMS=600
+  MAXEVENTS=8; AGENDADAYS=14; WEATHERDAYS=14; WEEKSABOVE=2; WEEKSBELOW=10; ROWHEIGHT=210; SIDEBARWIDTH=380
+  CALREFRESH=10; WXREFRESH=30; ALERTREFRESH=5; PIXELSHIFT=2; SHOWMAPS=true; SHOWINTERACTIVEMAPS=false; LAYOUTPROFILE=auto
 }
 
 first_day_label(){
@@ -6882,43 +6929,23 @@ first_day_label(){
   esac
 }
 
-profile_summary(){
+interface_summary(){
   printf '     %-15s %s\n' "Clock seconds:" "$([ "$SHOWSECS" = true ] && echo shown || echo hidden)"
   printf '     %-15s every %ss, %sms fade\n' "Compliments:" "$COMPSEC" "$COMPFADEMS"
   printf '     %-15s %s events/day, %s agenda days, %s weather days\n' "Visibility:" "$MAXEVENTS" "$AGENDADAYS" "$WEATHERDAYS"
-  printf '     %-15s %s profile, %s past weeks, %s future weeks, %spx rows, %spx sidebar\n' "Layout:" "$LAYOUTPROFILE" "$WEEKSABOVE" "$WEEKSBELOW" "$ROWHEIGHT" "$SIDEBARWIDTH"
+  printf '     %-15s %s layout, %s past weeks, %s future weeks, %spx rows, %spx sidebar\n' "Layout:" "$LAYOUTPROFILE" "$WEEKSABOVE" "$WEEKSBELOW" "$ROWHEIGHT" "$SIDEBARWIDTH"
   printf '     %-15s calendars %sm, weather %sm, alerts %sm\n' "Refresh:" "$CALREFRESH" "$WXREFRESH" "$ALERTREFRESH"
   printf '     %-15s %s\n' "Event maps:" "$([ "$SHOWMAPS" = true ] && echo shown || echo hidden)"
   printf '     %-15s %s\n' "Interactive map:" "$([ "${SHOWINTERACTIVEMAPS:-false}" = true ] && echo enabled || echo disabled)"
 }
-case "$GUESS" in lite) GDEF=1;; balanced) GDEF=2;; enhanced|maximum) GDEF=3;; esac
-set_profile_defaults "$GUESS"
+set_interface_defaults
 FIRSTDAY="${FIRSTDAY:-0}"
 echo
-echo "== Performance / visibility profile"
+echo "== Dashboard display defaults"
 echo "   detected platform: $PLATFORM_LABEL"
-echo "   recommended: $PROFILE_LABEL"
+echo "   one tier on every device; low-memory process settings follow the board automatically"
 echo
-echo "  1) Lite      Pi Zero / very-low-memory — protects scroll/touch smoothness"
-echo "  2) Balanced  ~2 GB / modest device     — normal appliance defaults"
-echo "  3) Enhanced  2.2+ GB capable device    — richer display + maps"
-echo
-echo "   Recommended preset details:"
-profile_summary
-while :; do
-  read -rp "  Choose profile [1-3, Enter=$GDEF recommended, q=cancel]: " PROFSEL || return 2
-  PROFSEL="$(trim_input "${PROFSEL:-$GDEF}")"
-  case "$PROFSEL" in
-    q|Q) warn "Customization cancelled before settings were written. Run ~/install.sh again when you are ready."; return 2;;
-    1) set_profile_defaults lite; break;;
-    2) set_profile_defaults balanced; break;;
-    3) set_profile_defaults enhanced; break;;
-    *) warn "Choose 1, 2, or 3. Your current setup answers are still waiting.";;
-  esac
-done
-echo
-echo "   Selected preset: $PROFILE_LABEL"
-profile_summary
+interface_summary
 read -rp "  Fine-tune these defaults now? [y/N] " TUNEPROF
 if [ "$TUNEPROF" = "y" ] || [ "$TUNEPROF" = "Y" ]; then
   read -rp "    Show clock seconds? [$( [ "$SHOWSECS" = true ] && echo Y/n || echo y/N )]: " ans
@@ -6947,11 +6974,9 @@ read -rp "  Choose [1-3, Enter=$fddef]: " ans; ans="${ans:-$fddef}"
 case "$ans" in 2) FIRSTDAY=6;; 3) FIRSTDAY=1;; *) FIRSTDAY=0;; esac
 ok "calendar starts: $(first_day_label)"
 
-ok "profile: $PROFILE ($PROFILE_LABEL)"
-
 # Non-Pi hardware reports temperature through hwmon, which often needs the
 # lm-sensors kernel-module detection run once. Pi boards don't need this.
-if [ -z "$PIMODEL" ] && [ "$PROFILE" != "lite" ]; then
+if [ -z "$PIMODEL" ]; then
   if ! ls /sys/class/hwmon/hwmon*/temp1_input >/dev/null 2>&1 \
      && ! [ -e /sys/class/thermal/thermal_zone0/temp ]; then
     if command -v apt-get >/dev/null 2>&1; then
@@ -7150,7 +7175,7 @@ echo "  Location : ${LOCNAME:-($LAT, $LON)}"
 echo "  Coords   : $LAT, $LON"
 echo "  Units    : $TEMPU / $WINDU"
 echo "  Theme    : ${THEME:-basic}"
-echo "  Profile  : ${PROFILE:-balanced} (${PROFILE_LABEL:-})"
+echo "  Tier     : derived from this board (balanced base; Pi Zero-class boards use the low-memory runtime)"
 echo "  Display  : seconds=${SHOWSECS:-true}, compliments=${COMPSEC:-18}s, events/day=${MAXEVENTS:-8}, agenda=${AGENDADAYS:-14}d, weather=${WEATHERDAYS:-14}d, past=${WEEKSABOVE:-2}w, future=${WEEKSBELOW:-10}w, start=$(first_day_label), layout=${LAYOUTPROFILE:-auto}"
 echo "  Weather  : sources=${WEATHER_PROVIDERS:-openmeteo} (keys in ~/.dashboard-weather.env)"
 echo "  Radar    : ${RADAR_PROVIDER:-rainviewer} (keys in ~/.dashboard-radar.env)"
@@ -7171,7 +7196,6 @@ say "Writing per-device settings (config.local.js)"
   echo "  tempUnit: \"$TEMPU\","
   echo "  windUnit: \"$WINDU\","
   echo "  theme: \"${THEME:-basic}\","
-  echo "  profile: \"${PROFILE:-balanced}\","
   echo "  showSeconds: ${SHOWSECS:-true},"
   echo "  complimentSeconds: ${COMPSEC:-15},"
   echo "  complimentFadeMs: ${COMPFADEMS:-600},"
@@ -7209,7 +7233,7 @@ done
 # a small, valid local override and leaves every richer preference at the
 # application defaults, where Dashboard Control can change it later.
 run_express_customization(){
-  local place results pick count lat lon label profile tmp rc geocode_err temp_unit wind_unit country
+  local place results pick count lat lon label tmp rc geocode_err temp_unit wind_unit country
   say "Express dashboard setup"
   echo "Only one detail is needed now: where this dashboard lives."
   echo "You can change the theme, units, calendars, weather sources, and everything else later in Dashboard Control."
@@ -7293,8 +7317,6 @@ EOFEXPRESSMATCHES
     esac
   done
 
-  profile="$(bootstrap_classify_device_profile)"
-  case "$profile" in lite|balanced|enhanced) :;; *) profile="balanced";; esac
   country="${label##*, }"
   if [ "$country" = "United States" ]; then
     temp_unit="fahrenheit"; wind_unit="mph"
@@ -7313,7 +7335,6 @@ window.DASHBOARD_LOCAL = {
   tempUnit: "${temp_unit}",
   windUnit: "${wind_unit}",
   theme: "basic",
-  profile: "${profile}",
   showSeconds: true,
   weatherProviders: ["openmeteo"],
   birthdays: []

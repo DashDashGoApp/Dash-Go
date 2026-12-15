@@ -1,0 +1,17 @@
+{
+ "_comment": "SYNTHETIC payload for the F19 OAuth display QR overlay witness (`oauthqr`). No household data: the name is fictional (Test Account) and the authorization URL is a made-up Google-shaped link. `qrPng` is a deterministic generated 29x29-module QR-LOOKING symbol (finder patterns + a seeded module fill, scale 8, 4-module quiet zone => 296x296) \u2014 it is NOT a scannable code and carries no secret; it exists so the `<img>`/Kind::Img blit has real pixels and a real aspect ratio. `expires_at` is pinned-day seconds + 300 so the countdown reads 'This connection expires in 5:00.' under the capture's pinned Date.",
+ "pin": [
+  2026,
+  10,
+  19,
+  12,
+  0,
+  0
+ ],
+ "oauth": {
+  "connection": "Test Account",
+  "url": "https://accounts.example.com/o/oauth2/v2/auth?client_id=synthetic-sample.apps.example.com&state=SYNTHETICSTATE",
+  "expires_at_s": 300
+ },
+ "qr_png": "iVBORw0KGgoAAAANSUhEUgAAASgAAAEoCAIAAABkZftOAAAFoElEQVR42u3ay20DQQxEQeWftB2DAdHs5tQ7G/J+WHPhfn4k/Xsfj0ACTwJPEngSeJLAk8CTBJ4EniTwJPAk8CSBJ4EnCTwJPEngSeBJAk8CTwJPEngSeJLAk8CTBJ4EniTwJPAk8CSBJ4H3939Q0l+vP+1+p6/HPIAHHnjggQceeOCBBx544IEHHnjggQceeOCBBx544L0Bb21xWTK4W7/Tcl/t8wkeeOCBBx544IEHHnjggQceeOCBBx544IEHHnjggdcGr2UhvvUcvvV/0xboLfMAHnjggQceeOCBBx544IEHHnjggQceeOCBBx544IEH3q0HPQ2m5XrMA3jggQceeOCBBx544IEHHnjggQceeOCBBx54HjR44IE3eT0tkFoAg+dBg2cewAMPPPDAAw888MADDzzwwAMPPPDAAw888MDLhtf+4rd+Zxrk1Q8YwAMPPPDAAw888MADDzzwwAMPPPDAAw888MADDzzwwMtua9BrBqUE/PQ8gAceeOCBBx544IEHHnjggQceeOCBBx544IEHHnjgXYH3WlcHK23xXT8nHgF44IEHHnjgCTzwwAMPPPAEHnjggQceeOCBp2V404vs1wbOAv279+vLFfDAAw888MADDzzwwAMPPPDAAw888MADDzzwwAPvVXgtIFuAtbc1J2mBBx544IEHHnjggQceeOCBBx544IEHHnjggQceeOBtw5t+YdN/nwZj+r20Hyhp9wseeOCBBx544IEHHnjggQceeOCBBx544IEHHnjggZcKbxpM2qK2BfbW9f+EtXYAgQceeOCBBx544IEHHnjggQceeOCBBx544IEHHnjglcHbWhynLZTT7mv6oGz58AA88MADDzzwwAMPPPDAAw888MADDzzwwAMPPPDAA+8KvK2F79ZCueV+W2Ck/T144IEHHnjggQceeOCBBx544IEHHnjggQceeOCBB94VeHE3HDYoW4vsluvfeo/ggQceeOCBBx544IEHHnjggQceeOCBBx544IEHHnjgzSyO2w+OtMV6GoC03wEPPPDAAw888MADDzzwwAMPPPDAAw888MADDzzwwLsCrwV2y0HQAvtb11l/cIMHHnjggQceeOCBBx544IEHHnjggQceeOCBBx544B2Hl/biWxbZac+h/YAADzzwwAMPPPDAAw888MADDzzwwAMPPPDAAw888MBrg5f24tMGN20hnnbwpc0heOCBBx544IEHHnjggQceeOCBBx544IEHHnjggQfedXhXF9DtB8TWe0+bK/DAAw888MADDzzwwAMPPPDAAw888MADDzzwwAMPvOvwLIJ3D6z232//sAE88MADDzzwwAMPPPDAAw888MADDzzwwAMPPPDAA+8KvJZe+wAg7aBsAQYeeOCBBx544Ak88MADDzzwBB544IEHHnjggQdeKrxPSWkv8up1pi36wQMPPPDAAw888MADDzzwwAMPPPDAAw888MADDzzwwAtZXC4NdMtB89rCfW2hDx544IEHHnjggQceeOCBBx544IEHHnjggQceeOCBVwYvbbC2nk/7faVBSlu4gwceeOCBBx544IEHHnjggQceeOCBBx544IEHHnjggZfx4tPgXYVdc+CCBx544IEHHnjggQceeOCBBx544IEHHnjggQceeOCBF/ECphe4n+HcL3jggQceeAbR/YIHHnjggQceeOCBBx544IEHHnjggfc2vJaDwAF04zrX5hA88MADDzzwwAMPPPDAAw888MADDzzwwAMPPPDAAy8UXlppA/faQdP+nMEDDzzwwAMPPPDAAw888MADDzzwwAMPPPDAAw888NrgSQJPAk8CTxJ4EniSwJPAkwSeBJ4k8CTwJPAkgSeBJwk8CTxJ4EngSQJPAk8CTxJ4EniSwJPAkwSeBJ4k8CTwJPA8Agk86Yl+AVCuZVD1S3XnAAAAAElFTkSuQmCC"
+}

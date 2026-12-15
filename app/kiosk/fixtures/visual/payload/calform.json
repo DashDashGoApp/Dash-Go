@@ -1,0 +1,33 @@
+{
+ "_comment": "SYNTHETIC payload for the F18 calendar event form (CREATE) witness `calform`: two writable calendars so `calendarWritebackCalendarPicker` paints its TRIGGER (the non-fixed branch, calendar-event-form.js:108-130), stubbed status, synthetic strings only.",
+ "pin": [
+  2026,
+  10,
+  19,
+  12,
+  34,
+  56
+ ],
+ "day_ms": 1795104000000,
+ "status": {
+  "enabled": true,
+  "calendars": [
+   {
+    "source": "sample://cal/a",
+    "name": "Cal A",
+    "provider": "caldav",
+    "writable": true,
+    "enabled": true,
+    "deleteAllowed": true
+   },
+   {
+    "source": "sample://cal/b",
+    "name": "Cal B",
+    "provider": "google",
+    "writable": true,
+    "enabled": true,
+    "deleteAllowed": true
+   }
+  ]
+ }
+}

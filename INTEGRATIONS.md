@@ -154,7 +154,7 @@ Dash-Go blends every enabled source and states which sources supplied hourly and
 - Weatherbit's hourly endpoint requires a paid plan. Weatherbit remains available for current conditions and daily forecasts on its free plan, and its hourly values are used when the plan provides them.
 - Google Weather requires Google Maps Platform billing; its hourly values are used when that integration is configured.
 
-Dash-Go can also request air-quality data and National Weather Service severe-weather alerts. The severe-weather banner comes from the browser's own request to `api.weather.gov`, carries only the configured coordinates, and involves no forecast provider — so the banner appears only where that service has coverage, which is the United States and its territories. Air quality is requested from Open-Meteo's air-quality service; when it is unavailable, Dash-Go keeps serving the last good reading and quiets repeat attempts for a short cooldown rather than retrying on every refresh.
+Dash-Go can also request air-quality data and National Weather Service severe-weather alerts. The severe-weather banner comes from a request to `api.weather.gov` — made by the local dashboard server (cached, and returned inside the dashboard's own weather data) for the native kiosk, and by the browser itself on the browser fallback. It carries only the configured coordinates and involves no forecast provider — so the banner appears only where that service has coverage, which is the United States and its territories. Air quality is requested from Open-Meteo's air-quality service; when it is unavailable, Dash-Go keeps serving the last good reading and quiets repeat attempts for a short cooldown rather than retrying on every refresh.
 
 Sunrise and sunset are computed locally from the configured coordinates when a provider does not supply them, so no provider combination leaves them empty.
 
@@ -166,7 +166,7 @@ Radar is an on-demand feature rather than a continuously running service. Openin
 
 RainViewer is the standard public radar source. Dash-Go can also use supported provider routes, including National Weather Service, Tomorrow.io, Weatherbit, Xweather, or an administrator-configured public HTTPS tile or WMS source.
 
-Lite profiles keep radar work bounded for Raspberry Pi Zero 2 W reliability. Radar loading or recovery is not treated as a household-data failure.
+Pi Zero-class devices keep radar work bounded for Raspberry Pi Zero 2 W reliability. Radar loading or recovery is not treated as a household-data failure.
 
 ## Maps, geocoding, and interactive location links
 
@@ -183,7 +183,7 @@ Depending on availability and selected map style, Dash-Go may use:
 
 A geocoding request can include an event’s location text. A map-image or tile request includes coordinates and map viewport information.
 
-When enabled, an interactive location action can open Google Maps in the local kiosk browser. This is a user-initiated action and is separate from Dash-Go’s cached map-preview system.
+Dash-Go’s own interactive map — the full-screen map opened from an event’s location, when interactive event maps are enabled — is drawn by the display from OpenStreetMap tiles the local dashboard server fetches and caches. The display asks the server for tiles on loopback; it contacts no map host itself. On 2.0.0’s native kiosk the map title and an `© OpenStreetMap contributors` attribution name that source, and the Google Maps embed of 1.5.x is gone. The web fallback still runs the 1.5.x interface and still embeds Google Maps, so a device that has fallen back asks Google for its map imagery.
 
 ## Optional message feeds
 
