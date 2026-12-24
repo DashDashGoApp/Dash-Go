@@ -62,27 +62,13 @@ pub struct Control {
     pub msg: String,
     /// `#ctrlpin .pinstatus`.
     pub pin_notice: String,
-    /// `#ctrlpage-overview` is `data-accordion`: Device status is the default-open card and any
-    /// other card opening closes it.
-    pub status_open: bool,
     pub more_open: bool,
     /// FX108: the Display page's `Cache details` disclosure (`details.mapcachedetails`).
     pub mapcache_details_open: bool,
-    pub health_open: bool,
-    pub qa_open: bool,
-    /// The Display page's open card (`#ctrlpage-display` is `data-accordion`: one at a time).
-    pub display_open: Option<usize>,
-    /// The System page's open card + its four lazy card states (page-owned module).
-    pub system_open: Option<usize>,
     pub system: Option<crate::kiosk::apps::control_pages::system::SystemState>,
     /// The three F22d card bodies' lazy state (`/api/themes` + the settings document).
     pub display: Option<crate::kiosk::apps::control_display::DisplayState>,
-    /// F22i: the Messages page's open card (`#ctrlpage-content` is `data-accordion`) and its
-    /// per-card lazy state (reads, editor, OSK focus).
-    pub content_open: Option<usize>,
     pub content: Option<crate::kiosk::apps::control_content::ContentState>,
-    /// The Calendars page's open card and its `GET /api/calendars/manage` model (F22g).
-    pub cal_open: Option<usize>,
     pub cal: Option<crate::data::calendars_api::Manage>,
     /// The Moon and Event-cache cards' lazy reads (F22g-c).
     pub cal_moon: Option<crate::data::calstatus::MoonStatus>,
@@ -114,22 +100,6 @@ pub struct Control {
     pub preview: Option<i64>,
     /// `#ctrlmain .ctrlpage.show` scrollTop (the page is the console's only scroller).
     pub scroll: f64,
-    /// FX63-2: `scrollRootState(page,"control-page").inputEpoch` (`settings-scroll-lifecycle.js:12-18`)
-    /// — one count per pointer press on the page and per wheel notch, which is the whole of what
-    /// 1.5.26's `focusCtrlSection` compares to stop fighting a finger that has started scrolling.
-    pub input_epoch: u64,
-    /// The epoch a card toggle was handled at (`focusCtrlSection`'s `const inputEpoch=state…:115`);
-    /// the deferred focus scroll is skipped when the two differ (`:118`).
-    pub focus_epoch: u64,
-    /// FX83: the console's OPEN page anchor has been applied (WebKit's scroll anchoring pins an
-    /// open first card's frame to the page port on the first layout — [`super::control_focus`]).
-    /// One-shot per mount: a household's own scrolling must never be undone by a later rebuild.
-    pub open_anchored: bool,
-    /// FX25: each page's `scrollHeight - clientHeight` as of its LAST build (1.5.26 gives every
-    /// `.ctrlpage` its own scroller, so a switch never inherits a stale offset from a longer page).
-    /// A switch clamps the carried offset against this, which is why it costs ONE build instead of
-    /// two (build → discover the new height → rebuild to clamp).
-    pub page_max: [Option<f64>; 6],
     pub(crate) auth: AuthClient,
     pub(crate) port: u16,
     pub now_ms: i64,
@@ -149,6 +119,8 @@ pub struct Control {
     /// answer (the list decides which rows to toggle) and then the batch's, so neither the read nor
     /// the burst needs the popup's own list state.
     pub cal_setall: Option<bool>,
+    /// The open page and its view state.
+    pub ui: super::control_ui::Ui,
     /// FX50: the line a Calendars write owes once ITS OWN answer (and the re-read after it) lands —
     /// `cal:repair`'s active-source count, a visibility chip's `shown`/`hidden` (`calendars::After`).
     pub cal_after: Option<crate::kiosk::apps::control_pages::calendars::After>,
@@ -238,25 +210,11 @@ impl Control {
             self.close();
             return Act::Close;
         }
-        if let Some(slug) = tag.strip_prefix("tab:") {
-            return match Tab::from_slug(slug) {
-                Some(tab) if tab != self.tab => {
-                    // FX25: the port carries ONE `scrollTop` across pages, while 1.5.26 gives every
-                    // `.ctrlpage` its own scroller (`scrollRootState(page,"control-page")`) — so the
-                    // carried offset has to be clamped to the page being shown. Do it HERE, against
-                    // the height that page had on its last build: the build then lands on its final
-                    // offset and the console does NOT have to be rebuilt a second time to clamp.
-                    self.scroll = self.page_max[tab.idx()].map_or(self.scroll, |m| self.scroll.min(m));
-                    self.tab = tab;
-                    if tab == Tab::Overview && self.status.is_none() {
-                        self.load_overview();
-                    }
-                    // Page-owned first-show work (the Calendars page's `data-default-open` card).
-                    crate::kiosk::apps::control_pages::on_switch(self, tab);
-                    Act::Rebuild
-                }
-                _ => Act::None,
-            };
+        if super::control_confirm::hold(self, tag, now_ms) {
+            return Act::Rebuild;
+        }
+        if let Some(act) = super::control_ui::tap(self, tag, now_ms) {
+            return act;
         }
         crate::kiosk::apps::control_pages::tap(self, tag, now_ms).unwrap_or(Act::None)
     }

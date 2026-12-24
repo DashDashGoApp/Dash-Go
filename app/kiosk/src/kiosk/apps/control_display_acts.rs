@@ -110,7 +110,7 @@ impl Control {
                 let mut p = serde_json::Map::new();
                 p.insert("alertsMutedUntil".into(), json!(if muted { 0 } else { now_ms + 12 * 3_600_000 }));
                 self.commit(p, true);
-                self.muted_label = if muted { String::new() } else { "Muted until 12:00".into() };
+                self.muted_label = if muted { String::new() } else { mute_label(now_ms + 12 * 3_600_000) };
             }
             "wx:standard" | "wx:expanded" => {
                 let mode = if tag.ends_with("standard") { "standard" } else { "expanded" };
@@ -179,6 +179,17 @@ impl Control {
                 let cur = self.settings.raw.get(key).and_then(Value::as_str).unwrap_or(if key.ends_with("Off") { "22:30" } else { "06:00" }).to_string();
                 self.time_edit = Some(key.to_string());
                 self.time_value = cur;
+            }
+            _ if tag.starts_with("scr:step:") => {
+                let Some((which, by)) = tag["scr:step:".len()..].split_once(':') else { return Act::None };
+                let (key, or) = if which == "off" { ("displaySleepOff", "22:30") } else { ("displaySleepOn", "06:00") };
+                let cur = self.settings.raw.get(key).and_then(Value::as_str).filter(|t| valid_time(t)).unwrap_or(or);
+                let (h, m) = cur.split_once(':').unwrap_or(("0", "0"));
+                let at = h.parse::<i64>().unwrap_or(0) * 60 + m.parse::<i64>().unwrap_or(0) + by.parse::<i64>().unwrap_or(0);
+                let at = at.rem_euclid(1440);
+                let mut p = serde_json::Map::new();
+                p.insert(key.into(), json!(format!("{:02}:{:02}", at / 60, at % 60)));
+                self.commit(p, false);
             }
             "scr:cancel" => {
                 self.time_edit = None;
@@ -267,6 +278,12 @@ pub fn prewarm_body(now_ms: i64, st: &crate::data::model::Settings) -> Value {
 }
 
 /// The JS's `HH:MM` test (`control-navigation.js:70`), including its acceptance of a one-digit hour.
+/// `Muted until 21:40`, in the device's own zone.
+pub fn mute_label(until_ms: i64) -> String {
+    let l = crate::time::tz::Zone::load_default().local(until_ms);
+    format!("Muted until {:02}:{:02}", l.hour, l.min)
+}
+
 pub fn valid_time(v: &str) -> bool {
     let b = v.as_bytes();
     let (hh, mm) = match b.len() {

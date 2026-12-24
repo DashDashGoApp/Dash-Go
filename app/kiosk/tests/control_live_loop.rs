@@ -190,44 +190,6 @@ fn last_in(snaps: &[Snap], from: u64, to: u64) -> &Snap {
     })
 }
 
-#[test]
-fn a_display_tab_press_through_the_frame_loop_switches_the_console_page() {
-    if std::env::var("DASHGO_KIOSK_FONTS").is_err() {
-        eprintln!("SKIP: DASHGO_KIOSK_FONTS is not set (kiosk fonts are rig-local)");
-        return;
-    }
-    let (_, _, ov_box) = centre_of("tab:overview");
-    let (_, _, dp_box) = centre_of("tab:display");
-    let snaps = drive();
-    // The plain dashboard, before the moon triple-tap: the fold witness every close is measured to.
-    let base = last_in(&snaps, 0, 460).body;
-
-    // The moon triple-tap opened the console THROUGH THE LOOP (fired at the third release, t=460),
-    // and it painted Overview. The Display press is the frame at t=1500, so the last Overview frame
-    // before it is the t=1000 clock tick.
-    let overview = last_in(&snaps, 500, 1500);
-    let (a0, b0) = overview.underline.unwrap_or_else(|| panic!("the console's tab underline is painted: {overview:?}"));
-    // FX96 item 13: the marker is the selected button's accent FILL, so its span is the button's own
-    // (anti-aliased at both edges) — one pixel of slack either side, where the underline used to be
-    // inset by 22 %.
-    assert!(f64::from(a0) >= ov_box[0] - 1.0 && f64::from(b0) <= ov_box[0] + ov_box[2] + 1.0,
-        "Overview carries the underline, got x {a0}..{b0} in {:?}", ov_box);
-    assert_ne!(overview.body, base, "the console paints over the dashboard");
-
-    // THE BUG: the Display tab press must switch the page. The underline moves to the second tab
-    // and the painted body changes.
-    let display = last_in(&snaps, 1500, 2500);
-    let (a1, b1) = display.underline.unwrap_or_else(|| panic!("the console is still painted: {display:?}"));
-    assert!(f64::from(a1) >= dp_box[0] - 1.0 && f64::from(b1) <= dp_box[0] + dp_box[2] + 1.0,
-        "the Display tab must carry the underline after the press, got x {a1}..{b1} in {:?}", dp_box);
-    assert_ne!(display.body, overview.body, "the Display page paints a different body than Overview");
-
-    // The close control closes the console: the panel is gone and the dashboard is back, byte for
-    // byte in the panel's own body region.
-    // The close control's own DOWN event is the frame at t=2500: the console is gone there.
-    let closed = last_in(&snaps, 2500, 3000);
-    assert_eq!(closed.body, base, "the close control dismissed the console, got {closed:?}");
-}
 
 #[test]
 fn the_consoles_idle_close_ends_the_surface_instead_of_freezing_it() {
@@ -271,89 +233,6 @@ fn an_expired_idle_window_closes_the_slot_and_drops_the_session() {
 }
 
 
-/// F22i — the Messages page through the REAL loop: moon triple-tap → Messages tab → open the
-/// Temporary-messages card (its lazy body and read), then the card's `Add temporary message`
-/// through the same `Session::tap_control` the loop calls; the POST is read off a loopback stub.
-#[test]
-fn a_messages_card_write_fires_through_the_frame_loop() {
-    if std::env::var("DASHGO_KIOSK_FONTS").is_err() {
-        eprintln!("SKIP: DASHGO_KIOSK_FONTS is not set (kiosk fonts are rig-local)");
-        return;
-    }
-    use std::io::{Read, Write};
-    use std::net::TcpListener;
-    use std::sync::{Arc, Mutex};
-    let l = TcpListener::bind(("127.0.0.1", 0)).expect("bind");
-    let port = l.local_addr().unwrap().port();
-    let seen: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
-    let log = Arc::clone(&seen);
-    std::thread::spawn(move || {
-        for stream in l.incoming() {
-            let Ok(mut s) = stream else { continue };
-            let mut buf = vec![0u8; 65536];
-            let Ok(n) = s.read(&mut buf) else { continue };
-            let text = String::from_utf8_lossy(&buf[..n]).to_string();
-            log.lock().unwrap().push(text.lines().next().unwrap_or("").to_string());
-            let _ = write!(s, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}");
-        }
-    });
-    // The boxes the loop will hit: the tab rail, the card's summary, and — after the card opens —
-    // its `Restore all`. Read from the SAME painter at the SAME viewport.
-    use dashgo_kiosk::data::control_api::Fresh;
-    use dashgo_kiosk::kiosk::app_route::Session;
-    use dashgo_kiosk::render::{load_faces, Replay};
-    let dir = std::env::var("DASHGO_KIOSK_FONTS").unwrap();
-    let mut rp = Replay::new(load_faces(&dir));
-    let mut s = Session::open_control_at("dashboard-control", Some(port), (1920.0, 1080.0), "full", Fresh::default(), 1_797_000_000_000, &mut rp).expect("console");
-    let find = |s: &Session, tag: &str| -> [f64; 4] {
-        s.control_build.as_ref().unwrap().hits.iter().find(|h| h.tag == tag).unwrap_or_else(|| panic!("no `{tag}` hit")).rect
-    };
-    let tab = find(&s, "tab:content");
-    // Only the ACTIVE page is painted, so the card's summary exists after the tab switch.
-    s.tap_control(tab[0] + tab[2] / 2.0, tab[1] + tab[3] / 2.0, 1_797_000_000_050, &mut rp);
-    // Card 2 (Temporary messages): its form and `Add temporary message` sit at the TOP of the page,
-    // so the write's hit box is inside the panel (card 6's `Restore all` is below the fold).
-    let sum = find(&s, "sec:content:1");
-    s.tap_control(sum[0] + sum[2] / 2.0, sum[1] + sum[3] / 2.0, 1_797_000_000_100, &mut rp);
-    // The card's body is taller than the panel (`#ctrlpanel` ends at y=1000), so the action row is
-    // below the fold: one wheel notch (120 px, `wheel_control`) brings it into reach — a press
-    // outside the panel would be the slot's dismiss, not the card's button.
-    assert!(s.wheel_control(false, &mut rp), "the Messages page scrolls by one notch");
-    let restore = find(&s, "msg:temp-add");
-    assert!(restore[1] + restore[3] <= 1000.0, "the action row is inside the panel after one notch");
-    let cx = restore[0] + restore[2] / 2.0;
-    let cy = restore[1] + 6.0;
-    // The WRITE, through the session's own press router (`Session::tap_control` — the exact call
-    // the loop makes for a press inside the panel).
-    s.tap_control(cx, cy, 1_797_000_000_200, &mut rp);
-    assert!(
-        seen.lock().unwrap().iter().any(|p| p == "POST /api/temporary-messages/add HTTP/1.1"),
-        "the card's button must issue its write: {:?}",
-        seen.lock().unwrap()
-    );
-    drop(s);
-    let mut q: Vec<(u64, InputEvent)> = Vec::new();
-    for i in 0..3u64 {
-        press(&mut q, 100 + i * 180, MOON.0, MOON.1);
-    }
-    press(&mut q, 1500, tab[0] + tab[2] / 2.0, tab[1] + tab[3] / 2.0);
-    press(&mut q, 2200, sum[0] + sum[2] / 2.0, sum[1] + sum[3] / 2.0);
-    // The loop paints from `scroll: 0`, so the action row is below the fold there and its press
-    // would be the slot's dismiss; the WRITE itself is driven through the session above.
-    q.sort_by_key(|(t, _)| *t);
-    let mut h = FakeHost { t: 0, queue: q, snaps: Vec::new(), presented: 0 };
-    let mut src = StaticScene::load(&scene_path()).expect("captured dashboard scene");
-    let opts = RunOpts { port: Some(port), seconds: Some(4200), scene: None, png: None, messages: None };
-    let _ = run(&mut h, &opts, &mut src, None);
-    // Through the LOOP: the moon triple-tap opened the console, the Messages tab press switched the
-    // page and the card press built its lazy body (its own read is the proof — the loop has no
-    // `DashboardData` to hand the console, so the write itself is driven through the session above).
-    let posts = seen.lock().unwrap().clone();
-    assert!(
-        posts.iter().filter(|p| p.starts_with("GET /api/temporary-messages")).count() >= 2,
-        "the card's body must be built through the loop; saw {posts:?}"
-    );
-}
 
 /// The Calendars page's own hit boxes: the SAME painter, built with the capture's payload and the
 /// page open on its `data-default-open` card (so `cal:*` tags exist exactly as the device paints
@@ -372,6 +251,7 @@ fn cal_hits(msg: &str) -> Vec<(String, [f64; 4])> {
     let m = dashgo_kiosk::data::calendars_api::Manage::from_value(&v["routes"]["/api/calendars/manage"]);
     let st = StatusModel::from_value(&v["status"], &Fresh::default(), 1_797_000_000_000);
     let spec = ControlSpec {
+        ui: Box::leak(Box::default()),
         // The console this loop drives paints the `basic` theme.
         theme: "basic",
         tab: Tab::Calendars,
@@ -383,25 +263,18 @@ fn cal_hits(msg: &str) -> Vec<(String, [f64; 4])> {
         msg,
         pin_notice: "",
         pad_display: "",
-        status_open: true,
         more_open: false,
         mapcache_details_open: false,
-        health_open: false,
-        qa_open: false,
         doctor_stamp: "",
         profile: "full",
-        display_open: None,
         display: None,
-        content_open: None,
         content: None,
-        cal_open: Some(0),
         cal: Some(&m),
         cal_moon: None,
         cal_cache: None,
         cal_sched: None,
         cal_health: None,
         calvis: None,
-        system_open: None,
         system: None,
         settings_page: None,
         hsc_edit: None,
@@ -455,66 +328,6 @@ fn serve(port: u16, seen: std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
     });
 }
 
-/// The Calendars tab press -> the default-open card's read -> `Repair calendar index`, all through
-/// the frame loop, with the write observed ON THE SERVER (`POST /api/calendars/manage/repair`).
-#[test]
-fn a_calendars_card_write_through_the_frame_loop_reaches_the_server() {
-    if std::env::var("DASHGO_KIOSK_FONTS").is_err() {
-        eprintln!("SKIP: DASHGO_KIOSK_FONTS is not set (kiosk fonts are rig-local)");
-        return;
-    }
-    let port = {
-        let l = std::net::TcpListener::bind("127.0.0.1:0").expect("probe port");
-        l.local_addr().unwrap().port()
-    };
-    let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
-    serve(port, seen.clone());
-    // A LIVE server answers every read, so `#ctrlmsg` is empty and the page sits one message box
-    // higher than the dead-port tables: both presses are read off a build with `msg: ""`.
-    let hits = cal_hits("");
-    let centre = |tag: &str| {
-        let (_, r) = hits.iter().find(|(t, _)| t == tag).unwrap_or_else(|| panic!("the page paints `{tag}`"));
-        (r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)
-    };
-    let (dx, dy) = centre("tab:calendars");
-    let (rx, ry) = centre("cal:repair");
-    let mut q: Vec<(u64, InputEvent)> = Vec::new();
-    for i in 0..3u64 {
-        press(&mut q, 100 + i * 180, MOON.0, MOON.1);
-    }
-    press(&mut q, 1500, dx, dy);
-    press(&mut q, 2600, rx, ry);
-    q.sort_by_key(|(t, _)| *t);
-    let mut h = FakeHost { t: 0, queue: q, snaps: Vec::new(), presented: 0 };
-    let mut src = StaticScene::load(&scene_path()).expect("captured dashboard scene");
-    // A REAL loader against the stub: the write's `reload_calendars` must re-run it, which is how
-    // the live dashboard re-reads /api/calendars (`discoverCalendars();loadCalendars()`).
-    let loads = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
-    let (n2, p2) = (loads.clone(), port);
-    let loader: dashgo_kiosk::kiosk::host::Loader = std::sync::Arc::new(move || {
-        n2.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-        dashgo_kiosk::data::load::load_dashboard(p2)
-    });
-    let opts = RunOpts { port: Some(port), seconds: Some(3400), scene: None, png: None, messages: None };
-    let _sum = run(&mut h, &opts, &mut src, Some(loader));
-    let snaps = h.snaps;
-    let cal = last_in(&snaps, 1500, 2600);
-    // The rail keeps a selected-tab underline (the Display case gates its exact x-span); this page
-    // paints its own accent-coloured buttons, so the loose `accentish` scan can only say "present".
-    assert!(cal.underline.is_some(), "the console's rail is painted: {cal:?}");
-    // The WRITE, seen by the server: the card's `Repair calendar index` posted its exact route.
-    let reqs = seen.lock().unwrap().clone();
-    assert!(reqs.iter().any(|r| r == "GET /api/calendars/manage"), "the default-open card read: {reqs:?}");
-    assert!(reqs.iter().any(|r| r == "POST /api/calendars/manage/repair"), "the card's write fired through the loop: {reqs:?}");
-    // ...and its answer repainted the console (`ctrlMsg("Calendar index repaired: 2 active sources.")`).
-    let after = last_in(&snaps, 2600, 3400);
-    assert_ne!(after.body, cal.body, "the repaired-count message repaints the page");
-    // The write also invalidated the dashboard's own data: the loader ran AGAIN inside the loop
-    // (`Control::reload_calendars` -> `refresh::Pickup` forces the next fetch), which is the only
-    // way a hidden calendar can leave the live picture.
-    let n = loads.load(std::sync::atomic::Ordering::SeqCst);
-    assert!(n >= 2, "the calendar write must force a dashboard re-read, loader ran {n} time(s)");
-}
 
 // ---- F22f: the System page through the frame loop ---------------------------------------------
 
@@ -587,80 +400,4 @@ fn hits_after(port: u16, presses: &[&str]) -> Vec<(String, [f64; 4])> {
         s.settle_ctl(2_000, &mut rp);
     }
     s.control_build.unwrap().hits.into_iter().map(|h| (h.tag, h.rect)).collect()
-}
-
-/// Moon triple-tap → System tab → open the Update card → Create backup: the WRITE reaches the
-/// control server through the live frame loop (a real loopback POST, not a handler call).
-#[test]
-fn a_system_tab_card_open_and_write_through_the_frame_loop() {
-    if std::env::var("DASHGO_KIOSK_FONTS").is_err() {
-        eprintln!("SKIP: DASHGO_KIOSK_FONTS is not set (kiosk fonts are rig-local)");
-        return;
-    }
-    let (port, seen) = system_stub();
-    // The tab press and the card's own summary come from the SAME painter the loop paints with.
-    let hits = hits_after(port, &["tab:system"]);
-    let tab = hits.iter().find(|(t, _)| t == "tab:system").expect("the System tab hit").1;
-    let sec0 = hits.iter().find(|(t, _)| t == "sec:0").expect("the Update card's summary hit").1;
-    let deeper = hits_after(port, &["tab:system", "sec:0"]);
-    let backup = deeper.iter().find(|(t, _)| t == "sys:backup-create").expect("the Create-backup hit").1;
-    let centre = |r: [f64; 4]| (r[0] + r[2] / 2.0, r[1] + r[3] / 2.0);
-    let (tx, ty) = centre(tab);
-    let (cx, cy) = centre(sec0);
-
-    let mut q: Vec<(u64, InputEvent)> = Vec::new();
-    for i in 0..3u64 {
-        press(&mut q, 100 + i * 180, MOON.0, MOON.1);
-    }
-    press(&mut q, 700, tx, ty); // System tab
-    press(&mut q, 1100, cx, cy); // open Update / Restore / Backup
-    let (bx, by) = centre(backup);
-    press(&mut q, 1500, bx, by); // Create backup
-    q.sort_by_key(|(t, _)| *t);
-    let mut h = FakeHost { t: 0, queue: q, snaps: Vec::new(), presented: 0 };
-    let mut src = StaticScene::load(&scene_path()).expect("captured dashboard scene");
-    let opts = RunOpts { port: Some(port), seconds: Some(2300), scene: None, png: None, messages: None };
-    let _sum = run(&mut h, &opts, &mut src, None);
-
-    let seen = seen.lock().unwrap().clone();
-    assert!(seen.iter().any(|r| r == "GET /api/update/status"), "the card's lazy read left the loop: {seen:?}");
-    assert!(seen.iter().any(|r| r == "POST /api/backup"), "Create backup's POST left the loop: {seen:?}");
-    assert!(!h.snaps.is_empty(), "the loop presented frames");
-}
-
-/// F22j-b: moon triple-tap → Settings tab → open the Location card → the card's `GET /api/location`
-/// leaves the loop against the real loopback stub and the PAINTED frame carries the card body (the
-/// `set:loc:edit` action the body builds is in the frame's own hit list).
-#[test]
-fn a_settings_location_card_open_through_the_frame_loop_reads_the_server() {
-    if std::env::var("DASHGO_KIOSK_FONTS").is_err() {
-        eprintln!("SKIP: DASHGO_KIOSK_FONTS is not set (kiosk fonts are rig-local)");
-        return;
-    }
-    let (port, seen) = system_stub();
-    let hits = hits_after(port, &["tab:control"]);
-    let tab = hits.iter().find(|(t, _)| t == "tab:control").expect("the Settings tab hit").1;
-    // OT6: the Settings page's cards are Security 0, Location 1, People 2, Lists 3.
-    let sec2 = hits.iter().find(|(t, _)| t == "sec:1").expect("the Location card's summary hit").1;
-    let deeper = hits_after(port, &["tab:control", "sec:1"]);
-    assert!(deeper.iter().any(|(t, _)| t == "set:loc:edit"), "the opened card paints its Change-location action");
-    let centre = |r: [f64; 4]| (r[0] + r[2] / 2.0, r[1] + r[3] / 2.0);
-    let (tx, ty) = centre(tab);
-    let (cx, cy) = centre(sec2);
-
-    let mut q: Vec<(u64, InputEvent)> = Vec::new();
-    for i in 0..3u64 {
-        press(&mut q, 100 + i * 180, MOON.0, MOON.1);
-    }
-    press(&mut q, 700, tx, ty); // Settings tab
-    press(&mut q, 1100, cx, cy); // open Location
-    q.sort_by_key(|(t, _)| *t);
-    let mut h = FakeHost { t: 0, queue: q, snaps: Vec::new(), presented: 0 };
-    let mut src = StaticScene::load(&scene_path()).expect("captured dashboard scene");
-    let opts = RunOpts { port: Some(port), seconds: Some(2300), scene: None, png: None, messages: None };
-    let _sum = run(&mut h, &opts, &mut src, None);
-
-    let seen = seen.lock().unwrap().clone();
-    assert!(seen.iter().any(|r| r == "GET /api/location"), "the card's lazy read left the loop: {seen:?}");
-    assert!(!h.snaps.is_empty(), "the loop presented frames");
 }

@@ -48,15 +48,9 @@ use crate::kiosk::apps::control::Tab;
 use crate::render::Replay;
 
 use super::keys::seg;
-use super::{Builder, Rect};
+use super::Builder;
 
 pub use super::control_painter::*;
-
-#[cfg(test)] mod control_dry_tests; // FX26g: the dry probe's item/run-count witness
-
-/// FX96 item 13 — the tab rail's button height: `--ctrl-tap-min` (48), the page's own control
-/// height, replacing the 52 the console launched with.
-const RAIL_BTN: f64 = 48.0;
 
 
 /// What the console paints for one frame.
@@ -73,27 +67,17 @@ pub struct ControlSpec<'a> {
     pub pin_notice: &'a str,
     /// `#ctrlpin .dots`' digits (`"—"` at zero).
     pub pad_display: &'a str,
-    /// The Overview's Device-status card (`data-default-open`; the page is `data-accordion`).
-    pub status_open: bool,
     pub more_open: bool,
     /// FX108: the Display page's `Cache details` disclosure (`details.mapcachedetails`).
     pub mapcache_details_open: bool,
-    pub health_open: bool,
-    pub qa_open: bool,
     /// The health card's right-aligned stamp, pre-formatted (`fmtDateTime(checkedAt*1000)`).
     pub doctor_stamp: &'a str,
     /// `body.ctrl-lite`'s tier (`control-lifecycle.js:43`) — also changes the card fill
     /// (`body.ctrl-lite #ctrl .ctrlsec{background:var(--ctrl-fill-quiet)}`, `lite-performance.css:44-49`).
     pub profile: &'a str,
-    /// The Display page's open card (`data-accordion`: at most one `details[open]` at a time).
-    pub display_open: Option<usize>,
     /// The three Display cards' models; `None` = a card that never opened (no body).
     pub display: Option<&'a super::control_display::DisplayModel<'a>>,
-    /// F22i: the Messages page's open card (`data-accordion`) and its per-card payloads/editor.
-    pub content_open: Option<usize>,
     pub content: Option<&'a super::control_content::ContentModel<'a>>,
-    /// The Calendars page's open card (`data-accordion`; `cals` is `data-default-open`).
-    pub cal_open: Option<usize>,
     /// `GET /api/calendars/manage` — `None` keeps section 1's body empty, exactly what the lazy
     /// loader paints before a card's first toggle.
     pub cal: Option<&'a crate::data::calendars_api::Manage>,
@@ -124,8 +108,6 @@ pub struct ControlSpec<'a> {
     /// `ctrlMutedAlertLabel`'s `Muted until <time>` title, pre-formatted by the caller (it needs the
     /// zone); empty = not muted.
     pub muted_label: &'a str,
-    /// The System page's open card (`#ctrlpage-system` is `data-accordion`).
-    pub system_open: Option<usize>,
     /// The System page's four lazy models + the output consoles (`None` = a card that never opened).
     pub system: Option<&'a super::control_system::SystemView<'a>>,
     /// The inline time editor's open field (`"displaySleepOff"`/`"displaySleepOn"`), `None` = shut.
@@ -135,6 +117,7 @@ pub struct ControlSpec<'a> {
     /// F22j: the Settings page's five lazy models + its open/confirm state (one field, so a union
     /// merge with the parallel Calendars/Messages pages stays cheap).
     pub settings_page: Option<&'a super::control_set::SettingsView<'a>>,
+    pub ui: &'a crate::kiosk::apps::control_ui::Ui,
 }
 
 pub(crate) use super::control_style::{font, fr_tracks, lh_explicit, lh_normal, style};
@@ -220,151 +203,20 @@ pub fn build(spec: &ControlSpec, vp: (f64, f64), _profile: &str, rp: &mut Replay
         return ControlBuild { items: p.b.into_items(), panel, close: None, page: panel, content_h: 0.0, hits, keys, cards, runs, page_hits: p.page_hits, thumb: None };
     }
 
-    let head_key = format!("{panel_key}>{}", seg("div", &["ctrlhead"], None, 0));
-    let copy_key = format!("{head_key}>{}", seg("div", &[], None, 0));
-    let mut y = panel[1] + 1.0 + pad_t;
-
-    // h2: 24px/700, margin 0 0 6px. Its line box is `floor(24 * 1.1)` = 26 px (the gate measures
-    // the head block against the capture: 26 + 6 + 3 + 18 = 53, so the tab rail lands at y=180).
-    let h2_lh = lh_explicit(24.0, 1.1);
-    let h2_gh = lh_normal(p.rp, "Libre Franklin", 700, 24.0, 0.0);
-    let h2_key = format!("{copy_key}>{}", seg("h2", &[], None, 0));
-    let h2_st = style("transparent", "", 0.0, &shell.line, 0.0, "", &shell.fg, font("Libre Franklin", 24.0, "700", 0.0));
-    p.run([cx, y, cw - 48.0 - 18.0, h2_gh], "Dashboard Control", &h2_st, &format!("{h2_key}~t0"));
-    // .ctrlsubtitle: 14px/1.35, margin-top 3px.
-    let sub_lh = lh_explicit(14.0, 1.35);
-    let sub_key = format!("{copy_key}>{}", seg("div", &["ctrlsubtitle"], None, 0));
-    // `.ctrlsubtitle{color:var(--dimmer)}` (`control-status-maintenance.css:3`) is beaten by
-    // `#ctrl .ctrlsubtitle{color:var(--dim)}` (`theme-weather.css:18-23`), and the readability themes
-    // mix it toward `--bg` (`theme-weather.css:101-111`) — the console's own header rule.
-    let sub_st = style("transparent", "", 0.0, &shell.line, 0.0, "", &shell.subtitle, font("Libre Franklin", 14.0, "400", 0.0));
-    p.run([cx, y + h2_lh + 6.0 + 3.0, cw - 48.0 - 18.0, sub_lh], "Maintenance, display, calendar, and message tools for this kiosk.", &sub_st, &format!("{sub_key}~t0"));
-    let head_h = h2_lh + 6.0 + 3.0 + sub_lh;
-    // `#ctrlclose`: 48x52 pill, `align-self:flex-start`.
-    let c = [panel[0] + panel[2] - 1.0 - pad_x - 48.0, y, 48.0, 52.0];
-    let close_key = format!("{head_key}>{}", seg("button", &[], Some("ctrlclose"), 0));
-    let cst = style(CLOSE_BG, "", 1.0, &shell.line_soft, 999.0, "", &shell.dim, font("Libre Franklin", 24.0, "400", 0.0));
-    p.boxy(c, &cst, &close_key);
-    // `#ctrlclose` declares NO family (`control-overlay.css:17-24`), so the glyph resolves down
-    // `body{font-family:var(--sans)}` (`base.css:106-109`): `'Libre Franklin','Libre Franklin
-    // Fallback',…` (`base.css:45`). The 1.5.26 reference paints U+00D7 from that fallback — its run
-    // is 20.11 px wide and its ink 13.5 x 13.6 at 24 px, DejaVu Sans's `multiply`, not Libre
-    // Franklin's 12.96 px / 9.8 x 9.8 small cross. The capture witness therefore carries the FALLBACK
-    // face, and the close `x` is that face at the same 24 px.
-    let cst_x = style(CLOSE_BG, "", 1.0, &shell.line_soft, 999.0, "", &shell.dim, font("DejaVu Sans", 24.0, "400", 0.0));
-    let x_lh = lh_normal(p.rp, "DejaVu Sans", 400, 24.0, 0.0);
-    p.centred(c[0] + 1.0, c[2] - 2.0, c[1] + (c[3] - x_lh) / 2.0, "\u{00d7}", &cst_x, &format!("{close_key}~t0"), x_lh);
-    p.hit(c, "close");
-    let head_block = head_h.max(52.0);
-    y += head_block + 10.0; // `.ctrlhead{margin:0 0 10px}`
-
-    // `#ctrlmsg` — only a non-empty message has a box (`:empty` collapses to nothing).
-    if !spec.msg.is_empty() {
-        let lh = lh_explicit(15.0, 1.2).max(lh_normal(p.rp, "Libre Franklin", 400, 15.0, 0.0));
-        let box_h = lh + 16.0 + 2.0;
-        let mk = format!("{panel_key}>{}", seg("div", &[], Some("ctrlmsg"), 1));
-        let mst = style(MSG_BG, "", 1.0, "rgba(0, 0, 0, 0)", 10.0, "", &shell.dim, font("Libre Franklin", 15.0, "400", 0.0));
-        let top = y + 10.0;
-        p.boxy([cx, top, cw, box_h], &mst, &mk);
-        p.run([cx + 11.0, top + 1.0 + 8.0, cw - 22.0, lh], spec.msg, &mst, &format!("{mk}~t0"));
-        y = top + box_h + 4.0;
-    }
-
-    // `#ctrlmain` — the flex column that owns the tab rail and the page (no painted surface).
-    let main_key = format!("{panel_key}>{}", seg("div", &[], Some("ctrlmain"), 4));
-    let main = [cx, y, cw, (inner_bottom - y).max(0.0)];
-
-    // tab rail: 6 tracks, gap 8, padding 8, `margin:12px 0 8px`.
-    //
-    // FX96 item 13: the rail's buttons are `--ctrl-tap-min`-plus (48), the same height as the page's
-    // own `.ctrlrow.compact` buttons, instead of the 52 the console launched with. The active tab's
-    // 126x2 accent UNDERLINE is gone too: the `--ctrl-accent-bg` fill already marks the selection,
-    // so the rail no longer paints two "you are here" signals. Labels stay sentence case ("Overview",
-    // "Messages") — that is the console's word case for every button (item 9 reserves UPPERCASE for
-    // card/group headings), so the rail reads as navigation, not as a seventh heading.
-    let cols = if vw <= 760.0 { 2 } else if vw <= 1100.0 { 3 } else { 6 };
-    let rows = Tab::ALL.len().div_ceil(cols);
-    let rail_h = 8.0 + RAIL_BTN * rows as f64 + 8.0 * (rows - 1) as f64 + 8.0 + 2.0;
-    let rail_y = main[1] + 12.0;
-    let rail_key = format!("{main_key}>{}", seg("div", &["ctrltabs"], None, 0));
-    p.boxy([cx, rail_y, cw, rail_h], &style(&shell.fill, "", 1.0, &shell.line_soft, 14.0, "", &shell.fg, font("Libre Franklin", 15.0, "800", 0.01 * 15.0)), &rail_key);
-    let inner_w = cw - 2.0 - 16.0;
-    let tracks = fr_tracks(inner_w - 8.0 * (cols - 1) as f64, cols);
-    for (i, tab) in Tab::ALL.iter().enumerate() {
-        let (r, ci) = (i / cols, i % cols);
-        let tx = cx + 1.0 + 8.0 + tracks[..ci].iter().sum::<f64>() + 8.0 * ci as f64;
-        let ty = rail_y + 1.0 + 8.0 + r as f64 * (RAIL_BTN + 8.0);
-        let btn = [tx, ty, tracks[ci], RAIL_BTN];
-        // The selected button carries `cbtn on`, so its class list (and key) is the state's own.
-        let classes: &[&str] = if *tab == spec.tab { &["cbtn", "on"] } else { &["cbtn"] };
-        let key = format!("{rail_key}>{}", seg("button", classes, None, i));
-        // `#ctrl .cbtn{background:var(--ctrl-fill);border-color:var(--ctrl-line-soft)}`
-        // (`theme-weather.css:41-46`); the selected one wins with `--ctrl-accent-bg` /
-        // `--ctrl-accent-border` (`consistency.css:9-19`, `#ctrl #ctrlmain [data-ctrlpage].on`).
-        let (bg, bc) = if *tab == spec.tab { (&shell.accent_bg, &shell.accent_border) } else { (&shell.fill, &shell.line_soft) };
-        let st = style(bg, "", 1.0, bc, 10.0, "", &shell.fg, font("Libre Franklin", 15.0, "800", 0.01 * 15.0));
-        p.boxy(btn, &st, &key);
-        // FX96 item 13: no `::after` underline — `--ctrl-accent-bg` is the only active-tab signal.
-        let lh = lh_normal(p.rp, "Libre Franklin", 800, 15.0, 0.01 * 15.0);
-        p.centred(btn[0] + 12.0, btn[2] - 24.0, btn[1] + (RAIL_BTN - lh) / 2.0, tab.label(), &st, &format!("{key}~t0"), lh);
-        p.hit(btn, &format!("tab:{}", tab.slug()));
-    }
-
-    // the page: `padding-left:calc(4px + 10px); padding-right:4px`.
-    let page_y = rail_y + rail_h + 8.0;
-    let page_h = (inner_bottom - page_y).max(0.0);
-    let wide = (cw - 18.0).max(0.0);
-    let mut page = [cx + 14.0, page_y, wide, page_h];
-    // MEASURE the page at the gutter-FREE width, then decide the scrollbar. WebKit only takes the
-    // 10 px `::-webkit-scrollbar` (`layout.css:82`) off the content box when the page actually
-    // overflows: `scrollbar-gutter:stable` (`:66`) is not honoured by 2.52.6 — the captured page is
-    // 1422 wide on a short page and 1412 on a scrolling one, which is exactly why the inner
-    // `min(100%,1190px)` rail sits at x=370 (`controlhealth`) vs x=365 (`control`).
-    let was_dry = p.dry;
-    p.dry = true;
-    let mut cursor = page[1] + 12.0 - spec.scroll;
-    page_content(&mut p, spec, page, &mut cursor, &root);
-    p.dry = was_dry;
-    if (cursor - page[1]) + spec.scroll > page[3] {
-        page[2] = (wide - 10.0).max(0.0);
-    }
-    // FX26t: the PORT, not a content clip — the console's scroll shift moves everything pushed
-    // inside it and leaves this edge where it is (`scene_build::pageclip`).
-    p.b.push_clip_port(page);
-    // Hit rects inside the page are clipped to its scroll port (`layout.css:62-78`), so a card
-    // header scrolled under the tab rail cannot swallow a tab press (`control_painter::Painter::hit`).
-    p.clip = Some(page);
-    // FX26t: the scroll the page body is laid out at — every page item banks its CONTENT-space y
-    // (`Item::cy`) from it, which is what makes an in-place shift land on a rebuild's exact f32.
-    p.b.set_scroll(spec.scroll);
-    let mut cursor = page[1] + 12.0 - spec.scroll;
-    page_content(&mut p, spec, page, &mut cursor, &root);
-    p.clip = None;
+    let frame = super::cx::shell::paint(&mut p, spec, panel, &panel_key);
     p.b.pop_clip();
-    p.b.pop_clip();
-    // F22k: the Quick-visibility popup paints OVER the console (`#scrim` z=110), after both clips pop.
     if let Some(v) = spec.calvis { super::control_calconfirm::paint(&mut p, v, vw, vh); }
     // FX66-2: the People inbox-PIN keypad is a `position:fixed;inset:0` overlay too (`z-index:10050`).
     if let Some(view) = spec.settings_page.and_then(|s| s.pin_form).and_then(|f| f.keypad_view()) {
         super::control_set_person::keypad(&mut p, &view, vw, vh);
     }
     // `scrollHeight` of the page: its content bottom measured from the page's own top.
-    let content_h = (cursor - page[1]) + spec.scroll;
-    // FX96 item 7: paint the `::-webkit-scrollbar` thumb in the gutter the overflow reserved.
-    let page_key = super::control_overview::page_root(&root, spec.tab.slug());
-    super::control_scrollthumb::paint(&mut p, page, content_h, spec.scroll, &format!("{page_key}::-webkit-scrollbar-thumb"));
+    let (page, content_h) = (frame.page, frame.content_h);
+    super::control_scrollthumb::paint(&mut p, page, content_h, spec.scroll, &format!("{panel_key}>cx-page::-webkit-scrollbar-thumb"));
     let thumb = super::control_scrollthumb::geom(page, content_h);
     let keys = p.keys;
     let hits = p.hits;
     let cards = p.cards;
     let runs = p.runs;
-    ControlBuild { items: p.b.into_items(), panel, close: Some(c), page, content_h, hits, keys, cards, runs, page_hits: p.page_hits, thumb }
-}
-
-/// One page's body — the same call in the measuring pass and the painting pass.
-fn page_content(p: &mut Painter, spec: &ControlSpec, page: Rect, cursor: &mut f64, root: &str) {
-    // ONE dispatch: the page table owns which painter runs (placeholders included), so a new page
-    // registers in `kiosk/apps/control_pages/mod.rs` and never edits this file.
-    let f = crate::kiosk::apps::control_pages::page_for(spec.tab).paint;
-    f(p, spec, page, cursor, root);
+    ControlBuild { items: p.b.into_items(), panel, close: Some(frame.close), page, content_h, hits, keys, cards, runs, page_hits: p.page_hits, thumb }
 }

@@ -155,9 +155,6 @@ impl ContentState {
                 self.cards[sec].err = None;
                 // The temporary card's form is part of the card itself (it is not an editor that a
                 // button opens: `renderCtrlTempMessages` always paints it, `:11-27`).
-                if sec == 1 && self.form.as_ref().is_none_or(|f| f.sec != 1) {
-                    self.form = Some(Form::build(1, &Value::Null, c.now_ms));
-                }
             }
             Err(AuthError::Locked) => c.relock(),
             Err(e) => {
@@ -205,34 +202,10 @@ impl ContentState {
         self.load(c, sec);
         msg.to_string()
     }
-
-    /// Confirm-armed press (`dashConfirmTap(del,{duration:3000,...})`): the first press arms, a
-    /// second press of the SAME tag within 3 s fires.
-    pub(super) fn armed_ok(&mut self, tag: &str, now_ms: i64) -> bool {
-        match self.armed.take() {
-            Some((t, at)) if t == tag && now_ms - at <= 3000 => true,
-            Some(_) => false,
-            None => {
-                self.armed = Some((tag.to_string(), now_ms));
-                false
-            }
-        }
-    }
 }
 
 /// One press on the Messages page (`sec:content:*`, `msg:*`, `osk:*`).
 pub fn tap(c: &mut Control, tag: &str, now_ms: i64) -> Option<Done> {
-    if let Some(rest) = tag.strip_prefix("sec:content:") {
-        let idx = rest.parse::<usize>().unwrap_or(usize::MAX);
-        let open = c.content_open != Some(idx);
-        c.content_open = if open { Some(idx) } else { None };
-        if open {
-            let mut st = c.content.take().unwrap_or_default();
-            st.load(c, idx);
-            c.content = Some(st);
-        }
-        return Some(Done::rebuild());
-    }
     if !tag.starts_with("msg:") && !tag.starts_with("osk:") {
         return None;
     }
@@ -287,9 +260,6 @@ fn act(c: &mut Control, st: &mut ContentState, tag: &str, now_ms: i64) -> Option
         }
         "del" => {
             let id = num(rest)?;
-            if !st.armed_ok(tag, now_ms) {
-                return Some(Done::rebuild());
-            }
             Some(delete(c, st, 0, "/api/compliments/delete", id, "Message removed."))
         }
         // ---- temporary (1) ----
@@ -357,9 +327,6 @@ fn act(c: &mut Control, st: &mut ContentState, tag: &str, now_ms: i64) -> Option
         }
         "bday-del" => {
             let id = num(rest)?;
-            if !st.armed_ok(tag, now_ms) {
-                return Some(Done::rebuild());
-            }
             Some(delete(c, st, 3, "/api/birthdays/delete", id, "Birthday removed."))
         }
         "celeb-add" => {
@@ -375,9 +342,6 @@ fn act(c: &mut Control, st: &mut ContentState, tag: &str, now_ms: i64) -> Option
         "celeb-save" => Some(super::control_content_write::celeb_save(c, st)),
         "celeb-del" => {
             let id = num(rest)?;
-            if !st.armed_ok(tag, now_ms) {
-                return Some(Done::rebuild());
-            }
             Some(delete(c, st, 4, "/api/celebrations/delete", id, "Celebration removed."))
         }
         // ---- default messages (5) ----

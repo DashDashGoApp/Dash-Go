@@ -74,13 +74,14 @@ fn control_page(tab: Tab, open: Option<usize>, rp: &mut Replay) {
     cs.cards = cards;
     let cm = cs.model();
     let spec = ControlSpec {
+        ui: Box::leak(Box::default()),
         theme: "basic", tab, locked: false, status: Some(&status), doctor: Some(&doctor), msg: "", pin_notice: "",
-        pad_display: "", status_open: open == Some(0), more_open: false, mapcache_details_open: false, health_open: open == Some(1), qa_open: open == Some(2),
-        doctor_stamp: "2h ago", profile: "full", display_open: open.filter(|_| tab == Tab::Display), display: None,
-        content_open: open.filter(|_| tab == Tab::Content), content: (tab == Tab::Content).then_some(&cm),
-        cal_open: open.filter(|_| tab == Tab::Calendars), cal: (tab == Tab::Calendars).then_some(&manage),
+        pad_display: "", more_open: false, mapcache_details_open: false,
+        doctor_stamp: "2h ago", profile: "full", display: None,
+        content: (tab == Tab::Content).then_some(&cm),
+        cal: (tab == Tab::Calendars).then_some(&manage),
         cal_moon: None, cal_cache: None, cal_sched: None, cal_health: None, calvis: None,
-        system_open: open.filter(|_| tab == Tab::System), system: None, settings_page: None, hsc_edit: None,
+        system: None, settings_page: None, hsc_edit: None,
         scroll: 0.0, now_ms: NOW, vp: (1920.0, 1080.0), weather: None, maps: None, settings: Some(&settings),
         muted_label: "", time_edit: None, time_value: "",
     };

@@ -7,9 +7,10 @@
 //!    `.lists-app.compose-open .lists-toolbar{display:none}` hides only the toolbar — every other
 //!    section stays painted below the card;
 //! 2. `renderTasks` returns early for the grocery MANAGER view, which owns the whole body;
-//! 3. `.lists-toolbar` (`Add <list> Item`, `Show completed`, `Sync now` when linked, and grocery's
-//!    `Clear completed (n)`); `.lists-add` takes the `minmax(220px,1fr)` track and the rest are
-//!    `auto` tracks, so a third button narrows the add button by its own width + one gap;
+//! 3. `.lists-toolbar` (`Add <list> Item`, `Show completed`, and grocery's `Clear completed (n)` —
+//!    2.0.1 retired Microsoft To Do, so there is no `Sync now`); `.lists-add` takes the
+//!    `minmax(220px,1fr)` track and the rest are `auto` tracks, so a third button narrows the add
+//!    button by its own width + one gap;
 //! 4. grocery's Quick add section, then `renderFilters`' people row — for BOTH slots
 //!    (`lists-core.js:254-256`);
 //! 5. the responsibility-filtered, completion-filtered rows, or `.lists-empty`.

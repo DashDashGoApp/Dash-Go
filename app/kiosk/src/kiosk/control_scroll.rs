@@ -47,7 +47,6 @@ use crate::scene_build::reanchor;
 use crate::scene_build::Rect;
 
 use super::app_route::Session;
-use super::apps::control::Tab;
 
 // FX26f: how many console builds THIS THREAD has run (`rebuild_control_once`).
 //
@@ -88,7 +87,6 @@ impl Session {
         // FX63-2: a wheel over the page is the second input 1.5.26's `scrollRootState` counts
         // (`settings-scroll-lifecycle.js:16`) — recorded even when the offset is already clamped,
         // because the listener fires before the scroller does.
-        c.input_epoch += 1;
         let next = (c.scroll + if up { -120.0 } else { 120.0 }).clamp(0.0, max);
         if (next - c.scroll).abs() < 0.01 {
             return false;
@@ -100,54 +98,7 @@ impl Session {
         true
     }
 
-    /// FX63-2 — a pointer press ON THE PAGE bumps `scrollRootState(page,"control-page").inputEpoch`
-    /// (`settings-scroll-lifecycle.js:12-18`: `pointerdown`/`touchstart`, passive). 1.5.26 reads the
-    /// count inside `focusCtrlSection`'s `ctrlAfterPaint` callback (`control-navigation.js:115,118`)
-    /// and RETURNS without scrolling when it moved — "user began scrolling; never fight it". The
-    /// press that opens a card is counted BEFORE the toggle reads it, so a card's own tap never
-    /// cancels its own focus scroll; a press or notch AFTER it does.
-    pub(crate) fn mark_page_input(&mut self, x: f64, y: f64) {
-        let Some(cb) = self.control_build.as_ref() else { return };
-        let p = cb.page;
-        if x < p[0] || x >= p[0] + p[2] || y < p[1] || y >= p[1] + p[3] {
-            return;
-        }
-        if let Some(c) = self.control.as_mut() {
-            c.input_epoch += 1;
-        }
-    }
 
-    /// FX63-1 — the open card whose body is still owed to a read in flight, with the frame it had
-    /// BEFORE the answer's rebuild: what `focus_opened_card` must be re-run on once the body is on
-    /// screen (the adopt's own rebuild is the deferred step, `control_route_lane`).
-    ///
-    /// FX63-2: `None` when the page's input epoch moved since the toggle (`focusCtrlSection`'s
-    /// `:118` guard) — the household has pressed or scrolled since, so the body landing must not
-    /// yank the page away from them.
-    pub(crate) fn owed_card(&self) -> Option<(String, [f64; 4])> {
-        let c = self.control.as_ref()?;
-        if c.input_epoch != c.focus_epoch {
-            return None;
-        }
-        let tag = match c.tab {
-            Tab::Settings => {
-                let st = c.settingspage.as_ref()?;
-                let idx = st.open.filter(|i| st.is_owed(*i))?;
-                format!("sec:{idx}")
-            }
-            // FX63-1: the Display page's cards carry the page prefix in their tag
-            // (`scene_build/control_display.rs` passes `display:{i}` to `control_overview::section`).
-            Tab::Display => {
-                let st = c.display.as_ref()?;
-                let idx = c.display_open.filter(|i| st.is_owed(*i))?;
-                format!("sec:display:{idx}")
-            }
-            _ => return None,
-        };
-        let cb = self.control_build.as_ref()?;
-        let r = *cb.cards.iter().find(|(t, _)| *t == tag).map(|(_, r)| r)?;
-        Some((tag, r))
-    }
 
     /// FX26r — a BUILD's post-clamp as a re-place: `#ctrlmain .ctrlpage.show`'s `scrollTop` cannot
     /// exceed `scrollHeight - clientHeight` (`layout.css:62-78`), and WebKit clamps it on the SAME
@@ -171,7 +122,6 @@ impl Session {
         let Some(c) = self.control.as_mut() else { return };
         // FX25: remember the height this page just built to, so a later switch clamps the carried
         // offset BEFORE its build instead of paying a second one here.
-        c.page_max[c.tab.idx()] = Some(max);
         let old = c.scroll;
         if old <= max + 0.01 {
             return;

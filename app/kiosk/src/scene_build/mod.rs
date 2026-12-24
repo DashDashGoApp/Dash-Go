@@ -35,9 +35,10 @@ pub mod family_inbox;
 pub mod chalk;
 pub mod chalk_layout;
 // F22a: the Dashboard Control console (shell + Overview cards + PIN gate) as one painter.
+pub(crate) mod cx;
 pub mod control;
 // FX83: the console's OPEN page offset (WebKit scroll anchoring) as one pure rule.
-pub mod control_anchor;
+
 pub mod control_scrollthumb;
 // FX96: the console's dimmer-AA rule and its type ladder, readable by the item tests
 // (`tests/control_cleanup_fx96.rs`) — the same values the builders paint with.
@@ -46,33 +47,24 @@ pub use control_style::{TYPE_GLYPH, TYPE_OTHER, TYPE_SCALE};
 // FX83: the console's `@media` grid tiers (`layout.css:264-281`) as one place.
 pub mod control_tier;
 pub mod control_content;
-pub(crate) mod control_content_builtins;
-pub(crate) mod control_content_dates;
-pub(crate) mod control_content_feed;
-pub(crate) mod control_content_field; pub(crate) mod control_content_list; pub(crate) mod control_content_opt; pub(crate) mod control_content_osk; pub(crate) mod control_content_ui;
 pub mod control_display;
 // F22g: the Calendars page (Manage calendars + its Calendar Manager groups) and its
 // progress/layout/schedule cards (module declarations packed for size_guard).
-pub mod control_calmanager; pub mod control_calparts; pub mod control_calprivate; pub mod control_calendars;
+pub mod control_calparts;
 // F22k: the Quick-visibility `#pop.calendarconfirm` popup over the Calendars page.
 pub(crate) mod control_calconfirm;
-pub mod control_calcards; pub mod control_callayout; pub mod control_calsched; pub mod control_calhealth; pub mod control_hscedit;
-mod control_disp_maps; mod control_disp_screen; mod control_disp_theme; pub(crate) mod control_disp_thememeta;
+pub mod control_hscedit;
+pub(crate) mod control_disp_thememeta;
 pub mod control_disp_type;
-mod control_disp_ui; mod control_disp_util; mod control_disp_visual; mod control_disp_weather;
-// FX63-1: the Display card's PRE-ANSWER body (the loading state cards cards 3-4 paint before their read answers).
-mod control_disp_pending;
-mod control_health;
+mod control_disp_visual;
 mod control_style;
 pub(crate) mod control_hits; mod control_painter; mod control_shell_tokens;
 mod pageclip; pub(crate) mod reanchor; // FX26t: the page's content clip + `push_text`'s re-anchor, for the shift
-pub(crate) mod control_sys_console; pub(crate) mod control_sys_diag; pub(crate) mod control_sys_misc;
-pub(crate) mod control_sys_pkg; pub(crate) mod control_sys_ui; pub(crate) mod control_sys_update;
+pub(crate) mod control_sys_update;
 pub mod control_system;
 // F22j: the Settings page (`#ctrlpage-control`).
-pub mod control_set; mod control_set_loc; mod control_set_people; mod control_set_person; mod control_set_notify;
-mod control_set_sec; mod control_set_todo; mod control_set_todo_grid; mod control_set_ui;
-mod control_set_pending;
+pub mod control_set; mod control_set_person;
+mod control_set_ui;
 pub(crate) mod control_overview; mod control_pin;
 pub(crate) mod control_wrap; #[cfg(test)] mod control_wrap_tests; // FX16: the console's text wrap + its pin
 #[cfg(test)] mod fx47_tests; // FX47: one measure per run + the metrics-down path's equivalence.

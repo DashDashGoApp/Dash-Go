@@ -117,22 +117,6 @@ pub(crate) const THEME_GROUP_ORDER: [&str; 11] = [
     "Practical", "Seasons", "Seasonal", "Holidays & Observances",
 ];
 
-/// `THEME_GROUP_COLUMNS` (`:107-109`) + `themeGroupColumns` (`:110-114`): a group's natural
-/// card count is capped per group, and `Holidays & Observances` uses its full count up to 6.
-pub(crate) fn group_columns(group: &str, count: usize) -> usize {
-    let total = count.max(1);
-    if group == "Holidays & Observances" {
-        return if total <= 6 { total } else { 4 };
-    }
-    let cap = match group {
-        "Core" => 4,
-        "Readability" | "Color" | "Nature & Elements" | "Aesthetic" | "Holidays & Observances" => 6,
-        "Fun" | "Materials" | "Practical" | "Seasons" | "Seasonal" => 4,
-        _ => 4,
-    };
-    total.min(cap)
-}
-
 /// `themeInfo(name)` (`:122-126`): the label/group with the `Other` fallback (a name missing from
 /// `THEME_META` is title-cased with `[-_]` turned into spaces and grouped under `Other`).
 pub(crate) fn theme_info(name: &str) -> (String, String) {

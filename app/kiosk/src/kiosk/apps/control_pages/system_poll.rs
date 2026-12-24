@@ -83,7 +83,7 @@ impl Poll {
 /// `ctrlUpdatePollCanRun` (`:20-30`) in the port's own terms: the console is open and unlocked,
 /// the System tab is showing and the UPDATE card (`sec:0`) is the open one.
 pub fn can_run(c: &Control) -> bool {
-    !c.closed && !c.locked && c.tab == Tab::System && c.system_open == Some(0)
+    !c.closed && !c.locked && c.tab == Tab::System && super::super::control_ui::slug(c) == "update"
 }
 
 /// One poll step — TWO PHASES on the FX40 request lane. `true` = the update model changed (the

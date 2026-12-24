@@ -109,7 +109,7 @@ fn control(port: u16) -> Control {
 fn a_refused_settings_patch_reverts_the_optimistic_paint() {
     let (port, seen) = stub(500);
     let mut c = control(port);
-    c.tap("sec:display:1", NOW); // Visual style: reads /config/settings.json
+    c.tap("nav:display/visual", NOW); // Visual style: reads /config/settings.json
     c.settle(2_000);
     assert_eq!(c.settings.weather_icon_style(), "soft", "the loaded document");
 

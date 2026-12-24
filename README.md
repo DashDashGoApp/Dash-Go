@@ -17,7 +17,7 @@ The dashboard control server is a local Go service. Since 2.0.0 the display is a
 
 ## The native kiosk (2.0.0)
 
-2.0.0 replaces the browser kiosk with a native kiosk binary, `dashgo-kiosk`. The interface is the one you already have: the same layout, popups, apps, themes, touch targets, and fonts as 1.5.26, held to per-scene pixel and geometry gates against WebKitGTK captures (the captures themselves stay in the maintainer's tree and are not part of the published source). Where 2.0.0 deliberately differs — fixed 1.5.26 quirks, the OpenStreetMap map, the `+2 more` rule, more calendar decals, the Dashboard Control cleanup — the change is listed in [`app/kiosk/docs/Dash-Go_2.0.0_Quirks.md`](app/kiosk/docs/Dash-Go_2.0.0_Quirks.md) and in the 2.0.0 section of [`CHANGELOG.md`](CHANGELOG.md). The browser kiosk is not removed — it stays installed and runs the display when the native kiosk cannot.
+2.0.0 replaces the browser kiosk with a native kiosk binary, `dashgo-kiosk`. The interface is the one you already have: the same layout, popups, apps, themes, touch targets, and fonts as 1.5.26, held to per-scene pixel and geometry gates against WebKitGTK captures (Dashboard Control has its own design since 2.1.0; the captures themselves stay in the maintainer's tree and are not part of the published source). Where 2.0.0 deliberately differs — fixed 1.5.26 quirks, the OpenStreetMap map, the `+2 more` rule, more calendar decals, the Dashboard Control cleanup — the change is listed in [`app/kiosk/docs/Dash-Go_2.0.0_Quirks.md`](app/kiosk/docs/Dash-Go_2.0.0_Quirks.md) and in the 2.0.0 section of [`CHANGELOG.md`](CHANGELOG.md). The browser kiosk is not removed — it stays installed and runs the display when the native kiosk cannot.
 
 - **No browser engine on the display path.** `dashgo-kiosk` paints the interface directly on X11 and reads its data from the same local Go server over HTTP/JSON and SSE. The dashboard server, its API, settings, calendars, and apps are unchanged.
 - **Lower memory and CPU on the same hardware.** On the same device and scene the native kiosk uses about half the CPU and about half the display memory of the 1.5.x web display, and it no longer swaps.
@@ -46,7 +46,7 @@ The full-screen map and event maps are rendered by the kiosk from OpenStreetMap 
 
 ## Screenshots
 
-Dash-Go is designed for a shared wall-mounted display: calendar-first, glanceable, touch-friendly, and useful without external accounts. The screenshots below are frames rendered by the 2.0.0 native kiosk at 1920 × 1080 with generic Dash-Go Showcase Studio fixture data only.
+Dash-Go is designed for a shared wall-mounted display: calendar-first, glanceable, touch-friendly, and useful without external accounts. The screenshots below are rendered by the native kiosk at 1920 × 1080 with generic Dash-Go Showcase Studio fixture data only.
 
 <p align="center">
   <img src="docs/screenshots/dashboard-dark.png" alt="Dash-Go dashboard in the default dark theme" width="100%">
@@ -64,11 +64,11 @@ Dash-Go is designed for a shared wall-mounted display: calendar-first, glanceabl
 | --- | --- |
 | <img src="docs/screenshots/apps-launcher.png" alt="Dash-Go Apps launcher"> | <img src="docs/screenshots/family-message-board.png" alt="Dash-Go Family Message Board"> |
 
-| Paper theme | Dashboard Control (Paper) |
+| Paper theme | Dashboard Control |
 | --- | --- |
-| <img src="docs/screenshots/dashboard-paper.png" alt="Dash-Go dashboard in the Paper light theme"> | <img src="docs/screenshots/dashboard-control-themes-paper.png" alt="Dash-Go Dashboard Control Display tab in the Paper theme"> |
+| <img src="docs/screenshots/dashboard-paper.png" alt="Dash-Go dashboard in the Paper light theme"> | <img src="docs/screenshots/dashboard-control-display.png" alt="Dash-Go Dashboard Control, the Screen and sleep page"> |
 
-More screenshots — Chalkboard, Chore Wheel, Grocery, and Dashboard Control's Display tab in the dark theme — are in [`docs/screenshots`](docs/screenshots).
+More screenshots — Chalkboard, Chore Wheel, Grocery, and Dashboard Control's Calendars and Theme pages — are in [`docs/screenshots`](docs/screenshots).
 
 ## Recommended fresh installation: Raspberry Pi OS Lite
 
@@ -209,14 +209,16 @@ If installation is interrupted or a check fails, Dash-Go leaves the existing das
 
 Afterwards, open **Apps** from the dashboard footer, then choose **Dashboard Control**.
 
-- **Status / Control** — device tier, quick actions, system and power actions.
-- **Calendars** — Manage Calendars first, then layout, health, cache, schedules, and event text. Manage Calendars combines visibility, source, health, and read-only/two-way access.
-- **Weather / Display / Themes** — weather behavior, typography, sleep/dim behavior, and visual settings.
-- **Lists** — local To Do and Grocery destinations and the optional Bottom Lists dock.
-- **Update / Backup / Restore** — updates, local configuration backups, restore, and concise update history.
-- **Diagnostics / Terminal** — Doctor evidence, memory inspection, repair planning, private diagnostics export, and the local maintenance terminal.
+Since 2.1.0 Dashboard Control has six sections. Each lists its pages with their current state, and every setting is on a page of its own:
 
-Dashboard Control opens with **Device status** ready for a glance. All other cards stay collapsed and lazy until you open the section you need.
+- **Overview** — device health, connection, memory and storage, and quick actions: sync, health check, calendar visibility, restart the display, screen off.
+- **Display** — theme, icons and décor, text and clock, weather and alerts, event maps, and the screen sleep schedule.
+- **Calendars** — every calendar source, adding and edit access, the calendar grid, household schedules, and calendar data repair.
+- **Messages** — your messages, special dates, built-in messages, and optional jokes, quotes, and facts.
+- **Settings** — PIN and lock, people, location, and the To Do and Grocery lists with the optional Bottom Lists bar.
+- **System** — updates, backups, diagnostics, terminal access, history, and power.
+
+Anything that deletes, clears, or restarts asks for a second tap on the same button. The browser fallback display keeps the earlier card layout with the same settings.
 
 ### One performance tier
 
@@ -289,7 +291,7 @@ Automatic reboot, shutdown-time installation, unattended autoremove, automatic b
 
 ### Calendar and Calendar Manager
 
-Use **Dashboard Control → Calendars → Manage calendars** for every calendar source. It shows whether each calendar is shown or hidden, where it comes from, whether it is view-only or two-way, and whether it needs attention. **Quick Actions → Calendar visibility** remains the fast show/hide shortcut and never changes sync access.
+Use **Dashboard Control → Calendars → My calendars** for every calendar source. It shows whether each calendar is shown or hidden, where it comes from, whether it is view-only or two-way, and whether it needs attention. **Overview → Calendar visibility** remains the fast show/hide shortcut and never changes sync access.
 
 - **Delete local calendar** moves a managed `.ics` file to Calendar Trash, where it can be restored for 30 days.
 - **Remove calendar link** archives only Dash-Go’s symlink; the external target is not changed.

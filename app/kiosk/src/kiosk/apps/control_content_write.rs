@@ -234,12 +234,19 @@ pub(super) fn celeb_save(c: &mut Control, st: &mut ContentState) -> Done {
 }
 
 /// The feeds (6) / sources (7) card's presses (`control-special-feeds.js:200-246,111-198`).
-pub(super) fn feeds_act(c: &mut Control, st: &mut ContentState, kind: &str, rest: &str, tag: &str, now_ms: i64) -> Option<Done> {
+pub(super) fn feeds_act(c: &mut Control, st: &mut ContentState, kind: &str, rest: &str, _tag: &str, now_ms: i64) -> Option<Done> {
     let num = |s: &str| s.parse::<i64>().ok();
     match kind {
         "refresh" => {
             let raw = obj(&[("manual", json!(true))]);
             let mut d = post_msg(c, st, 6, "/api/message-sources/refresh", &raw, "");
+            // The switches' own status comes from the same read; unsaved choices stay as they are.
+            let prefs = st.cards[7].data.as_ref().and_then(|v| v.get("prefs").cloned());
+            st.cards[7].data = None;
+            st.load(c, 7);
+            if let (Some(p), Some(card)) = (prefs, st.cards[7].data.as_mut().and_then(Value::as_object_mut)) {
+                card.insert("prefs".into(), p);
+            }
             d.msg = if d.msg.is_empty() { "Message feeds refreshed.".into() } else { format!("Feed refresh failed: {}", d.msg) };
             Some(d)
         }
@@ -252,9 +259,6 @@ pub(super) fn feeds_act(c: &mut Control, st: &mut ContentState, kind: &str, rest
         "feed-save" => Some(feed_save(c, st)),
         "feed-del" => {
             let id = num(rest)?;
-            if !st.armed_ok(tag, now_ms) {
-                return Some(Done::rebuild());
-            }
             let raw = obj(&[("id", json!(id))]);
             Some(post_msg(c, st, 6, "/api/message-sources/item/delete", &raw, "Pulled item deleted. It will stay removed after refresh."))
         }
@@ -272,7 +276,7 @@ pub(super) fn feeds_act(c: &mut Control, st: &mut ContentState, kind: &str, rest
 }
 
 /// The Default-messages card's presses (`control-content-osk.js:202-260`).
-pub(super) fn defaults_act(c: &mut Control, st: &mut ContentState, kind: &str, rest: &str, tag: &str, now_ms: i64) -> Option<Done> {
+pub(super) fn defaults_act(c: &mut Control, st: &mut ContentState, kind: &str, rest: &str, _tag: &str, _now_ms: i64) -> Option<Done> {
     match kind {
         "drawer" => {
             st.drawer = !st.drawer;
@@ -280,9 +284,6 @@ pub(super) fn defaults_act(c: &mut Control, st: &mut ContentState, kind: &str, r
         }
         "restore-all" => Some(post_msg(c, st, 5, "/api/compliments/defaults/add-all", "{}", "All default messages restored.")),
         "hide-all" => {
-            if !st.armed_ok(tag, now_ms) {
-                return Some(Done::rebuild());
-            }
             let keys: Vec<String> = st.builtins.iter().map(|b| norm_text(b.get("text").and_then(Value::as_str).unwrap_or(""))).filter(|k| !k.is_empty()).collect();
             let raw = obj(&[("keys", json!(keys))]);
             Some(post_msg(c, st, 5, "/api/compliments/defaults/remove-all", &raw, "All default messages hidden."))

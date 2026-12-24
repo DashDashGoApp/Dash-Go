@@ -9,40 +9,12 @@ use super::super::control::{Act, Control};
 use crate::data::control_api;
 use crate::kiosk::apps::control_tabs::Tab;
 use crate::render::scene::Item;
-use crate::scene_build::control::{ControlSpec, Painter};
-use crate::scene_build::Rect;
 
 /// One press on the Overview page. `None` = not this page's tag.
 pub(crate) fn tap(c: &mut Control, tag: &str, _now_ms: i64) -> Option<Act> {
     let act = match tag {
-            // `details` disclosures. `#ctrlpage-overview` IS `data-accordion` (`index.html:92`) and
-            // the accordion only closes its `details.ctrlsec[data-lazy]` siblings
-            // (`control-navigation.js:274-276`), so Device status (`data-lazy="status"`) and Health
-            // check (`data-lazy="health"`) are mutually exclusive while Quick actions (no
-            // `data-lazy`, `index.html:95`) is independent.
-            "sec:status" => {
-                c.status_open = !c.status_open;
-                if c.status_open {
-                    c.health_open = false;
-                }
-                Act::Rebuild
-            }
             "sec:more" => {
                 c.more_open = !c.more_open;
-                Act::Rebuild
-            }
-            "sec:health" => {
-                c.health_open = !c.health_open;
-                if c.health_open {
-                    c.status_open = false;
-                }
-                if c.health_open {
-                    c.load_doctor();
-                }
-                Act::Rebuild
-            }
-            "sec:qa" => {
-                c.qa_open = !c.qa_open;
                 Act::Rebuild
             }
             "act:sync" => c.run("Pulling calendars from the web\u{2026} (can take up to a minute)", control_api::sync_calendars),
@@ -82,13 +54,7 @@ pub(crate) fn tap(c: &mut Control, tag: &str, _now_ms: i64) -> Option<Act> {
             // page WITH the Diagnostics card (`details.ctrlsec[4]`) expanded and loaded — FX16: it
             // used to stop after the tab switch, leaving the household on a collapsed page.
             "act:diagnostics" => {
-                c.tab = Tab::System;
-                if c.system_open != Some(4) {
-                    c.system_open = Some(4);
-                    // The card's first open runs its own read (`renderCtrlDiagnostics` reads the
-                    // saved doctor summary); `system::reload` no-ops when the model is already held.
-                    super::system::load(c, 4);
-                }
+                super::super::control_ui::goto(c, Tab::System, 2);
                 Act::Rebuild
             }
         _ => return None,
@@ -96,10 +62,6 @@ pub(crate) fn tap(c: &mut Control, tag: &str, _now_ms: i64) -> Option<Act> {
     Some(act)
 }
 
-/// The page body (`#ctrlpage-overview`), painted by `scene_build/control_overview.rs`.
-pub(crate) fn paint(p: &mut Painter, spec: &ControlSpec, page: Rect, cursor: &mut f64, root: &str) -> f64 {
-    crate::scene_build::control_overview::overview(p, spec, page, cursor, root)
-}
 
 /// Unused-import guard for the builder type the shared card helpers take.
 #[allow(dead_code)]

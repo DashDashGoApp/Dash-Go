@@ -210,10 +210,10 @@ fn a_held_card_read_never_stalls_the_loop_and_paints_without_another_press() {
     let seen = Arc::new(AtomicUsize::new(0));
     let helds = Arc::new(AtomicUsize::new(0));
     serve(port, seen.clone(), helds.clone(), "/api/update/status");
-    let tags = hits_at(port, &["tab:system", "sec:0"]);
-    let (sx, sy) = centre(&tags, "sec:0");
+    let tags = hits_at(port, &["tab:system", "nav:system/update"]);
+    let (sx, sy) = centre(&tags, "nav:system/update");
     let (tx, ty) = centre(&tags, "tab:system");
-    let card = tags.iter().find(|(t, _)| t == "sec:0").expect("the Update card is painted").1;
+    let card = tags.iter().find(|(t, _)| t == "nav:system/update").expect("the Update card is painted").1;
     let rect = [card[0] as i32, card[1] as i32, (card[0] + card[2]) as i32, (card[1] + card[3]) as i32];
 
     let mut q: Vec<(u64, InputEvent)> = Vec::new();
@@ -267,11 +267,11 @@ fn a_held_settings_write_never_stalls_the_loop() {
     serve(port, seen.clone(), helds.clone(), "/api/settings");
     // The Visual style card (`sec:display:1`): one `weatherIconStyle` choice is a `postSettings()`
     // patch (`control-visual-style.js:13`, via 1.5.26's `applySettings` then `postSettings`).
-    let tags = hits_at(port, &["tab:display", "sec:display:1"]);
+    let tags = hits_at(port, &["tab:display", "nav:display/visual"]);
     let (tx, ty) = centre(&tags, "tab:display");
-    let (sx, sy) = centre(&tags, "sec:display:1");
+    let (sx, sy) = centre(&tags, "nav:display/visual");
     let (wx, wy) = centre(&tags, "vis:icon:bold");
-    let card = tags.iter().find(|(t, _)| t == "sec:display:1").expect("the card's hit box").1;
+    let card = tags.iter().find(|(t, _)| t == "nav:display/visual").expect("the card's hit box").1;
     let rect = [card[0] as i32, card[1] as i32, (card[0] + card[2]) as i32, (card[1] + card[3]) as i32];
 
     let mut q: Vec<(u64, InputEvent)> = Vec::new();

@@ -57,12 +57,15 @@ pub struct Pressed {
     pub rect: [f64; 4],
     pub fill: [f32; 4],
     pub border: [f32; 4],
+    /// The control has no button box of its own (a tab, a switch, one choice of several): a tint is
+    /// laid over its touch area instead of recolouring a box.
+    pub over: bool,
     /// Absolute ms of the clear; `None` until the release arms it.
     pub clear_at: Option<u64>,
 }
 
 /// The PRESS. `Some(band)` = the pressed fill went onto the glass and only `band` needs repainting;
-/// `None` = this press has no pressed paint (a card header, the keyboard, a scrollbar, …).
+/// `None` = this press has no pressed paint (the keyboard, a scrollbar, …).
 ///
 /// No console build: the control's own display-list box is recoloured in place, which is why a
 /// press is visible on the very next presented frame instead of after a full console build.
@@ -76,22 +79,20 @@ pub fn press(app: &mut Option<Session>, x: f64, y: f64) -> Option<[i32; 4]> {
     // fill is the SAME `--ctrl-accent-bg-strong` the resting frame uses — never a literal.
     let theme = super::control_feed::live().map(|l| l.theme).unwrap_or_else(|| "basic".to_string());
     let ink = crate::scene_build::control::press_ink(&theme);
-    if !rests_on_button_fill(&s.items, hit.rect, &ink) {
-        return None;
-    }
-    let mut painted = false;
-    for it in s.items.iter_mut() {
-        if let Some(new) = recolour(it, hit.rect, ink.fill, ink.border) {
-            *it = new;
-            painted = true;
+    let over = !rests_on_button_fill(&s.items, hit.rect, &ink);
+    if over {
+        let page = s.control_build.as_ref()?.page;
+        s.items.push(tint(hit.rect, ink.border, page, s.control.as_ref()?.scroll));
+    } else {
+        for it in s.items.iter_mut() {
+            if let Some(new) = recolour(it, hit.rect, ink.fill, ink.border) {
+                *it = new;
+            }
         }
-    }
-    if !painted {
-        return None;
     }
     let band = band(hit.rect);
     let c = s.control.as_mut()?;
-    c.press = Some(Pressed { tag: hit.tag, rect: hit.rect, fill: ink.fill, border: ink.border, clear_at: None });
+    c.press = Some(Pressed { tag: hit.tag, rect: hit.rect, fill: ink.fill, border: ink.border, over, clear_at: None });
     let vp = [s.panel[2] as i32, s.panel[3] as i32];
     super::regions::rect_damage(band, vp)
 }
@@ -155,14 +156,41 @@ pub fn wake(c: Option<&Control>, now: u64) -> Option<u64> {
 ///
 /// FX26f: it paints the session's `items` (what the frame composes), NOT the build's own resting list
 /// — `control_build.items` stays resting so [`Session::clear_press`] can undo the paint in place.
-pub fn paint(items: &mut [Arc<Item>], hits: &[Hit], p: &Pressed) {
+pub fn paint(items: &mut Vec<Arc<Item>>, hits: &[Hit], p: &Pressed, page: [f64; 4], scroll: f64) {
     let Some(h) = hits.iter().find(|h| h.tag == p.tag) else { return };
-    let rect = h.rect;
+    if p.over {
+        items.push(tint(h.rect, p.border, page, scroll));
+        return;
+    }
     for it in items.iter_mut() {
-        if let Some(new) = recolour(it, rect, p.fill, p.border) {
+        if let Some(new) = recolour(it, h.rect, p.fill, p.border) {
             *it = new;
         }
     }
+}
+
+/// The tint, last in the list so it is over the control's own label. Inside the page it is a page
+/// item: it scrolls with the control and stops at the port's edge.
+fn tint(rect: [f64; 4], accent: [f32; 4], page: [f64; 4], scroll: f64) -> Arc<Item> {
+    let r = [rect[0] as f32, rect[1] as f32, rect[2] as f32, rect[3] as f32];
+    let bg = [accent[0], accent[1], accent[2], 0.22];
+    let (x, y) = (rect[0] + rect[2] / 2.0, rect[1] + rect[3] / 2.0);
+    let inside = x >= page[0] && x < page[0] + page[2] && y >= page[1] && y < page[1] + page[3];
+    let edge = [page[0], page[1], page[0] + page[2], page[1] + page[3]];
+    let clip = if inside { edge.map(|v| v as f32) } else { [r[0], r[1], r[0] + r[2], r[1] + r[3]] };
+    let place = r.iter().fold(0x7a11_u64, |h, v| (h ^ u64::from(v.to_bits())).wrapping_mul(0x0000_0100_0000_01b3));
+    Arc::new(Item {
+        hash: rehash(place, bg, bg),
+        bbox: [r[0] - 1.0, r[1] - 1.0, r[0] + r[2] + 1.0, r[1] + r[3] + 1.0],
+        op: 1.0,
+        clip,
+        clip_c: inside.then(|| [edge[0], f64::MIN / 4.0, edge[2], f64::MAX / 4.0]),
+        cy: inside.then_some(rect[1] + scroll),
+        kind: Kind::Box(crate::render::scene::BoxItem { r, rad: [10.0; 4], shadows: Vec::new(), bg, bgi: Vec::new(), bw: [0.0; 4], bs_on: [false; 4], bc: [[0.0; 4]; 4] }),
+        xf: Default::default(),
+        gop: 1.0,
+        owner: Some("press".into()),
+    })
 }
 
 impl Session {
@@ -178,10 +206,12 @@ impl Session {
     /// then found nothing and the pressed fill stayed on the glass forever.
     pub(crate) fn clear_press(&mut self, _rect: [f64; 4]) -> bool {
         let Some(cb) = self.control_build.as_ref() else { return false };
+        // A tint is the one item the resting list does not have.
+        let mut restored = self.items.len() > cb.items.len();
+        self.items.truncate(cb.items.len());
         if cb.items.len() != self.items.len() {
             return false;
         }
-        let mut restored = false;
         for (i, it) in self.items.iter_mut().enumerate() {
             if it.hash != cb.items[i].hash {
                 *it = cb.items[i].clone();
@@ -200,7 +230,7 @@ impl Session {
 /// * `osk:*` is the `#osk` keyboard, painted by its own surface from `OskInk` (`F25-5`) — the caps'
 ///   `#osk .oskkey:active` (`consistency.css:25`) is left to the keyboard lane.
 fn pressable(tag: &str) -> bool {
-    !(tag.starts_with("sec:") || tag.starts_with("osk:"))
+    !(tag.starts_with("osk:") || tag == "ui:noop")
 }
 
 /// Is the box at `rect` resting on one of the fills a pressable control can carry? 1.5.26's pressed
@@ -334,7 +364,6 @@ mod tests {
     /// the caps belong to the keyboard lane (`tests/control_press_loop.rs` proves the positive).
     #[test]
     fn card_headers_and_osk_caps_take_no_pressed_paint() {
-        assert!(!pressable("sec:qa"));
         assert!(!pressable("osk:key:q"));
         assert!(!pressable("osk:panel"));
         assert!(pressable("tab:content"));

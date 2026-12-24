@@ -54,7 +54,7 @@ func (s *Service) FreshSystemStatus() map[string]any {
 	if s.fontStatusPayload != nil {
 		choices = s.fontStatusPayload()
 	}
-	status := map[string]any{"hostname": host, "terminalAccessEnabled": s.TerminalAccessEnabled(), "profile": prof["current"], "profileLabel": prof["label"], "profileDetail": prof["detail"], "theme": theme, "load": FirstLoadAvg(), "mem_avail_mb": avail, "swap_used_mb": swap, "disk_free_mb": DiskFreeMB(s.dashDir), "uptime": UptimeHuman(), "map": mapsStatus, "wifi": map[string]any{"ssid": WiFiSSID(), "signal": WiFiSignal(), "ip": PrimaryIP()}, "temp_c": CPUTempC(), "freq_mhz": CPUFreqMHz(), "throttled": ThrottledStatus(), "cached": false, "cache_age_s": 0, "goServer": true, "runtime": runtime.Version(), "fontsPresent": fonts["present"], "fontsMissing": fonts["missing"], "fontDir": fonts["dir"], "fontChoices": choices}
+	status := map[string]any{"hostname": host, "terminalAccessEnabled": s.TerminalAccessEnabled(), "profile": prof["current"], "profileLabel": prof["label"], "profileDetail": prof["detail"], "theme": theme, "load": FirstLoadAvg(), "mem_avail_mb": avail, "mem_total_mb": MemoryTotalMB(), "disk_total_mb": platformDiskTotalMB(s.dashDir), "swap_used_mb": swap, "disk_free_mb": DiskFreeMB(s.dashDir), "uptime": UptimeHuman(), "map": mapsStatus, "wifi": map[string]any{"ssid": WiFiSSID(), "signal": WiFiSignal(), "ip": PrimaryIP()}, "temp_c": CPUTempC(), "freq_mhz": CPUFreqMHz(), "throttled": ThrottledStatus(), "cached": false, "cache_age_s": 0, "goServer": true, "runtime": runtime.Version(), "fontsPresent": fonts["present"], "fontsMissing": fonts["missing"], "fontDir": fonts["dir"], "fontChoices": choices}
 	// 2.0.0: which display runtime the launcher started (native kiosk vs Surf), so
 	// Control never presents a browser-shaped status for a native kiosk device.
 	maps.Copy(status, s.KioskStatusForConsole())
@@ -318,6 +318,27 @@ func formatSwapIORate(raw string) string {
 	}
 	return fmt.Sprintf("pswpin %d pages/s (%.1f MiB/s) · pswpout %d pages/s (%.1f MiB/s) over 2s — sustained movement means memory pressure",
 		inPerSec, float64(inPerSec*4)/1024, outPerSec, float64(outPerSec*4)/1024)
+}
+
+// MemoryTotalMB is the installed memory, or zero when the platform does not say.
+func MemoryTotalMB() int {
+	b, e := os.ReadFile("/proc/meminfo")
+	if e != nil {
+		return 0
+	}
+	return ParseMemoryTotalMB(string(b))
+}
+
+// ParseMemoryTotalMB reads MemTotal out of /proc/meminfo's text.
+func ParseMemoryTotalMB(contents string) int {
+	for line := range strings.SplitSeq(contents, "\n") {
+		if f := strings.Fields(line); len(f) >= 2 && f[0] == "MemTotal:" {
+			if v, e := strconv.Atoi(f[1]); e == nil {
+				return v / 1024
+			}
+		}
+	}
+	return 0
 }
 func MemorySnapshotMB() (availableMB, swapUsedMB int) {
 	b, e := os.ReadFile("/proc/meminfo")

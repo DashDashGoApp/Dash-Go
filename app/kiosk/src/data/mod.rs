@@ -18,6 +18,7 @@ pub mod calvis;
 pub mod hsc;
 // F22n: the Household Schedules rule EDITOR's draft model (`hscEditRule`).
 pub mod hsc_edit;
+pub mod hsc_next;
 // F22g-e: the Calendar source health card (summary + the 4-column table).
 pub mod calhealth;
 // F14: the Chore Wheel schedule/fairness/payload core (1.5.26 chore-wheel-core.js).

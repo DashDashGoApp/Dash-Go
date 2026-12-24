@@ -1,6 +1,7 @@
 package platform
 
 import (
+	"runtime"
 	"testing"
 	"time"
 )
@@ -39,6 +40,23 @@ func TestWarningSilenceRulesRemainBounded(t *testing.T) {
 	state.Data["messages"] = WarningSilence{Until: time.Now().Add(time.Minute).UnixMilli()}
 	if _, ok := ActiveWarningSilences(state, time.Now())["messages"]; !ok {
 		t.Fatal("active silence must be returned before expiry")
+	}
+}
+
+func TestParseMemoryTotalMB(t *testing.T) {
+	if got := ParseMemoryTotalMB("MemTotal: 436224 kB\nMemAvailable: 103424 kB\n"); got != 426 {
+		t.Fatalf("total = %d, want 426", got)
+	}
+	if got := ParseMemoryTotalMB("MemAvailable: 103424 kB\n"); got != 0 {
+		t.Fatalf("a missing total must read as unknown, got %d", got)
+	}
+}
+
+func TestDiskTotalCoversWhatIsFree(t *testing.T) {
+	dir := t.TempDir()
+	free, total := DiskFreeMB(dir), platformDiskTotalMB(dir)
+	if runtime.GOOS != "windows" && (total <= 0 || total < free) {
+		t.Fatalf("total %d MB is less than free %d MB", total, free)
 	}
 }
 

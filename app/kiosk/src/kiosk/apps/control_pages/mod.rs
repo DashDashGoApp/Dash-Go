@@ -26,7 +26,7 @@ pub(crate) mod control_todo_acts;
 // F22n: the Household Schedules rule editor's state, taps and save (`hscEditRule`).
 pub(crate) mod hsc_edit;
 // F27: the Security card's PIN form writes and `Lock now` (`set:sec:*`).
-pub(crate) mod control_sec_acts;
+pub mod control_sec_acts;
 pub(crate) mod display;
 pub(crate) mod overview;
 pub(crate) mod system;
@@ -36,44 +36,30 @@ pub(crate) mod system_poll;
 pub(crate) mod system_poll_lane;
 
 use super::control::{Act, Control, Tab};
-use crate::scene_build::control::{ControlSpec, Painter};
-use crate::scene_build::Rect;
 
 /// A page's press router: `None` = the tag belongs to another page (or to the shell).
 pub(crate) type TapFn = fn(&mut Control, &str, i64) -> Option<Act>;
 /// A page's painter entry: the body cursor returned for the next page (`cursor += …`).
-pub(crate) type PaintFn = fn(&mut Painter, &ControlSpec, Rect, &mut f64, &str) -> f64;
 
 /// One console page.
 pub(crate) struct Page {
     pub tab: Tab,
     pub tap: TapFn,
-    pub paint: PaintFn,
+
 }
 
 /// The six pages in `#ctrl`'s tab order (`control-navigation.js:190`).
 pub(crate) const PAGES: [Page; 6] = [
-    Page { tab: Tab::Overview, tap: overview::tap, paint: overview::paint },
-    Page { tab: Tab::Display, tap: display::tap, paint: display::paint },
-    Page { tab: Tab::Calendars, tap: calendars::tap, paint: calendars::paint },
-    Page { tab: Tab::Content, tap: content::tap, paint: content::paint },
+    Page { tab: Tab::Overview, tap: overview::tap },
+    Page { tab: Tab::Display, tap: display::tap },
+    Page { tab: Tab::Calendars, tap: calendars::tap },
+    Page { tab: Tab::Content, tap: content::tap },
     // The sixth page is `control` in `index.html` (slug `control`) but `Tab::Settings` in the model.
-    Page { tab: Tab::Settings, tap: control::tap, paint: control::paint },
-    Page { tab: Tab::System, tap: system::tap, paint: system::paint },
+    Page { tab: Tab::Settings, tap: control::tap },
+    Page { tab: Tab::System, tap: system::tap },
 ];
 
-/// The page that owns `tab` (the painter's dispatch).
-pub(crate) fn page_for(tab: Tab) -> &'static Page {
-    PAGES.iter().find(|p| p.tab == tab).unwrap_or(&PAGES[0])
-}
 
-/// A tab switch's page-owned first-show work (the shell's tab arm calls this once): the Calendars
-/// page opens its `data-default-open` card and runs that card's lazy read.
-pub(crate) fn on_switch(c: &mut Control, tab: Tab) {
-    if tab == Tab::Calendars {
-        calendars::default_open(c);
-    }
-}
 
 /// Route one press through the pages. The shell's own tags are handled by `Control::tap` BEFORE
 /// this call, so a page never sees them.

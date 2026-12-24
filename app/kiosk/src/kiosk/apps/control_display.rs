@@ -93,7 +93,7 @@ impl Default for DisplayState {
 impl DisplayState {
     /// The painter's view of this state plus the console's settings document.
     pub fn spec<'a>(&'a self, settings: &'a Settings) -> DisplayModel<'a> {
-        DisplayModel { themes: &self.themes, current: &self.current, base: &self.base, seasonal: self.seasonal, settings, owed: self.owed, target: self.typo_target }
+        DisplayModel { chosen: &self.chosen, themes: &self.themes, current: &self.current, base: &self.base, seasonal: self.seasonal, settings, owed: self.owed, target: self.typo_target }
     }
 
     /// FX63-1: card `idx`'s first read went out (`owed`) / its answer landed.
@@ -139,15 +139,6 @@ pub(crate) fn themes_of(v: &Value) -> Option<(Vec<String>, String, String, bool)
 /// One press on the Display page. Returns the console action and, on a write failure, the text
 /// `ctrlMsg` would show.
 pub(crate) fn tap(c: &mut Control, tag: &str) -> (Act, Option<String>) {
-    if let Some(rest) = tag.strip_prefix("sec:display:") {
-        let idx = rest.parse::<usize>().unwrap_or(usize::MAX);
-        let open = c.display_open != Some(idx);
-        c.display_open = if open { Some(idx) } else { None };
-        if open {
-            load(c, idx);
-        }
-        return (Act::Rebuild, None);
-    }
     // F27c: the Theme card's taps — `theme:pick:SLUG` previews, `theme:act:0|1|2` writes
     // (`control-theme.js:48-54,83-122`). They need only the catalogue, never the settings document.
     if tag.starts_with("theme:") {

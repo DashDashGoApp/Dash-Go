@@ -1,0 +1,916 @@
+{
+ "/api/action-history": {
+  "entries": [
+   {
+    "at": 1796999400,
+    "detail": "manual-2026-12-20.zip \u00b7 42 files",
+    "kind": "backup",
+    "label": "Backup created",
+    "state": "success"
+   },
+   {
+    "at": 1796999300,
+    "detail": "1 fixed \u00b7 0 fail \u00b7 2 warn",
+    "kind": "doctor",
+    "label": "Health check",
+    "state": "success"
+   },
+   {
+    "at": 1796999100,
+    "detail": "Local maintenance shell",
+    "kind": "terminal",
+    "label": "Terminal opened",
+    "state": "running"
+   },
+   {
+    "at": 1796997000,
+    "detail": "apt reported one held package",
+    "kind": "system-update",
+    "label": "System update",
+    "state": "failed"
+   },
+   {
+    "at": 1796994000,
+    "detail": "Sample feed refreshed",
+    "kind": "sync",
+    "label": "Calendar sync",
+    "state": "check"
+   }
+  ]
+ },
+ "/api/birthdays": {
+  "items": [
+   {
+    "date": "04-12",
+    "id": 1,
+    "name": "Sam Example"
+   },
+   {
+    "date": "07-19",
+    "id": 2,
+    "name": "Robin Example"
+   }
+  ]
+ },
+ "/api/cache/status": {
+  "calendarSummary": {
+   "action": 0,
+   "check": 0,
+   "enabled": 1,
+   "hidden": 1,
+   "label": "Healthy",
+   "level": "healthy",
+   "total": 2
+  },
+  "calendars": [
+   {
+    "color": "#30b59f",
+    "enabled": true,
+    "events": 24,
+    "label": "Healthy",
+    "level": "healthy",
+    "mtimeMs": 1796900000000,
+    "name": "Household plans",
+    "size": 18432,
+    "tag": "local",
+    "url": "/calendars/household.ics"
+   },
+   {
+    "color": "#4aa3f3",
+    "enabled": false,
+    "events": 12,
+    "isSymlink": true,
+    "label": "Check soon",
+    "level": "check",
+    "mtimeMs": 1796800000000,
+    "name": "Workshop rota",
+    "problems": [
+     "No events in the current window",
+     "File changed since the last sync"
+    ],
+    "realPath": "/calendars/workshop-real.ics",
+    "size": 9216,
+    "url": "/calendars/workshop.ics"
+   }
+  ],
+  "eventCount": 42,
+  "exists": true,
+  "generatedAt": 1796998800,
+  "issues": [],
+  "stale": false,
+  "using": true,
+  "valid": true,
+  "windowEnd": 1799606400,
+  "windowStart": 1796400000
+ },
+ "/api/calendars": [
+  {
+   "color": "teal",
+   "enabled": true,
+   "name": "Household plans",
+   "url": "/calendars/household.ics"
+  },
+  {
+   "color": "blue",
+   "enabled": false,
+   "name": "Workshop rota",
+   "url": "/calendars/workshop.ics"
+  },
+  {
+   "color": "green",
+   "enabled": true,
+   "name": "Chore wheel",
+   "url": "/calendars/chores.ics"
+  },
+  {
+   "color": "personal",
+   "enabled": true,
+   "name": "Studio bookings",
+   "url": "/calendars/studio.ics"
+  }
+ ],
+ "/api/calendars/manage": {
+  "calendars": [
+   {
+    "color": "teal",
+    "enabled": true,
+    "kind": "local",
+    "name": "Household plans",
+    "sourceLabel": "Household plans \u00b7 local",
+    "url": "/calendars/household.ics"
+   },
+   {
+    "color": "blue",
+    "enabled": false,
+    "kind": "symlink",
+    "name": "Workshop rota",
+    "sourceLabel": "Workshop rota",
+    "url": "/calendars/workshop.ics"
+   },
+   {
+    "color": "green",
+    "enabled": true,
+    "kind": "app",
+    "name": "Chore wheel",
+    "outputEnabled": false,
+    "owner": "chores",
+    "url": "/calendars/chores.ics"
+   }
+  ],
+  "privateCalendars": {
+   "available": true,
+   "candidates": [
+    {
+     "name": "Book club",
+     "pair": "acct-1",
+     "provider": "icloud",
+     "remoteId": "r7",
+     "selected": false,
+     "source": "remote:7"
+    }
+   ],
+   "discovering": false,
+   "notices": [
+    "Discovery finished. Nothing was activated automatically."
+   ],
+   "selected": [
+    {
+     "name": "Studio bookings",
+     "provider": "google",
+     "providerLabel": "Google",
+     "source": "/calendars/studio.ics",
+     "state": "idle",
+     "sync": "ok",
+     "writable": false
+    }
+   ]
+  },
+  "retentionDays": 30,
+  "trash": [
+   {
+    "id": "t-1",
+    "isSymlink": true,
+    "name": "Trial feed",
+    "purgeAfter": "2027-01-09T00:00:00Z"
+   }
+  ],
+  "writeback": {
+   "calendars": [
+    {
+     "enabled": true,
+     "source": "/calendars/studio.ics"
+    }
+   ],
+   "enabled": false,
+   "requirePin": false
+  }
+ },
+ "/api/celebrations": {
+  "items": [
+   {
+    "date": "06-01",
+    "id": 1,
+    "label": "Founders Day"
+   },
+   {
+    "date": "2027-05-01",
+    "id": 2,
+    "label": "Garden Party"
+   }
+  ]
+ },
+ "/api/compliments": {
+  "defaultEdits": {},
+  "defaultsCleared": false,
+  "messages": [
+   {
+    "id": 1,
+    "origin": "custom",
+    "text": "Remember to water the greenhouse seedlings.",
+    "weight": 1
+   },
+   {
+    "date": "11-28",
+    "id": 2,
+    "origin": "custom",
+    "text": "The workshop shelf labels are printed.",
+    "weight": 25
+   }
+  ],
+  "removedDefaults": [
+   "you've got this."
+  ]
+ },
+ "/api/doctor/status": {
+  "checkedAt": 1796999000,
+  "exists": true,
+  "failCount": 0,
+  "fixCount": 1,
+  "issues": [
+   {
+    "level": "warn",
+    "message": "Low space on /tmp",
+    "section": "Disk"
+   },
+   {
+    "level": "warn",
+    "message": "The synthetic map tile cache on the sample kiosk holds more entries than the configured budget and should be pruned soon.",
+    "section": "Map cache"
+   }
+  ],
+  "label": "Healthy",
+  "warnCount": 2
+ },
+ "/api/geocode": {
+  "results": [
+   {
+    "city": "Sample Town",
+    "label": "Sample Town",
+    "lat": 0.5,
+    "lon": 0.5
+   },
+   {
+    "city": "Sample Town North",
+    "label": "Sample Town, North",
+    "lat": 1.2,
+    "lon": 0.4
+   }
+  ]
+ },
+ "/api/household-schedules": {
+  "holidayLayers": [
+   {
+    "id": "us-federal",
+    "label": "US federal holidays"
+   }
+  ],
+  "migrated": false,
+  "preview": {
+   "payday": [
+    {
+     "date": "2026-11-20",
+     "nominalDate": "2026-11-20"
+    },
+    {
+     "date": "2026-12-04",
+     "nominalDate": "2026-12-04"
+    }
+   ],
+   "recycling": [
+    {
+     "date": "2026-11-30",
+     "nominalDate": "2026-12-01",
+     "reason": "shifted off a holiday"
+    }
+   ],
+   "trash": [
+    {
+     "date": "2026-11-23",
+     "nominalDate": "2026-11-23"
+    }
+   ]
+  },
+  "schedules": {
+   "overrides": [
+    {
+     "action": "move",
+     "actualDate": "2026-11-30",
+     "nominalDate": "2026-12-01",
+     "ruleId": "recycling"
+    }
+   ],
+   "paydays": [
+    {
+     "adjustment": {
+      "holidayLayers": [
+       "us-federal"
+      ],
+      "mode": "previous-business-day",
+      "weekends": true
+     },
+     "days": [],
+     "enabled": true,
+     "everyWeeks": 2,
+     "id": "payday",
+     "kind": "every-weeks",
+     "label": "Payday",
+     "nth": 0,
+     "start": "2026-11-20",
+     "weekday": ""
+    }
+   ],
+   "pickups": [
+    {
+     "adjustment": {
+      "days": 1,
+      "holidayLayers": [],
+      "mode": "shift-forward",
+      "weekends": false
+     },
+     "enabled": true,
+     "everyWeeks": 1,
+     "id": "trash",
+     "label": "Trash pickup",
+     "start": "",
+     "weekday": "monday"
+    },
+    {
+     "adjustment": {
+      "days": 1,
+      "holidayLayers": [],
+      "mode": "none",
+      "weekends": false
+     },
+     "enabled": false,
+     "everyWeeks": 2,
+     "id": "recycling",
+     "label": "Recycling pickup",
+     "start": "",
+     "weekday": "tuesday"
+    }
+   ]
+  }
+ },
+ "/api/household/people": {
+  "note": "People are shared by household apps. Manage them here once.",
+  "people": [
+   {
+    "id": "p-a",
+    "impact": {
+     "chores": 2,
+     "todo": 1
+    },
+    "inboxPinConfigured": true,
+    "name": "Person A",
+    "notifications": {
+     "deliveryEnabled": false,
+     "privateMessages": false,
+     "privatePreviews": false,
+     "routeConfigured": false,
+     "urgentHousehold": false
+    },
+    "state": "active"
+   },
+   {
+    "id": "p-b",
+    "impact": {},
+    "inboxPinConfigured": false,
+    "name": "Person B",
+    "notifications": {
+     "deliveryEnabled": false,
+     "privateMessages": false,
+     "privatePreviews": false,
+     "routeConfigured": false,
+     "urgentHousehold": false
+    },
+    "state": "active"
+   },
+   {
+    "id": "p-c",
+    "impact": {
+     "routines": 1
+    },
+    "inboxPinConfigured": false,
+    "name": "Person C",
+    "notifications": {
+     "routeConfigured": false
+    },
+    "state": "archived"
+   }
+  ]
+ },
+ "/api/location": {
+  "city": "Sample Town",
+  "lat": 0.5,
+  "lon": 0.5,
+  "ok": true
+ },
+ "/api/lock/status": {
+  "available": true,
+  "enabled": false,
+  "options": [
+   {
+    "label": "Every open",
+    "seconds": 0,
+    "value": "every_open"
+   },
+   {
+    "label": "1 minute",
+    "seconds": 60,
+    "value": "1m"
+   },
+   {
+    "label": "5 minutes",
+    "seconds": 300,
+    "value": "5m"
+   },
+   {
+    "label": "Console session",
+    "seconds": null,
+    "value": "session"
+   },
+   {
+    "label": "30 minutes",
+    "seconds": 1800,
+    "value": "30m"
+   },
+   {
+    "label": "2 hours",
+    "seconds": 7200,
+    "value": "2h"
+   },
+   {
+    "label": "24 hours",
+    "seconds": 86400,
+    "value": "day"
+   }
+  ],
+  "timeout": "session",
+  "timeoutLabel": "Until reboot"
+ },
+ "/api/maps/status": {
+  "geocodeCount": 3,
+  "imageBytes": 2097152,
+  "imageCount": 12,
+  "imageLocationCount": 4,
+  "imageMaxBytes": 268435456,
+  "imageMaxFiles": 240,
+  "imageMaxLocations": 400,
+  "imageStyleCounts": {
+   "hybrid": 4,
+   "standard": 8
+  },
+  "newestTile": 1796998000,
+  "oldestImage": 1796990000,
+  "oldestTile": 1796980000,
+  "prewarm": {
+   "lastEnd": 1796999000,
+   "lastResult": {
+    "alreadyCached": 2,
+    "failed": 0,
+    "locationsConsidered": 6,
+    "rendered": 4
+   },
+   "running": false
+  },
+  "provider": {
+   "lastError": "",
+   "primary": "sample",
+   "primaryLabel": "Sample Maps",
+   "providers": [
+    {
+     "label": "Sample Maps",
+     "lastError": "",
+     "name": "sample",
+     "styles": [
+      "standard",
+      "hybrid"
+     ]
+    },
+    {
+     "label": "Backup Tiles",
+     "lastError": "",
+     "name": "backup",
+     "styles": []
+    }
+   ]
+  },
+  "tileBytes": 5242880,
+  "tileCount": 318,
+  "tileMaxBytes": 268435456,
+  "tileMaxFiles": 4000
+ },
+ "/api/message-sources": {
+  "cache": {
+   "items": [
+    {
+     "id": 9,
+     "source": "ExampleJokes",
+     "text": "A sample pulled joke about a lighthouse.",
+     "weight": 1
+    },
+    {
+     "edited": true,
+     "id": 10,
+     "source": "ExampleQuotes",
+     "text": "A sample pulled line about patience.",
+     "weight": 5
+    }
+   ],
+   "sourceStatus": [
+    {
+     "id": "jokes",
+     "ok": true,
+     "servedByLabel": "ExampleJokes"
+    },
+    {
+     "errors": [
+      "timeout"
+     ],
+     "id": "quotes",
+     "ok": false
+    },
+    {
+     "id": "facts",
+     "ok": true,
+     "skipped": [
+      "keyed"
+     ]
+    }
+   ]
+  },
+  "defs": [
+   {
+    "id": "jokes",
+    "label": "Jokes",
+    "providerLabels": [
+     "ExampleJokes"
+    ]
+   },
+   {
+    "id": "quotes",
+    "label": "Quotes",
+    "providerLabels": [
+     "ExampleQuotes"
+    ]
+   },
+   {
+    "id": "facts",
+    "keyEnv": [
+     "EXAMPLE_KEY"
+    ],
+    "label": "Facts",
+    "providerLabels": [
+     "ExampleFacts"
+    ]
+   }
+  ],
+  "prefs": {
+   "enabled": [
+    "jokes",
+    "quotes"
+   ]
+  }
+ },
+ "/api/moon/status": {
+  "city": "Sampletown",
+  "enabled": true,
+  "eventCount": 24,
+  "stale": false,
+  "timezone": "America/Chicago"
+ },
+ "/api/scheduled-messages": {
+  "items": [
+   {
+    "days": [
+     2
+    ],
+    "endDate": "",
+    "endTime": "22:00",
+    "id": 4,
+    "recurrence": "weekly",
+    "startDate": "2026-11-27",
+    "startTime": "18:00",
+    "text": "Recycling goes out tonight.",
+    "weight": 25
+   },
+   {
+    "days": [
+     1,
+     4
+    ],
+    "endDate": "2027-02-01",
+    "endTime": "20:00",
+    "id": 5,
+    "intervalWeeks": 3,
+    "recurrence": "xweeks",
+    "startDate": "2026-11-01",
+    "startTime": "08:00",
+    "text": "Library books are due back.",
+    "weight": 100
+   }
+  ]
+ },
+ "/api/status": {
+  "disk_free_mb": 4096,
+  "disk_total_mb": 22800,
+  "fontsPresent": true,
+  "freq_mhz": 1500,
+  "hostname": "sample-kiosk",
+  "load": 0.42,
+  "map": {
+   "imageCount": 12,
+   "imageLocationCount": 4,
+   "prewarm": {
+    "lastEnd": 1796999000,
+    "running": false
+   },
+   "provider": {
+    "primary": "osm",
+    "primaryLabel": "OpenStreetMap"
+   }
+  },
+  "mem_avail_mb": 230,
+  "mem_total_mb": 426,
+  "profile": "balanced",
+  "profileLabel": "Balanced",
+  "swap_used_mb": 12,
+  "temp_c": 48.4,
+  "throttled": "0x0",
+  "uptime": "3 days",
+  "wifi": {
+   "ip": "192.0.2.9",
+   "signal": 71,
+   "ssid": "SampleNet"
+  }
+ },
+ "/api/system-update/status": {
+  "aptGetPresent": true,
+  "completedAt": 1796997000,
+  "label": "Up to date",
+  "logExists": true,
+  "logSize": 18432,
+  "ready": true,
+  "rebootRecommended": false,
+  "running": false,
+  "scriptPresent": true,
+  "state": "success",
+  "sudoPresent": true
+ },
+ "/api/temporary-messages": {
+  "items": [
+   {
+    "expiresAt": 1797010800000,
+    "id": 7,
+    "text": "Dinner is at six, please set the table.",
+    "weight": 500
+   },
+   {
+    "expiresAt": 1797032400000,
+    "id": 8,
+    "text": "Frost warning overnight: cover the pots.",
+    "weight": 100
+   }
+  ]
+ },
+ "/api/terminal/status": {
+  "browserRunning": true,
+  "displayAvailable": true,
+  "enabled": true,
+  "pinEnabled": true,
+  "ready": true,
+  "shortcutReady": true,
+  "state": "healthy",
+  "xbindkeys": true,
+  "xterm": true
+ },
+ "/api/themes": {
+  "base": "basic",
+  "current": "basic",
+  "seasonal": false,
+  "themes": [
+   "basic",
+   "meadow",
+   "ocean",
+   "forest",
+   "sunset",
+   "midnight",
+   "slate",
+   "coffee",
+   "highcontrast",
+   "paper",
+   "lowlight",
+   "warmwall",
+   "softmorning",
+   "daylight",
+   "rose",
+   "jade",
+   "ruby",
+   "sapphire",
+   "denim",
+   "plum",
+   "desert",
+   "moss",
+   "firefly",
+   "canyon",
+   "harbor",
+   "olive",
+   "glacier",
+   "ember",
+   "tundra",
+   "volcano",
+   "redwood",
+   "reef",
+   "savanna",
+   "monsoon",
+   "wildflower",
+   "fjord",
+   "prairie",
+   "noir",
+   "terminal",
+   "cyberpunk",
+   "vaporwave",
+   "sakura",
+   "matcha",
+   "espresso",
+   "bordeaux",
+   "blueprint",
+   "sepia",
+   "artdeco",
+   "periwinkle",
+   "unicorn",
+   "galaxy",
+   "lavender",
+   "mint",
+   "flamingo",
+   "aurora",
+   "cherry",
+   "honey",
+   "storm",
+   "tropics",
+   "synthwave",
+   "neapolitan",
+   "citrus",
+   "cosmos",
+   "lagoon",
+   "orchid",
+   "linen",
+   "copper",
+   "concrete",
+   "parchment",
+   "eink",
+   "nightshift",
+   "brightday",
+   "amber",
+   "spring",
+   "summer",
+   "autumn",
+   "winter",
+   "christmas",
+   "halloween",
+   "thanksgiving",
+   "valentine",
+   "stpatricks",
+   "easter",
+   "newyear",
+   "america",
+   "pride",
+   "mardigras",
+   "lunar",
+   "oktoberfest",
+   "earthday",
+   "cincodemayo",
+   "juneteenth",
+   "muertos",
+   "memorialday",
+   "laborday",
+   "veterans",
+   "mothersday",
+   "fathersday",
+   "hanukkah",
+   "kwanzaa"
+  ]
+ },
+ "/api/todo/status": {
+  "archives": [],
+  "dashboardDock": false,
+  "dashboardDockSlots": {
+   "grocery": true,
+   "todo": true
+  },
+  "lists": [
+   {
+    "displayName": "To Do",
+    "id": "local-todo",
+    "origin": "local"
+   },
+   {
+    "displayName": "Grocery",
+    "id": "local-grocery",
+    "origin": "local"
+   }
+  ],
+  "map": {
+   "grocery": "local-grocery",
+   "todo": "local-todo"
+  },
+  "source": "local"
+ },
+ "/api/update/log": {
+  "log": "2026-12-20T18:02:11Z preflight ok\n2026-12-20T18:02:14Z staged dashgo-1.5.27\n2026-12-20T18:02:19Z verified payload sha256\n2026-12-20T18:02:22Z backup pre-update-1.5.26-a.zip written\n2026-12-20T18:02:30Z committing dashboard files\n2026-12-20T18:02:41Z runtime check ok\n"
+ },
+ "/api/update/status": {
+  "availability": {
+   "availableVersion": "1.5.27",
+   "fetchedAt": 1796999000,
+   "ok": true,
+   "status": "update-available",
+   "track": "stable",
+   "updateAvailable": true
+  },
+  "backupKeep": 1,
+  "backups": [
+   {
+    "createdAt": 1796998800,
+    "kind": "pre-update",
+    "name": "pre-update-1.5.26-a.zip",
+    "reason": "Before update to 1.5.27",
+    "size": 154321,
+    "version": "1.5.26"
+   },
+   {
+    "createdAt": 1796995200,
+    "kind": "manual",
+    "name": "manual-2026-12-20.zip",
+    "reason": "Manual snapshot before a big change",
+    "size": 151209,
+    "version": "1.5.26"
+   }
+  ],
+  "installedVersion": "1.5.26",
+  "preflight": {
+   "canStart": true,
+   "label": "Ready"
+  }
+ },
+ "/api/weather": {
+  "sourceHealth": [
+   {
+    "dailyBudget": 500,
+    "dailyRequests": 3,
+    "daysReturned": 7,
+    "freshness": "fresh",
+    "id": "primary",
+    "label": "Sample Ridge Weather",
+    "ok": true,
+    "status": "active",
+    "tier": "primary"
+   },
+   {
+    "daysReturned": 7,
+    "freshness": "cached",
+    "id": "backup",
+    "label": "Sample Bay Forecast",
+    "ok": true,
+    "status": "active_cached",
+    "tier": "backup"
+   }
+  ]
+ },
+ "/config/settings.json": {
+  "clock24": true,
+  "displaySleepEnabled": true,
+  "displaySleepOff": "22:30",
+  "displaySleepOn": "06:00",
+  "firstDayOfWeek": 0,
+  "rowHeight": 150,
+  "seasonalDecor": "subtle",
+  "showIsoWeekNumbers": false,
+  "showSeconds": false,
+  "sidebarWidth": 300,
+  "tempUnit": "fahrenheit",
+  "weatherIconStyle": "soft",
+  "weeksAbove": 2,
+  "weeksBelow": 3
+ }
+}

@@ -380,7 +380,16 @@ pub fn load_log(auth: &mut AuthClient, path: &str, empty: &str) -> Result<String
         if text.len() <= LOG_CAP {
             return text;
         }
-        let cut = text.len() - LOG_CAP;
+        let cut = tail_from(&text, LOG_CAP);
         format!("\u{2026}[{} bytes trimmed]\n{}", cut, &text[cut..])
     })
+}
+
+/// Where to start so at most `cap` bytes remain, never inside a character.
+pub fn tail_from(text: &str, cap: usize) -> usize {
+    let mut at = text.len().saturating_sub(cap);
+    while !text.is_char_boundary(at) {
+        at += 1;
+    }
+    at
 }

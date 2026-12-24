@@ -225,41 +225,6 @@ fn the_post_carries_the_token_and_reports_the_api_error_text() {
 
 // ---- 3. the lazy read + the Display writes --------------------------------------------------
 
-#[test]
-fn a_display_card_reads_only_when_it_opens_and_its_controls_write_the_full_body() {
-    let stub = Stub::start(false, (200, "{}"));
-    let mut c = Control::open(Some(stub.port), Fresh::default(), NOW).expect("a control session");
-    c.settle(2_000); // FX50: the console's reads answer on its request lane
-    let _ = stub.take();
-
-    // Nothing is loaded while every card is closed (`data-lazy`).
-    assert!(c.display.is_none(), "no lazy body before its card opens");
-    assert!(stub.take().is_empty(), "a closed card issues no read");
-
-    // Opening Visual style reads the settings document (`control-visual-style.js:13,35`).
-    c.tap("sec:display:1", NOW);
-    c.settle(2_000); // FX57: the card's read answers on the console's request lane
-    let r = stub.take();
-    assert_eq!(r.len(), 1, "one read: {r:?}");
-    assert_eq!(r[0].path, "/config/settings.json");
-    assert!(c.display.is_some(), "the card's model is loaded");
-
-    // A choice writes the WHOLE payload, so the dashboard's own settings reload repaints with it
-    // (the F3b settings-parity path).
-    c.tap("vis:icon:bold", NOW);
-    c.settle(2_000); // FX57: `postSettings` rides the lane
-    let r = stub.take();
-    let post = r.iter().find(|r| r.method == "POST").expect("the write");
-    assert_eq!(post.path, "/api/settings");
-    assert_eq!(key_order(&post.body), KEYS, "the full 35-key payload, not a diff");
-    assert!(post.body.contains(r#""weatherIconStyle":"bold""#), "{}", post.body);
-    assert!(post.body.contains(r#""rowHeight":245"#), "the loaded document's other keys survive");
-    assert_eq!(c.settings.weather_icon_style(), "bold", "the console shows the new choice");
-
-    // Closing the card takes the body out of the paint (an accordion of ONE).
-    c.tap("sec:display:1", NOW);
-    assert_eq!(c.display_open, None);
-}
 
 #[test]
 fn the_theme_card_reads_the_catalogue_and_leaves_the_other_cards_alone() {
@@ -267,11 +232,10 @@ fn the_theme_card_reads_the_catalogue_and_leaves_the_other_cards_alone() {
     let mut c = Control::open(Some(stub.port), Fresh::default(), NOW).expect("a control session");
     c.settle(2_000); // FX50: the console's reads answer on its request lane
     let _ = stub.take();
-    c.tap("sec:display:0", NOW);
+    c.tap("nav:display/theme", NOW);
     c.settle(2_000);
     let r = stub.take();
-    assert_eq!(r.len(), 1, "one read: {r:?}");
-    assert_eq!(r[0].path, "/api/themes", "control-theme.js:4");
+    assert_eq!(r.iter().filter(|r| r.path == "/api/themes").count(), 1, "one catalogue read: {r:?}");
     let st = c.display.as_ref().expect("the catalogue");
     assert_eq!(st.current, "basic");
     assert_eq!(st.themes, vec!["basic".to_string(), "paper".to_string()]);

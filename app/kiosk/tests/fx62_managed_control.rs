@@ -257,10 +257,8 @@ fn edit_recurring_schedule_opens_dashboard_control_on_the_household_schedules_ca
     // The popup closed and Dashboard Control opened on the Household Schedules card.
     let applied = dashgo_kiosk::kiosk::managed_control::witness_applied()
         .expect("`Edit recurring schedule` opened Dashboard Control (`managedScheduleOpenControl`)");
-    let (tab, cal_open, scroll, in_band) = applied;
-    assert_eq!(tab, "calendars", "the console switched to the Calendars page (`DASH_CONTROL_PENDING_SECTION.page`)");
-    assert_eq!(cal_open, Some(5), "the Household Schedules card is OPEN (`lazy:\"schedules\"`)");
-    assert!(in_band, "the card sits inside the page port after `focusCtrlSection` (scrollTop {scroll})");
+    let (tab, page) = applied;
+    assert_eq!((tab.as_str(), page.as_str()), ("calendars", "sched"), "the console opened on Household schedules");
     assert!(!dashgo_kiosk::kiosk::managed_control::waiting(), "the pending section is consumed once");
     assert!(h.frames.iter().any(|t| *t > 2_700), "the loop kept painting the console: {:?}", h.frames);
     dashgo_kiosk::kiosk::managed_control::clear();

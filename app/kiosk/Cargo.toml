@@ -2,7 +2,7 @@
 # Single-language binary; talks to the unchanged Go server over HTTP/JSON + SSE only (D22).
 [package]
 name = "dashgo-kiosk"
-version = "2.0.1"
+version = "2.1.0"
 edition = "2024"
 license = "MIT"
 publish = false

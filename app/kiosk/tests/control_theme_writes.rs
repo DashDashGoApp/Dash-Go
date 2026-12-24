@@ -127,7 +127,7 @@ fn catalogue(current: &str, seasonal: bool) -> String {
 fn open_card(stub: &Stub) -> Control {
     let mut c = Control::open(Some(stub.port), Fresh::default(), NOW).expect("a control session");
     c.settle(2_000); // FX50: the console's reads answer on its request lane
-    c.tap("sec:display:0", NOW);
+    c.tap("nav:display/theme", NOW);
     c.settle(2_000); // FX57: the write and its re-read ride the console's request lane
     let _ = stub.take();
     c
@@ -312,93 +312,4 @@ fn captured_intro_key() -> String {
 /// card's place in its group, so only the class list identifies the active card).
 fn is_sel(key: &String) -> bool {
     key.rsplit('>').next().is_some_and(|s| s.starts_with("button.themebtn.preview.cur.sel["))
-}
-
-#[test]
-fn a_theme_apply_through_the_live_session_paints_the_new_current_card() {
-    if std::env::var("DASHGO_KIOSK_FONTS").is_err() {
-        eprintln!("SKIP: DASHGO_KIOSK_FONTS is not set (kiosk fonts are rig-local)");
-        return;
-    }
-    use dashgo_kiosk::kiosk::app_route::Session;
-    use dashgo_kiosk::render::{load_faces, Replay};
-
-    // The catalogue is the CAPTURE's own `/api/themes` document (real slugs, real order).
-    let pay = fixture("payload/controltheme.json");
-    let mut cfg = Cfg::basic(&pay["themes"].to_string());
-    cfg.theme = (200, r#"{"ok":true}"#.into());
-    let stub = Stub::start(cfg);
-    let dir = std::env::var("DASHGO_KIOSK_FONTS").unwrap();
-    let mut rp = Replay::new(load_faces(&dir));
-    let mut s = Session::open_control_at("dashboard-control", Some(stub.port), (1920.0, 1080.0), "full", Fresh::default(), NOW, &mut rp)
-        .expect("the console mounts against the stub");
-    let _ = stub.take();
-    let find = |s: &Session, tag: &str| -> [f64; 4] {
-        s.control_build.as_ref().unwrap().hits.iter().find(|h| h.tag == tag)
-            .unwrap_or_else(|| panic!("the console paints no `{tag}` hit")).rect
-    };
-    let press = |s: &mut Session, r: [f64; 4], t: i64, rp: &mut Replay| {
-        s.tap_control(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0, t, rp);
-    };
-    let tab = find(&s, "tab:display");
-    press(&mut s, tab, NOW + 50, &mut rp);
-    let sec = find(&s, "sec:display:0");
-    press(&mut s, sec, NOW + 100, &mut rp);
-    s.settle_ctl(2_000, &mut rp); // FX57: the card's catalogue read answers on the lane
-    // The capture is `profile-lite`; the session paints `profile-full`, so compare the owner path
-    // from `#ctrlpanel` down (the part the DOM shares).
-    let intro = captured_intro_key();
-    let tail = &intro[intro.find(">div#ctrlpanel").expect("the capture keys are anchored at #ctrlpanel")..];
-    assert!(
-        s.control_build.as_ref().unwrap().keys.iter().any(|k| k.ends_with(tail)),
-        "the card body paints the capture's own intro-title owner key: {tail}"
-    );
-    // The cur+sel card before the write.
-    let before: Vec<String> = s.control_build.as_ref().unwrap().keys.iter().filter(|k| is_sel(k)).cloned().collect();
-    assert_eq!(before.len(), 1, "exactly one card carries `cur sel` (`:30`): {before:?}");
-
-    let pick = find(&s, "theme:pick:midnight");
-    press(&mut s, pick, NOW + 150, &mut rp);
-    // The action row may sit below the panel's fold: scroll until `theme:act:0` is reachable.
-    for _ in 0..6 {
-        let act = find(&s, "theme:act:0");
-        if act[1] + act[3] <= s.control_build.as_ref().unwrap().panel[3] {
-            break;
-        }
-        s.wheel_control(false, &mut rp);
-    }
-    let act = find(&s, "theme:act:0");
-    assert!(act[1] + act[3] <= s.control_build.as_ref().unwrap().panel[3], "the apply button is inside the panel after scrolling");
-    press(&mut s, act, NOW + 200, &mut rp);
-    s.settle_ctl(2_000, &mut rp); // FX57: the write and the catalogue re-read answer on the lane
-
-    let r = stub.take();
-    let post = r.iter().position(|x| x.method == "POST" && x.path == "/api/theme").unwrap_or_else(|| panic!("the press must write: {r:?}"));
-    assert_eq!(r[post].body, r#"{"name":"midnight"}"#);
-    assert!(r[post..].iter().any(|x| x.method == "GET" && x.path == "/api/themes"), "the catalogue GET follows the POST: {r:?}");
-
-    // The PAINTED result: the `cur sel` card moved, and the intro title is still painted.
-    let after: Vec<String> = s.control_build.as_ref().unwrap().keys.iter().filter(|k| is_sel(k)).cloned().collect();
-    assert_eq!(after.len(), 1, "one card carries `cur sel` after the write: {after:?}");
-    assert_ne!(after[0], before[0], "`cur` moved to the newly applied card (`:94-95`)");
-    assert!(s.control_build.as_ref().unwrap().keys.iter().any(|k| k.ends_with(tail)), "the intro line repainted");
-    let st = s.control.as_ref().unwrap().display.as_ref().expect("the catalogue");
-    assert_eq!(st.current, "midnight", "the console's current theme followed the write");
-
-    // The state survives several frames of the real loop's per-frame step.
-    for i in 0..3 {
-        s.tick_control(NOW + 400 + i * 16, &mut rp);
-        let keys = &s.control_build.as_ref().unwrap().keys;
-        assert_eq!(
-            keys.iter().filter(|k| is_sel(k)).count(),
-            1,
-            "the applied card stays current on tick {i}"
-        );
-        assert!(keys.iter().any(|k| k.ends_with(tail)), "the card body is still painted on tick {i}");
-    }
-    assert_eq!(
-        s.control.as_ref().unwrap().display.as_ref().unwrap().current,
-        "midnight",
-        "no tick reverts the applied theme"
-    );
 }

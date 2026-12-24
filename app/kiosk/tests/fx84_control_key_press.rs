@@ -188,7 +188,7 @@ fn centre(r: [f64; 4]) -> (f64, f64) { (r[0] + r[2] / 2.0, r[1] + r[3] / 2.0) }
 /// Moon triple-tap → Messages tab → first card → search field → the keyboard is up. Returns the
 /// steps' rects and the console's painted hit table at that state.
 fn opened_messages_keyboard(port: u16) -> Walk {
-    let steps: Vec<String> = ["tab:content", "sec:content:0", "msg:search", "osk:key:w", "osk:key:a"].iter().map(|s| s.to_string()).collect();
+    let steps: Vec<String> = ["tab:content", "nav:content/msgs", "msg:search", "osk:key:w", "osk:key:a"].iter().map(|s| s.to_string()).collect();
     walk(port, &steps)
 }
 
@@ -298,7 +298,7 @@ fn an_osk_background_press_re_arms_the_console_idle_timer() {
     let mut rp = Replay::new(load_faces(&dir));
     let mut s = Session::open_control_at("dashboard-control", Some(port), (VP_W as f64, VP_H as f64), "lite", Fresh::default(), T0_EPOCH_MS, &mut rp)
         .expect("the console mounts");
-    for tag in ["tab:content", "sec:content:0", "msg:search"] {
+    for tag in ["tab:content", "nav:content/msgs", "msg:search"] {
         let r = s.control_build.as_ref().expect("painted").hits.iter().find(|h| &h.tag == tag).unwrap().rect;
         s.tap_control(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0, T0_EPOCH_MS, &mut rp);
     }

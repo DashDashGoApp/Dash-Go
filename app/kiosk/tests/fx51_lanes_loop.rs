@@ -195,6 +195,12 @@ impl Host for FakeHost {
     fn present(&mut self, _pm: &Pixmap, rects: &[[i32; 4]]) {
         if rects.is_empty() { return }
         self.presented += 1;
+        // The press's own frame can beat the server's accept by a hair; let the request land before
+        // asking whether it is being held.
+        let until = Instant::now() + Duration::from_millis(500);
+        while self.queue.is_empty() && !self.released && !self.got.load(Ordering::SeqCst) && Instant::now() < until {
+            thread::sleep(Duration::from_millis(1));
+        }
         if self.released {
             self.after_release += 1;
         } else if self.got.load(Ordering::SeqCst) {

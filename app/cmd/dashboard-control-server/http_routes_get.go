@@ -122,6 +122,8 @@ func (a *app) handleGet(w http.ResponseWriter, r *http.Request, path string) {
 		a.json(w, payload)
 	case "/api/calendars/health", "/api/cache/status":
 		a.json(w, a.cacheStatus())
+	case "/api/location":
+		a.json(w, readConfigLocation(a.configLocal))
 	case "/api/moon/status":
 		a.json(w, a.moonCalendarStatus())
 	case "/api/settings":

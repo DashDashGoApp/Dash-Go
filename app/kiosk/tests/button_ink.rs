@@ -27,34 +27,13 @@ use tiny_skia::Pixmap;
 mod engine;
 #[path = "button_ink/units.rs"]
 mod units;
-#[path = "control_unit/mod.rs"]
-mod control_unit;
 
 use engine::{buttons, measure, Btn, Ink};
 
 /// Documented, measured residuals: `(unit, owner_suffix, cause)`. A row that starts PASSING fails
 /// the gate, so the list can only shrink. Every cause here is the ink delta measured on this build
 /// (the report prints the numbers), not a guess at the CSS.
-const KNOWN_OPEN: [(&str, &str, &str); 9] = [
-    (
-        "controlsetsec", ">div.locktiming-grid.locktiming-grid-",
-        "the two-line `.actionbtn` block: the title's ink top matches the reference exactly (y=727) \
-         while the `.bd` line's ink ends 8 px higher, so the block's ink is 8 px shorter and its \
-         centre 2 px high. The `.bd` sub-label wraps/leads one line short for this card's 64 px \
-         grid (its first glyph is gated as text in control_surface, which already carries the \
-         card's 5/10 px cluster shift as a KNOWN_OPEN row).",
-    ),
-    (
-        "controlcalvis", "calmanager-top-actions[0]>button.cbtn.actionbtn[1]",
-        "the `.bd` sub-label's 3 wrapped lines are 1 line shorter in the port (the shaped measure of \
-         this 34-character line is narrower than WebKit's hinted pen), so the block's ink centre \
-         moves 20 px with the lost line; the `.bt` run and the button box match.",
-    ),
-    (
-        "controlcalvis", "calmanager-actions[3]>button.cbtn.actionbtn[0]",
-        "same `.bd` wrap seam on the local-calendar row: 2 wrapped lines are missing, so the block's \
-         ink is 28 px shorter and its bbox starts on the surviving line (x moves with the wrap).",
-    ),
+const KNOWN_OPEN: [(&str, &str, &str); 4] = [
     (
         "osk_1920x1080", "div.oskrow[0]>button.oskkey[8]",
         "the digit `9`'s ink is 5 px narrower and its centre 2.5 px left of the reference's: the key \
@@ -66,20 +45,6 @@ const KNOWN_OPEN: [(&str, &str, &str); 9] = [
         "the apostrophe's ink (4 px narrower, 3 px taller) is the `'` glyph's own shape at 22 px: the \
          compact tier's glyph box is 1 px inside the scan window while the raised quote's ink is \
          asymmetric; the key's box and label origin match.",
-    ),
-    (
-        "controlcalvis", "button.calchip.off[0]",
-        "an UNMEASURABLE pill: `.calchip.off` paints `color:var(--dim)` on a `--dim`-washed fill \
-         (the two are 8-12 RGB apart), so the 60-level ink test also catches the pill's own edge and \
-         the bbox is the pill, not its label (the reference's edge ink is 31 px taller). The pill's \
-         box, its label and the row are joined by the controlcalvis gate; kept here so the residual \
-         is named rather than silently dropped.",
-    ),
-    (
-        "controlcalvis", "button.calchip.on[0]",
-        "the `.calchip.on` pill's scan window also holds its `✓` (a fallback-face tick painted \
-         beside the label): the tick + label block is 18 px wider in the port and starts 4 px \
-         further right, moving the bbox centre; the chip's box and the label's first glyph match.",
     ),
     (
         "launcher_1024x600", "button.app-launcher-tile[7]",
@@ -123,34 +88,8 @@ struct Unit {
     cap: Value,
 }
 
-fn control_units(fdir: &str, pngs: &Path) -> Vec<Unit> {
-    let mut rp = Replay::new(load_faces(fdir));
-    let mut out = Vec::new();
-    for u in control_unit::UNITS.iter() {
-        let name = format!("{}_{}", u.scene, u.wh);
-        if !pngs.join(format!("{name}.png")).exists() { continue; }
-        let (build, cap) = control_unit::build_unit(u, &mut rp);
-        let scene = Scene::from_json(&cap);
-        let mut items: Vec<_> = scene.items.iter().filter(|i| !i.owner.as_deref().is_some_and(|o| o.contains("#ctrl"))).cloned().collect();
-        items.extend(build.items.iter().cloned());
-        out.push(Unit { name, native: scene.with_items(items), cap });
-    }
-    // The Calendars page's Quick-visibility popup is its own gate's unit.
-    if pngs.join("controlcalvis_1920x1080.png").exists() {
-        let u = control_unit::Unit { scene: "controlcalvis", payload: "controlcalvis", wh: "1920x1080",
-            tab: dashgo_kiosk::kiosk::apps::control::Tab::Calendars, locked: false, health_open: false,
-            display_open: None, display: false, system_open: None };
-        let (build, cap) = control_unit::build_unit(&u, &mut rp);
-        let scene = Scene::from_json(&cap);
-        let mut items: Vec<_> = scene.items.iter().filter(|i| !i.owner.as_deref().is_some_and(|o| o.contains("#ctrl"))).cloned().collect();
-        items.extend(build.items.iter().cloned());
-        out.push(Unit { name: "controlcalvis_1920x1080".into(), native: scene.with_items(items), cap });
-    }
-    out
-}
-
 fn all_units(fdir: &str, pngs: &Path) -> Vec<Unit> {
-    let mut out = control_units(fdir, pngs);
+    let mut out = Vec::new();
     for (vw, vh, profile) in [(1920u32, 1080u32, "lite"), (1024u32, 600u32, "balanced")] {
         let tag = format!("{vw}x{vh}");
         let has = |n: &str| pngs.join(format!("{n}_{tag}.png")).exists();

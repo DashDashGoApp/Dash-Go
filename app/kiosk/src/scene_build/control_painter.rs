@@ -19,15 +19,8 @@ pub(crate) const DIM: &str = "rgb(138, 138, 147)";
 pub(crate) const LINE: &str = "rgb(67, 69, 79)";
 pub(crate) const BG: &str = "rgb(10, 10, 13)";
 pub(crate) const CARD: &str = "rgba(255, 255, 255, 0.045)";
-pub(crate) const TILE: &str = "rgba(255, 255, 255, 0.04)";
 /// `#ctrl{background:rgba(0,0,0,0.6)}` (`control-overlay.css:5`) — a literal in 1.5.26, no theme var.
 pub(crate) const SCRIM: &str = "rgba(0, 0, 0, 0.6)";
-/// `#ctrlclose{background:rgba(255,255,255,0.055)}` (`control-overlay.css:20`) — literal in 1.5.26
-/// (only its border and colour come from the theme).
-pub(crate) const CLOSE_BG: &str = "rgba(255, 255, 255, 0.055)";
-/// `#ctrlmsg{background:rgba(0,0,0,0.18);border:1px solid transparent}`
-/// (`control-status-maintenance.css:5`) — literal in 1.5.26; the toast's TEXT is `var(--dim)`.
-pub(crate) const MSG_BG: &str = "rgba(0, 0, 0, 0.18)";
 pub(crate) const PANEL_SHADOW: &str = "rgba(0, 0, 0, 0.52) 0px 18px 55px 0px";
 
 /// One built console: the items, the panel and every box a press can land on.
@@ -244,12 +237,6 @@ fn ink_paint(t: &ShellTokens, key: &str) -> Option<String> {
 }
 
 impl<'a> Painter<'a> {
-    /// FX83: the VIEWPORT WIDTH the build is laying out against — the only input the console's
-    /// `@media` grid tiers have (`scene_build::control_tier`).
-    pub(crate) fn vw(&self) -> f64 {
-        self.b.vp[2] as f64
-    }
-
     pub(crate) fn boxy(&mut self, r: Rect, st: &PaintStyle, key: &str) {
         if self.dry {
             return;
@@ -364,22 +351,22 @@ pub(crate) struct PressInk {
     /// (`consistency.css:31-36`). `--ctrl-warn-bg` is absent ON PURPOSE: `.cbtn.warning:active`
     /// (`:42`, four class-level selectors) out-specifies the pressed block, so a warning button
     /// keeps its warn fill while pressed.
-    pub button_fills: [[f32; 4]; 4],
+    pub button_fills: Vec<[f32; 4]>,
 }
 
 pub(crate) fn press_ink(theme: &str) -> PressInk {
     let shell = super::control_shell_tokens::shell_tokens(&crate::visual::palette::Palette::from_theme(theme), theme);
-    // The painter's colour convention is `parse_color`'s: rgb in 0..255, alpha in 0..1 (`BoxItem.bg`).
-    let p = |c: crate::visual::varcolor::Rgba| [c.r * 255.0, c.g * 255.0, c.b * 255.0, c.a];
+    let ink = super::cx::ink::Ink::of(theme);
     PressInk {
-        fill: p(shell.ctrl.accent_bg_strong),
-        border: p(shell.ctrl.accent_border),
-        button_fills: [
-            super::parse_color(&shell.fill),
-            super::parse_color(&shell.fill_quiet),
-            super::parse_color(&shell.accent_bg),
-            super::parse_color(&shell.danger_bg),
-        ],
+        fill: super::parse_color(&ink.press),
+        border: super::parse_color(&ink.accent),
+        // The console's own controls, then the pop-ups that open over it.
+        button_fills: ink
+            .pressable()
+            .into_iter()
+            .chain([shell.fill.as_str(), shell.fill_quiet.as_str(), shell.accent_bg.as_str(), shell.danger_bg.as_str()])
+            .map(super::parse_color)
+            .collect(),
     }
 }
 

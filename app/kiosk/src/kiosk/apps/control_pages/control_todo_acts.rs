@@ -29,12 +29,11 @@ pub(crate) fn tap(c: &mut Control, rest: &str, now_ms: i64) -> Option<Act> {
     if let Some(slot) = rest.strip_prefix("slot:") {
         return Some(slot_toggle(c, slot, now_ms));
     }
-    if let Some(slot) = rest.strip_prefix("save:") {
-        return Some(save_mapping(c, slot));
+    if let Some((slot, list)) = rest.strip_prefix("map:").and_then(|r| r.split_once(':')) {
+        return Some(save_mapping(c, slot, list));
     }
     if rest == "create" {
-        let name = c.settingspage.as_ref().map(|s| s.osk.value()).unwrap_or_default();
-        return Some(create_list(c, &name));
+        return super::control_osk::add_button(c, "osk:todo:new", now_ms);
     }
     None
 }
@@ -88,10 +87,10 @@ fn slot_toggle(c: &mut Control, slot: &str, _now_ms: i64) -> Act {
 
 /// `todoMapSelect`'s `Save mapping` (`:314-320`): the CURRENT mapping for that slot is the closed
 /// select's selected option (there is no picker widget: see `control_set_todo`).
-fn save_mapping(c: &mut Control, slot: &str) -> Act {
-    let Some(model) = c.settingspage.as_ref().and_then(|s| s.todo.clone()) else { return Act::None };
-    let fallback = if slot == "todo" { "local-todo" } else { "local-grocery" };
-    let want = model.get("map").and_then(|m| m.get(slot)).and_then(|v| v.as_str()).unwrap_or(fallback);
+fn save_mapping(c: &mut Control, slot: &str, want: &str) -> Act {
+    if !matches!(slot, "todo" | "grocery") {
+        return Act::None;
+    }
     let v = match api::todo_map(&mut c.auth, slot, want) {
         Ok(v) => v,
         Err(e) => return relock(c, e, "The list destination could not be updated."),

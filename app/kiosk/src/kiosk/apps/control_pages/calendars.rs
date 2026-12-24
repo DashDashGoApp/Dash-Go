@@ -23,20 +23,9 @@ mod adopt_tbl;
 pub(crate) use adopt_tbl::adopt;
 
 use super::super::control::{Act, Control};
-use crate::scene_build::control::{ControlSpec, Painter};
-use crate::scene_build::Rect;
 
 /// One press on the Calendars page. `None` = not this page's tag.
 pub(crate) fn tap(c: &mut Control, tag: &str, _now_ms: i64) -> Option<Act> {
-    if let Some(rest) = tag.strip_prefix("sec:calendars:") {
-        let idx = rest.parse::<usize>().unwrap_or(usize::MAX);
-        let open = c.cal_open != Some(idx);
-        c.cal_open = if open { Some(idx) } else { None };
-        if open {
-            load(c, idx);
-        }
-        return Some(Act::Rebuild);
-    }
     if !tag.starts_with("cal:") && !tag.starts_with("calh:") && !tag.starts_with("lay:") && !tag.starts_with("hsc:") && !tag.starts_with("cv:") && !tag.starts_with("osk:") {
         return None;
     }
@@ -50,13 +39,6 @@ pub(crate) fn tap(c: &mut Control, tag: &str, _now_ms: i64) -> Option<Act> {
     Some(action(c, tag))
 }
 
-/// The page's first show: `data-default-open="true"` on `cals` opens it and its lazy read runs.
-pub(crate) fn default_open(c: &mut Control) {
-    if c.cal_open.is_none() {
-        c.cal_open = Some(0);
-        load(c, 0);
-    }
-}
 
 /// What a write owes once ITS OWN answer (and the re-read that follows it) has landed. `1.5.26`
 /// composes each of these from the SERVER's answer, never from the guess it painted, so the work has
@@ -215,9 +197,7 @@ fn action(c: &mut Control, tag: &str) -> Act {
         // `Open Dashboard typography →` (`:40-41`): `openDashboardTypographyTarget("calendar")`
         // switches the console to Display's Dashboard-display card.
         "lay:typography" => {
-            c.tab = super::super::control_tabs::Tab::Display;
-            c.display_open = Some(2);
-            c.load_display_card(2);
+            super::super::control_ui::goto(c, super::super::control_tabs::Tab::Display, 2);
             return Act::Rebuild;
         }
         // Moon: `api("/api/moon/update","POST",{})` then `renderCtrlMoon()` (`:33-34`).
@@ -318,9 +298,4 @@ fn name_for(m: &Manage, url: &str) -> String {
         .find(|r| r.source == url)
         .map(|r| r.name.clone())
         .unwrap_or_default()
-}
-
-/// The page body (`#ctrlpage-calendars`), painted by `scene_build/control_calendars.rs`.
-pub(crate) fn paint(p: &mut Painter, spec: &ControlSpec, page: Rect, cursor: &mut f64, root: &str) -> f64 {
-    crate::scene_build::control_calendars::calendars(p, spec, page, cursor, root)
 }

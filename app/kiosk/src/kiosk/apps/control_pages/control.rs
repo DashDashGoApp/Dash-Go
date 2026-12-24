@@ -23,8 +23,6 @@
 use serde_json::{json, Value};
 
 use crate::data::settings_page as api;
-use crate::scene_build::control::{ControlSpec, Painter};
-use crate::scene_build::Rect;
 
 use super::super::control::{Act, Control};
 use super::ctl_lane::{self, Site};
@@ -77,17 +75,6 @@ pub(crate) fn tap(c: &mut Control, tag: &str, now_ms: i64) -> Option<Act> {
     if c.tab != super::super::control::Tab::Settings {
         return None;
     }
-    if let Some(rest) = tag.strip_prefix("sec:") {
-        let idx: usize = rest.parse().ok()?;
-        let open = c.settingspage.as_ref().and_then(|s| s.open) != Some(idx);
-        let mut st = c.settingspage.take().unwrap_or_default();
-        st.open = if open { Some(idx) } else { None };
-        c.settingspage = Some(st);
-        if open && !loaded(c, idx) {
-            load(c, idx);
-        }
-        return Some(Act::Rebuild);
-    }
     // F22j-b: the OSK text seam (its own module keeps this page inside the size guard).
     if tag.starts_with("osk:") {
         return super::control_osk::on_tap(c, tag, now_ms);
@@ -99,6 +86,9 @@ pub(crate) fn tap(c: &mut Control, tag: &str, now_ms: i64) -> Option<Act> {
     }
     // FX66-1/FX66-2: the People forms' buttons and the inbox-PIN keypad's caps (`peopleRenameForm`,
     // `peopleInboxPINForm`, `peopleOpenInboxPINKeypad`).
+    if tag == "set:people:add" {
+        return super::control_osk::add_button(c, "osk:people:add", now_ms);
+    }
     if tag.starts_with("pp:") {
         return super::control_people_acts::press(c, tag);
     }
@@ -161,7 +151,12 @@ pub(crate) fn tap(c: &mut Control, tag: &str, now_ms: i64) -> Option<Act> {
             }
             "confirm-archive" => return Some(people_op(c, json!({ "op": "archive", "id": id }))),
             "restore" => return Some(people_op(c, json!({ "op": "restore", "id": id }))),
-            "confirm-remove" => return Some(people_op(c, json!({ "op": "delete", "id": id, "resolution": "unassign", "reassignTo": "" }))),
+            "confirm-remove" => {
+                // `<person>:<who takes over>`; nobody named = the work becomes unassigned.
+                let (id, to) = id.split_once(':').unwrap_or((id, ""));
+                let resolution = if to.is_empty() { "unassign" } else { "reassign" };
+                return Some(people_op(c, json!({ "op": "delete", "id": id, "resolution": resolution, "reassignTo": to })));
+            }
             "pin-remove" => {
                 put(c, |s| s.confirm = Some(("remove-pin".into(), id.into())));
                 return Some(Act::Rebuild);
@@ -220,16 +215,6 @@ pub(crate) fn submit(c: &mut Control, site: Site, path: &str, body: Value, after
         }
 }
 
-/// True when card `idx` already has its model (`data-lazy` bodies are built ONCE).
-fn loaded(c: &Control, idx: usize) -> bool {
-    let Some(st) = c.settingspage.as_ref() else { return false };
-    match idx {
-        0 => st.security.is_some(),
-        1 => st.location.is_some(),
-        2 => st.people.is_some(),
-        _ => st.todo.is_some(),
-    }
-}
 
 /// A card's first-open read (`data-lazy`) — on the console's request lane (FX57).
 pub(crate) fn load(c: &mut Control, idx: usize) {
@@ -291,9 +276,4 @@ impl Control {
         st.search = term.to_string();
         self.settingspage = Some(st);
     }
-}
-
-/// The page painter (`scene_build/control_set.rs`).
-pub(crate) fn paint(p: &mut Painter, spec: &ControlSpec, page: Rect, cursor: &mut f64, root: &str) -> f64 {
-    crate::scene_build::control_set::control_page(p, spec, page, cursor, root)
 }

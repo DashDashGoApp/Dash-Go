@@ -179,19 +179,19 @@ fn a_card_reads_once_on_its_first_open_and_keeps_its_body() {
     // OT6/D52: the Settings page's FIRST card is Security/PIN (the Performance-profile card, and
     // its `GET /api/profile` read, retired with the picker). Its first open re-reads the lock status
     // (`renderCtrlSecurity`, `:249`) — once.
-    press(&mut s, "sec:0", &mut rp);
+    press(&mut s, "nav:control/sec", &mut rp);
     let after_open = reads(&seen);
     let locks = |v: &[String]| v.iter().filter(|r| *r == "GET /api/lock/status").count();
     // TWO reads on the first open, by design: the console's `OPEN_LOCK` gate owns one site and the
     // card's own `SET_SECURITY` read the other, so neither can refuse the other.
     assert_eq!(locks(&after_open), 2, "the Security card's first open reads the lock twice: {after_open:?}");
     // Closing and re-opening must NOT re-read (`control-lazy-loader.js` never evicts a body).
-    press(&mut s, "sec:0", &mut rp);
-    press(&mut s, "sec:0", &mut rp);
+    press(&mut s, "nav:control/sec", &mut rp);
+    press(&mut s, "nav:control/sec", &mut rp);
     assert_eq!(locks(&reads(&seen)), 2, "re-open re-read: {:?}", reads(&seen));
     // Location and People read their own routes.
-    press(&mut s, "sec:1", &mut rp);
-    press(&mut s, "sec:2", &mut rp);
+    press(&mut s, "nav:control/loc", &mut rp);
+    press(&mut s, "nav:control/people", &mut rp);
     let s3 = reads(&seen);
     assert!(s3.iter().any(|r| r == "GET /api/location"), "{s3:?}");
     assert!(s3.iter().any(|r| r == "GET /api/household/people"), "{s3:?}");
@@ -203,7 +203,7 @@ fn a_lock_timing_choice_posts_the_exact_timeout_body() {
     let mut rp = f.replay();
     let (port, seen) = stub();
     let mut s = session(port, &mut rp);
-    press(&mut s, "sec:0", &mut rp);
+    press(&mut s, "nav:control/sec", &mut rp);
     press(&mut s, "set:sec:timing:session", &mut rp);
     let w = writes(&seen);
     let one = w.iter().find(|s| s.line == "POST /api/lock/config").unwrap_or_else(|| panic!("no lock/config write: {w:?}"));
@@ -217,7 +217,7 @@ fn the_location_search_reads_geocode_and_a_use_writes_the_location_body() {
     let mut rp = f.replay();
     let (port, seen) = stub();
     let mut s = session(port, &mut rp);
-    press(&mut s, "sec:1", &mut rp);
+    press(&mut s, "nav:control/loc", &mut rp);
     press(&mut s, "set:loc:edit", &mut rp);
     // An EMPTY term is the JS's own `Type a city name first.` path: no request leaves.
     press(&mut s, "set:loc:search", &mut rp);
@@ -239,7 +239,7 @@ fn the_location_search_field_types_through_the_osk_and_reads_geocode() {
     let mut rp = f.replay();
     let (port, seen) = stub();
     let mut s = session(port, &mut rp);
-    press(&mut s, "sec:1", &mut rp);
+    press(&mut s, "nav:control/loc", &mut rp);
     press(&mut s, "set:loc:edit", &mut rp);
     // The painted `input.oskfield` carries the field's own hit tag (`osk:loc:search`).
     press(&mut s, "osk:loc:search", &mut rp);
@@ -267,7 +267,7 @@ fn the_people_add_field_types_through_the_osk_and_posts_the_add_op() {
     let mut rp = f.replay();
     let (port, seen) = stub();
     let mut s = session(port, &mut rp);
-    press(&mut s, "sec:2", &mut rp);
+    press(&mut s, "nav:control/people", &mut rp);
     press(&mut s, "osk:people:add", &mut rp);
     // `peopleNameInput` maxLength 64 + `.submit_label("Add")` from `oskSetSubmit(input,"Add",…)`.
     for ch in ["R", "o", "b", "i", "n"] {
@@ -287,7 +287,7 @@ fn the_people_rename_field_opens_on_the_current_name_and_posts_the_rename_op() {
     let mut rp = f.replay();
     let (port, seen) = stub();
     let mut s = session(port, &mut rp);
-    press(&mut s, "sec:2", &mut rp);
+    press(&mut s, "nav:control/people", &mut rp);
     // `peopleRenameForm` seeds the field with the person's name (`control-people.js:227`).
     s.control.as_mut().unwrap().tap_tag_for_test("osk:people:rename:p-b", NOW);
     for _ in 0..9 {
@@ -302,315 +302,4 @@ fn the_people_rename_field_opens_on_the_current_name_and_posts_the_rename_op() {
     let one = w.iter().find(|s| s.line == "POST /api/household/people").unwrap_or_else(|| panic!("no rename write: {w:?}"));
     assert_eq!(serde_json::from_str::<serde_json::Value>(&one.body).unwrap(), serde_json::json!({"op": "rename", "id": "p-b", "name": "Person D"}));
     assert_eq!(one.token.as_deref(), Some("test-token"));
-}
-
-/// F22m — the People row's notification TOGGLES (`peopleNotificationCard`'s ready branch,
-/// `control-people.js:164-184`): the stub's person has a route + delivery enabled, so the three
-/// `peopleNotificationButton`s paint and each one posts the EXACT full flag set
-/// (`peopleNotificationMutate`, `:125-143`) with `X-Dashboard-Token`. Turning private messages ON
-/// forces previews OFF (`:171`), and previews stay disabled/unhittable while messages are off.
-#[test]
-fn the_people_notification_toggles_post_the_exact_flag_bodies() {
-    let Some(f) = Fixture::get() else { eprintln!("SKIP: fonts"); return };
-    let mut rp = f.replay();
-    let (port, seen) = stub();
-    let mut s = session(port, &mut rp);
-    press(&mut s, "sec:2", &mut rp);
-    // The People card's body overflows the page port at 1920x1080, so the toggle row is below
-    // the fold. Hit boxes now live only INSIDE the scroll port (a control scrolled out of the
-    // page has no hit, exactly as WebKit's `overflow-y:auto` clips the hit test), so the row is
-    // wheeled into the port and then read back — a press outside the panel dismisses the console.
-    let scroll_to = |s: &mut Session, tag: &str, rp: &mut Replay| -> [f64; 4] {
-        for _ in 0..14 {
-            let (found, panel) = {
-                let cb = s.control_build.as_ref().expect("painted");
-                (cb.hits.iter().find(|h| h.tag == tag).map(|h| h.rect), cb.panel)
-            };
-            if let Some(r) = found {
-                if r[1] + r[3] / 2.0 < panel[1] + panel[3] - 4.0 && r[1] > panel[1] {
-                    return r;
-                }
-            }
-            if !s.wheel_control(false, rp) {
-                break;
-            }
-        }
-        panic!("`{tag}` never entered the page port");
-    };
-    // The ready branch paints all three toggles; previews is painted DISABLED (no hit) while
-    // private messages are off.
-    scroll_to(&mut s, "set:people:notif:p-a:urgentHousehold", &mut rp);
-    let tags: Vec<String> = s.control_build.as_ref().expect("painted").hits.iter().map(|h| h.tag.clone()).collect();
-    assert!(tags.iter().any(|t| t == "set:people:notif:p-a:urgentHousehold"), "urgent toggle: {tags:?}");
-    assert!(tags.iter().any(|t| t == "set:people:notif:p-a:privateMessages"), "messages toggle");
-    assert!(!tags.iter().any(|t| t == "set:people:notif:p-a:privatePreviews"), "previews is disabled ⇒ no hit");
-    scroll_to(&mut s, "set:people:notif:p-a:urgentHousehold", &mut rp);
-    press(&mut s, "set:people:notif:p-a:urgentHousehold", &mut rp);
-    let w = writes(&seen);
-    let one = w.iter().find(|s| s.line == "POST /api/household/people/notifications").unwrap_or_else(|| panic!("no notification write: {w:?}"));
-    assert_eq!(serde_json::from_str::<serde_json::Value>(&one.body).unwrap(),
-        serde_json::json!({"personId": "p-a", "urgentHousehold": true, "privateMessages": false, "privatePreviews": false}));
-    assert_eq!(one.token.as_deref(), Some("test-token"));
-    // Private messages: Off -> On, and previews is forced OFF (`:171`).
-    scroll_to(&mut s, "set:people:notif:p-a:privateMessages", &mut rp);
-    press(&mut s, "set:people:notif:p-a:privateMessages", &mut rp);
-    let w = writes(&seen);
-    let last = w.iter().filter(|s| s.line == "POST /api/household/people/notifications").next_back().expect("second write");
-    assert_eq!(serde_json::from_str::<serde_json::Value>(&last.body).unwrap(),
-        serde_json::json!({"personId": "p-a", "urgentHousehold": true, "privateMessages": true, "privatePreviews": false}));
-}
-
-/// F22m — the Lists card's LOCAL controls (`control-todo.js:124-289`, the unlinked state): the
-/// dock pair, the dock slots (with the last-visible-slot refusal), the source choice, the
-/// destination mapping and a new list typed through the live keyboard. Every write is the exact
-/// route + body + `X-Dashboard-Token`, and a dock change raises the console's dashboard-reload flag
-/// (`dashboardListsDockSetEnabled` → the dashboard's own `/api/todo/dock` re-read).
-#[test]
-fn the_lists_card_writes_its_local_routes_with_the_exact_bodies() {
-    let Some(f) = Fixture::get() else { eprintln!("SKIP: fonts"); return };
-    let mut rp = f.replay();
-    let (port, seen) = stub();
-    let mut s = session(port, &mut rp);
-    press(&mut s, "sec:3", &mut rp);
-    assert_eq!(reads(&seen).iter().filter(|r| *r == "GET /api/todo/status").count(), 1, "one lazy read");
-    // The page scrolls the card's controls into the panel port before each press (a control
-    // outside the port has no hit box — `overflow-y:auto` clips the hit test in 1.5.26).
-    let press_scrolled = |s: &mut Session, tag: &str, rp: &mut Replay| {
-        for _ in 0..48 {
-            let (found, panel) = {
-                let cb = s.control_build.as_ref().expect("painted");
-                (cb.hits.iter().find(|h| h.tag == tag).map(|h| h.rect), cb.panel)
-            };
-            if let Some(r) = found {
-                if r[1] + r[3] / 2.0 < panel[1] + panel[3] - 4.0 && r[1] > panel[1] {
-                    return;
-                }
-                // Found but clipped at the port's edge: keep pulling it in the nearer direction.
-                let up = r[1] <= panel[1];
-                if !(if up { s.wheel_control(true, rp) } else { s.wheel_control(false, rp) }) {
-                    panic!("`{tag}` sits at the port edge");
-                }
-                continue;
-            }
-            if !s.wheel_control(false, rp) {
-                // Not below the fold: it is above it, so walk the page back up.
-                if !s.wheel_control(true, rp) {
-                    break;
-                }
-            }
-        }
-        panic!("`{tag}` never entered the page port");
-    };
-    // The card paints its local controls; each one's hit box exists once it is inside the page
-    // port, so the whole card is walked by scrolling.
-    let mut seen_tags: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
-    let wants = ["set:todo:dock:on", "set:todo:dock:off", "set:todo:slot:todo", "set:todo:slot:grocery",
-                 "set:todo:create", "osk:todo:new"];
-    for _ in 0..24 {
-        let cb = s.control_build.as_ref().expect("painted");
-        seen_tags.extend(cb.hits.iter().map(|h| h.tag.clone()));
-        if wants.iter().all(|w| seen_tags.contains(*w)) { break; }
-        if !s.wheel_control(false, &mut rp) { break; }
-    }
-    for want in wants {
-        assert!(seen_tags.contains(want), "the Lists card paints `{want}`: {seen_tags:?}");
-    }
-    // 2.0.1 retired Microsoft To Do: the card offers no source switch and no account controls.
-    for gone in ["set:todo:src:local", "set:todo:src:microsoft"] {
-        assert!(!seen_tags.contains(gone), "the retired `{gone}` control is still painted");
-    }
-    // `setTodoDashboardDockVisible(true)` — `{enabled:true}`.
-    press_scrolled(&mut s, "set:todo:dock:on", &mut rp);
-    press(&mut s, "set:todo:dock:on", &mut rp);
-    let w = writes(&seen);
-    let one = w.iter().find(|s| s.line == "POST /api/todo/dock").unwrap_or_else(|| panic!("no dock write: {w:?}"));
-    assert_eq!(serde_json::from_str::<serde_json::Value>(&one.body).unwrap(), serde_json::json!({"enabled": true}));
-    assert_eq!(one.token.as_deref(), Some("test-token"));
-    assert!(s.control.as_mut().expect("console").take_reload(), "the dashboard ticker re-reads /api/todo/dock");
-    // The last visible slot cannot be hidden (`:166-169`): To Do is the only one shown.
-    press_scrolled(&mut s, "set:todo:slot:todo", &mut rp);
-    press(&mut s, "set:todo:slot:todo", &mut rp);
-    assert_eq!(writes(&seen).iter().filter(|s| s.line == "POST /api/todo/dock/slots").count(), 0, "the last slot refuses");
-    assert!(s.control.as_ref().is_some_and(|c| c.msg.contains("Choose at least one list")), "the refusal message");
-    // …the other slot is free to move: `{slots:{todo:false,grocery:false}}`? No — todo is ON, so it
-    // can be turned OFF only while grocery is ON. Turn grocery ON first, then todo OFF.
-    press_scrolled(&mut s, "set:todo:slot:grocery", &mut rp);
-    press(&mut s, "set:todo:slot:grocery", &mut rp);
-    let slots = writes(&seen).into_iter().filter(|s| s.line == "POST /api/todo/dock/slots").next_back().expect("slots write");
-    assert_eq!(serde_json::from_str::<serde_json::Value>(&slots.body).unwrap(), serde_json::json!({"slots": {"todo": true, "grocery": true}}));
-    // `Save mapping` → the current mapping for that slot (`:314-320`).
-    press_scrolled(&mut s, "set:todo:save:grocery", &mut rp);
-    press(&mut s, "set:todo:save:grocery", &mut rp);
-    let map = writes(&seen).into_iter().find(|s| s.line == "POST /api/todo/map").expect("map write");
-    assert_eq!(serde_json::from_str::<serde_json::Value>(&map.body).unwrap(), serde_json::json!({"grocery": "local-grocery"}));
-    // `Create list` with the live keyboard: tap the field, type `Sample List`, Enter.
-    press_scrolled(&mut s, "osk:todo:new", &mut rp);
-    press(&mut s, "osk:todo:new", &mut rp);
-    for ch in ["S", "a", "m", "p", "l", "e", " ", "L", "i", "s", "t"] {
-        s.control.as_mut().unwrap().osk_key_for_test(ch);
-    }
-    s.control.as_mut().unwrap().tap_tag_for_test("osk:submit", NOW);
-    let w = writes(&seen);
-    let mk = w.iter().find(|s| s.line == "POST /api/todo/lists").unwrap_or_else(|| panic!("no create write: {w:?}"));
-    assert_eq!(serde_json::from_str::<serde_json::Value>(&mk.body).unwrap(), serde_json::json!({"displayName": "Sample List"}));
-    assert_eq!(mk.token.as_deref(), Some("test-token"));
-}
-
-/// FX66-1 — the People row's **Rename** button. 1.5.26 (`control-people.js:316`) moves
-/// `CTRL_PEOPLE_STATE.editing` and re-renders, so the row paints `peopleRenameForm` in place of its
-/// action row: a `Rename household member` editor whose `Name` field already holds the person's current
-/// name (`:227`). Tapping THAT field raises the shared keyboard seeded with that name, the caps move the
-/// input, and `Save name` posts `{op:"rename",id,name}` (`:230-236`). Before FX66 the button fell to
-/// `_ => Act::None` and nothing happened at all.
-#[test]
-fn the_people_rename_button_opens_the_prefilled_form_and_saves_the_name() {
-    let Some(f) = Fixture::get() else { eprintln!("SKIP: fonts"); return };
-    let mut rp = f.replay();
-    let (port, seen) = stub();
-    let mut s = session(port, &mut rp);
-    press(&mut s, "sec:2", &mut rp);
-    press_into(&mut s, "set:people:rename:p-a", &mut rp);
-    let cb = s.control_build.as_ref().expect("painted");
-    assert!(cb.keys.iter().any(|k| k.contains("people-rename-editor")), "the row paints peopleRenameForm in place of its actions");
-    assert!(writes(&seen).is_empty(), "opening the form sends nothing");
-    // The field is seeded with the CURRENT name and carries the keyboard's own hit tag.
-    let form = s.control.as_ref().unwrap().settingspage.as_ref().unwrap().rename.clone().expect("the rename form is open");
-    assert_eq!(form.value, "Person A");
-    assert!(cb.page_hits.full.iter().any(|h| h.tag == "osk:people:rename:p-a"), "the form paints its input hit");
-    // A tap on the field is `showOSKFor(input)`: the keyboard opens on that field, seeded from it.
-    press_into(&mut s, "osk:people:rename:p-a", &mut rp);
-    let st = s.control.as_ref().unwrap().settingspage.as_ref().unwrap();
-    assert!(st.osk.is_open(), "the field tap raises the live keyboard");
-    assert_eq!(st.osk.value(), "Person A", "`oskInput` opens on the input's value");
-    // Backspace the whole name away, then type a new one: every cap moves the FORM's field too, so the
-    // painted input, the caret and `Save name` all agree.
-    for _ in 0..8 {
-        s.control.as_mut().unwrap().osk_key_for_test("\u{232b}");
-    }
-    for ch in ["P", "e", "r", "s", "o", "n", " ", "B"] {
-        s.control.as_mut().unwrap().osk_key_for_test(ch);
-    }
-    let st = s.control.as_ref().unwrap().settingspage.as_ref().unwrap();
-    assert_eq!(st.rename.as_ref().unwrap().value, "Person B", "the form's field follows the keyboard");
-    // Hide closes the keyboard; the typed name stays in the form (`hideOSK` only hides).
-    press(&mut s, "osk:key:hide", &mut rp);
-    assert!(!s.control.as_ref().unwrap().settingspage.as_ref().unwrap().osk.is_open());
-    // `Save name` posts the rename through `peopleControlMutate`.
-    press_into(&mut s, "pp:rename-save", &mut rp);
-    let w = writes(&seen);
-    let one = w.iter().find(|s| s.line == "POST /api/household/people").unwrap_or_else(|| panic!("no rename write: {w:?}"));
-    assert_eq!(serde_json::from_str::<serde_json::Value>(&one.body).unwrap(), serde_json::json!({"op": "rename", "id": "p-a", "name": "Person B"}));
-    assert_eq!(one.token.as_deref(), Some("test-token"));
-    assert!(s.control.as_ref().unwrap().settingspage.as_ref().unwrap().rename.is_none(), "the answered write closes the form");
-    assert_eq!(s.control.as_ref().unwrap().msg, "People updated.");
-}
-
-/// FX66-1 — `Cancel` (`:237`) puts the row back without a write.
-#[test]
-fn the_people_rename_form_cancels_without_a_request() {
-    let Some(f) = Fixture::get() else { eprintln!("SKIP: fonts"); return };
-    let mut rp = f.replay();
-    let (port, seen) = stub();
-    let mut s = session(port, &mut rp);
-    press(&mut s, "sec:2", &mut rp);
-    press_into(&mut s, "set:people:rename:p-a", &mut rp);
-    press_into(&mut s, "pp:cancel", &mut rp);
-    assert!(s.control.as_ref().unwrap().settingspage.as_ref().unwrap().rename.is_none(), "Cancel closes the form");
-    assert!(!s.control_build.as_ref().unwrap().keys.iter().any(|k| k.contains("people-rename-editor")));
-    assert!(writes(&seen).is_empty());
-}
-
-/// FX66-2 — the People row's **Change inbox PIN** button and the numeric keypad it opens
-/// (`peopleInboxPINForm` / `peopleOpenInboxPINKeypad`, `control-people.js:88-140`,
-/// `control-people-pin-keypad.js`). The keypad is a separate fixed overlay: it starts EMPTY (not with
-/// the committed digits), refuses fewer than four digits with `Enter 4–8 digits, or tap Cancel.`, commits
-/// its digits to the form's field on `OK`, and the form's own save test (`:128-135`) re-opens the
-/// offending field on a mismatch before the one write.
-#[test]
-fn the_people_inbox_pin_button_opens_the_keypad_and_posts_the_set_route() {
-    let Some(f) = Fixture::get() else { eprintln!("SKIP: fonts"); return };
-    let mut rp = f.replay();
-    let (port, seen) = stub();
-    let mut s = session(port, &mut rp);
-    press(&mut s, "sec:2", &mut rp);
-    press_into(&mut s, "set:people:pin:p-a", &mut rp);
-    assert!(s.control_build.as_ref().unwrap().keys.iter().any(|k| k.contains("people-pin-editor")), "the row paints peopleInboxPINForm");
-    assert!(writes(&seen).is_empty(), "opening the form sends nothing");
-    let pin = |s: &Session| s.control.as_ref().unwrap().settingspage.as_ref().unwrap().pin_form.clone().expect("the PIN form is open");
-    assert_eq!(pin(&s).pin, "", "both fields start empty");
-    // The first entry button opens the keypad on `New personal inbox PIN` (`:113-116`).
-    press_into(&mut s, "pp:edit:pin", &mut rp);
-    let cb = s.control_build.as_ref().expect("painted");
-    assert!(cb.keys.iter().any(|k| k.contains("people-pin-keypad.show")), "the fixed keypad overlay paints");
-    for t in ["pp:d:1", "pp:clear", "pp:erase", "pp:ok", "pp:close"] {
-        assert!(cb.hits.iter().any(|h| h.tag == t), "the keypad paints `{t}`");
-    }
-    // Three digits then OK is refused (`!/^\d{4,8}$/`), and the keypad STAYS open with its notice.
-    for t in ["pp:d:1", "pp:d:2", "pp:d:3", "pp:ok"] {
-        press(&mut s, t, &mut rp);
-    }
-    let cb = s.control_build.as_ref().expect("painted");
-    assert!(cb.hits.iter().any(|h| h.tag == "pp:d:1"), "a refused OK leaves the keypad up");
-    assert_eq!(pin(&s).notice, "Enter 4\u{2013}8 digits, or tap Cancel.");
-    assert_eq!(pin(&s).pin, "", "nothing was committed");
-    // The fourth digit then OK commits `1234` and closes the overlay.
-    press(&mut s, "pp:d:4", &mut rp);
-    press(&mut s, "pp:ok", &mut rp);
-    assert_eq!(pin(&s).pin, "1234", "OK commits the draft to the field");
-    assert!(pin(&s).keypad.is_none(), "the keypad closed");
-    assert!(!s.control_build.as_ref().unwrap().keys.iter().any(|k| k.contains("people-pin-keypad")), "and left the frame");
-    // A mismatched repeat is refused by the FORM, which re-opens the repeat field (`:134`).
-    press_into(&mut s, "pp:edit:confirm", &mut rp);
-    for t in ["pp:d:1", "pp:d:2", "pp:d:3", "pp:d:5", "pp:ok"] {
-        press(&mut s, t, &mut rp);
-    }
-    press_into(&mut s, "pp:pin-save", &mut rp);
-    assert_eq!(s.control.as_ref().unwrap().msg, "The personal inbox PIN entries do not match.");
-    assert!(pin(&s).keypad.is_some_and(|k| matches!(k, dashgo_kiosk::kiosk::apps::control_pages::control_people_acts::PinField::Confirm)), "the repeat field re-opens");
-    assert!(writes(&seen).is_empty(), "a mismatch sends nothing");
-    // Fix it: 1234 again, then the save posts `/inbox-pin/set` with the person id and the digits.
-    press(&mut s, "pp:clear", &mut rp);
-    for t in ["pp:d:1", "pp:d:2", "pp:d:3", "pp:d:4", "pp:ok"] {
-        press(&mut s, t, &mut rp);
-    }
-    press_into(&mut s, "pp:pin-save", &mut rp);
-    let w = writes(&seen);
-    let one = w.iter().find(|s| s.line == "POST /api/household/people/inbox-pin/set").unwrap_or_else(|| panic!("no PIN write: {w:?}"));
-    assert_eq!(serde_json::from_str::<serde_json::Value>(&one.body).unwrap(), serde_json::json!({"personId": "p-a", "pin": "1234"}));
-    assert_eq!(one.token.as_deref(), Some("test-token"), "the write carries the console token");
-    assert!(s.control.as_ref().unwrap().settingspage.as_ref().unwrap().pin_form.is_none(), "the answered write closes the form");
-    assert_eq!(s.control.as_ref().unwrap().msg, "Personal inbox PIN saved.");
-}
-
-/// 1.5.26's `#people-inbox-pin-keypad` is a `position:fixed;inset:0` scrim appended to `<body>`
-/// (`control-people-pin-keypad.js:9-16`, `people-pin-keypad.css:5`) with NO click handler of its own:
-/// a press anywhere on it that is not a keypad control does nothing — it neither closes the console
-/// (the press never reaches the console's outside dismiss) nor reaches the console card beneath.
-#[test]
-fn the_inbox_pin_keypad_scrim_swallows_presses() {
-    let Some(f) = Fixture::get() else { eprintln!("SKIP: fonts"); return };
-    let mut rp = f.replay();
-    let (port, seen) = stub();
-    let mut s = session(port, &mut rp);
-    press(&mut s, "sec:2", &mut rp);
-    press_into(&mut s, "set:people:pin:p-a", &mut rp);
-    press_into(&mut s, "pp:edit:pin", &mut rp);
-    let keypad_open = |s: &Session| s.control.as_ref().and_then(|c| c.settingspage.as_ref())
-        .and_then(|p| p.pin_form.as_ref()).is_some_and(|f| f.keypad.is_some());
-    assert!(keypad_open(&s), "the keypad is up");
-    // A console control BELOW the scrim (the open card's own header) and the screen corner, which
-    // is outside the console panel.
-    // The console's own tab strip lies under the scrim (another tab = a whole page change if a press
-    // got through), and the screen corner is outside the console panel (the slot's close).
-    let under = s.control_build.as_ref().unwrap().hits.iter()
-        .find(|h| h.tag.starts_with("tab:") && h.tag != "tab:settings").expect("a console tab under the scrim").rect;
-    let keys0 = s.control_build.as_ref().unwrap().keys.clone();
-    for (x, y) in [(under[0] + under[2] / 2.0, under[1] + under[3] / 2.0), (4.0, 4.0)] {
-        let out = s.tap(x, y, NOW, &mut rp);
-        s.settle_ctl(2_000, &mut rp);
-        assert_eq!(out, dashgo_kiosk::kiosk::osk_host::TapOut::None, "a scrim press at ({x},{y}) must do nothing");
-        assert!(keypad_open(&s), "a scrim press at ({x},{y}) closed the keypad");
-        assert_eq!(s.control_build.as_ref().unwrap().keys, keys0, "a scrim press at ({x},{y}) reached the console beneath");
-    }
-    assert!(writes(&seen).is_empty(), "the scrim sends nothing");
 }

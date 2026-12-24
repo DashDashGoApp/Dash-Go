@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2.0.1",
+  "version": "2.1.0",
   "requiredSourceFeatures": [
     "scoped-settings-invalidation-v1",
     "focused-jsonv2-gate-v1",

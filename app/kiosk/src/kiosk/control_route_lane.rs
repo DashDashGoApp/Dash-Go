@@ -22,20 +22,16 @@ impl Session {
         // FX62-4: `managedScheduleOpenControl()`'s pending section (`:37-49`) — applied the moment the
         // console's gate has answered, which is the native `Promise.resolve(pending).then(route)`.
         let mut changed = crate::kiosk::managed_control::apply(self, rp);
-        // FX59: a Settings card waiting on its first read — captured BEFORE the adopt, so the rebuild
-        // that paints the body can be measured against the loading card it replaces.
-        let arriving = self.arriving_card();
         if self.adopt_ctl() {
             self.rebuild_control(rp);
-            if let Some((tag, prev)) = arriving {
-                self.focus_opened_card(&tag, prev, rp);
-            }
             changed = true;
         }
         let (closed, polled) = {
             let Some(c) = self.control.as_mut() else { return changed };
             let polled = crate::kiosk::apps::control_pages::system_poll::tick(c, now_ms);
-            (c.tick(now_ms), polled)
+            let disarmed = crate::kiosk::apps::control_confirm::expire(c, now_ms);
+            let mapped = crate::kiosk::apps::control_locmap::tick(c);
+            (c.tick(now_ms), polled || disarmed || mapped)
         };
         if polled && !closed {
             self.rebuild_control(rp);
@@ -60,16 +56,10 @@ impl Session {
     /// FX50 — TEST / one-shot door: block (bounded) until the console's lane is idle, adopt every
     /// answer and repaint once. The frame loop never calls this.
     pub fn settle_ctl(&mut self, ms: u64, rp: &mut Replay) -> bool {
-        let arriving = self.arriving_card();
         if !self.control.as_mut().is_some_and(|c| c.settle(ms)) {
             return false;
         }
         self.rebuild_control(rp);
-        // FX59: the same post-render focus the frame loop applies (`tick_control`): a test's settle
-        // must land where the live loop would, or it reads a page the glass never shows.
-        if let Some((tag, prev)) = arriving {
-            self.focus_opened_card(&tag, prev, rp);
-        }
         true
     }
 

@@ -108,9 +108,6 @@ impl Session {
         self.rebuild_control_once(rp);
         let max = self.control_build.as_ref().map(|b| b.max_scroll()).unwrap_or(0.0);
         self.clamp_page(max);
-        // FX83: the OPEN page's offset — WebKit's scroll anchoring pins an open first card that
-        // does not fit to the port (`control_focus::anchor_open_page`).
-        self.anchor_open_page();
     }
 
     /// One build of the console at the current state (see [`Self::rebuild_control`]).
@@ -158,6 +155,8 @@ impl Session {
             rename: s.rename.as_ref(),
             pin_form: s.pin_form.as_ref(),
             loc_editing: s.loc_editing,
+            search: &s.search,
+            pin: s.pin.as_ref(),
             osk: oskf.as_ref(),
             owed: s.owed,
         });
@@ -173,25 +172,18 @@ impl Session {
             msg: &c.msg,
             pin_notice: &c.pin_notice,
             pad_display: &c.pad.display(),
-            status_open: c.status_open,
             more_open: c.more_open,
             mapcache_details_open: c.mapcache_details_open,
-            health_open: c.health_open,
-            qa_open: c.qa_open,
             doctor_stamp: &stamp,
             profile: &profile,
-            display_open: c.display_open,
             display: disp.as_ref(),
-            content_open: c.content_open,
             content: cont.as_ref(),
-            cal_open: c.cal_open,
             cal: c.cal.as_ref(),
             cal_moon: c.cal_moon.as_ref(),
             cal_cache: c.cal_cache.as_ref(),
             cal_sched: c.cal_sched.as_ref(),
             cal_health: c.cal_health.as_ref(),
             calvis: c.calvis.as_ref(),
-            system_open: c.system_open,
             system: sys.as_ref(),
             scroll: c.scroll,
             now_ms: c.now_ms,
@@ -204,6 +196,7 @@ impl Session {
             time_value: &c.time_value,
             settings_page: sp.as_ref(),
             hsc_edit: hscv.as_ref(),
+            ui: &c.ui,
         };
         let vp = (self.panel[2], self.panel[3]);
         // F25-5: the console's live `#osk` panel paints the same theme the console shell does
@@ -224,7 +217,7 @@ impl Session {
         // console (the resting items ARE the pixels a rebuild would paint, so the clear is exact).
         let mut items = built.items.clone();
         if let Some(p) = c.press.as_ref() {
-            super::control_press::paint(&mut items, &built.hits, p);
+            super::control_press::paint(&mut items, &built.hits, p, built.page, c.scroll);
         }
         // `Session::panel` stays the VIEWPORT (the console's own panel is `built.panel`); rebuilding
         // must not shrink the viewport it lays out against.
@@ -241,10 +234,6 @@ impl Session {
         // FX66-2: the inbox-PIN keypad's `inset:0` scrim (appended to body, no handler) swallows every press but its own.
         if self.control.as_ref().and_then(|c| c.settingspage.as_ref()).and_then(|p| p.pin_form.as_ref()).is_some_and(|f| f.keypad.is_some())
             && !self.control_build.as_ref().and_then(|cb| hit_at(&cb.hits, x, y)).is_some_and(|h| h.tag.starts_with("pp:")) { return TapOut::None; }
-        // FX63-2: a pointerdown ON THE PAGE is the epoch 1.5.26's `scrollRootState` counts
-        // (`settings-scroll-lifecycle.js:15`), recorded before any toggle reads it (`:115`) — a press
-        // outside the page port is not counted, exactly like the reference's page-root listener.
-        self.mark_page_input(x, y);
         let Some(cb) = self.control_build.as_ref() else { return TapOut::Outside };
         let (px, py, pw, ph) = (cb.panel[0], cb.panel[1], cb.panel[2], cb.panel[3]);
         // F22m: the live keyboard is `position:fixed` OVER the console (`#osk`, `z-index:10020`), and
@@ -264,17 +253,11 @@ impl Session {
         }
         let tag = hit_at(&cb.hits, x, y).map(|h| h.tag.clone());
         let Some(tag) = tag else { return TapOut::Hit(0) };
-        // The card's frame BEFORE the press: `focusCtrlSection` needs the before/after heights to
-        // tell an OPEN from a collapse (only an open is scrolled into view).
-        let card_before = cb.cards.iter().find(|(t, _)| *t == tag).map(|(_, r)| *r);
         // The keyboard's own background: the press lands on `#osk` and does nothing.
         if tag == "osk:panel" {
             return TapOut::Hit(0);
         }
         let Some(c) = self.control.as_mut() else { return TapOut::Hit(0) };
-        // FX26c: the Messages card that was open BEFORE this press — `keepMessagesAnchor` needs it
-        // to know which body the accordion is about to take away.
-        let prev_open = c.content_open;
         let act = c.tap(&tag, now_ms);
         // FX26a: a page switch clears the pressed paint on the tab that is no longer selected —
         // `setCtrlPageVisual` calls `markCtrlTabPressed(b,false)` for every other tab
@@ -288,17 +271,7 @@ impl Session {
         match act {
             apps::control::Act::Close => TapOut::Outside,
             apps::control::Act::Rebuild => {
-                // FX26c: the Messages page anchors the pressed summary (`keepMessagesAnchor`,
-                // `control-navigation.js:136-142`) as a PRE-BUILD scroll change, so the anchor rides
-                // in the ONE rebuild the toggle already pays for (FX25). Every other page keeps
-                // `focusCtrlSection` below.
-                self.anchor_messages_card(&tag, prev_open);
                 self.rebuild_control(rp);
-                // `focusCtrlSection` (`control-navigation.js:110-125`): a card that just OPENED and
-                // does not fit the page port is scrolled into view (it returns early for Messages).
-                if let Some(prev) = card_before {
-                    self.focus_opened_card(&tag, prev, rp);
-                }
                 // F22m: `showOSKFor` ends with `input.scrollIntoView({block:"center"})`
                 // (`shared-osk.js:207`) — the focused field is brought to the page's centre so it
                 // stays visible above the keyboard (the keyboard is `position:fixed` at the bottom).

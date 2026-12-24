@@ -87,7 +87,8 @@ pub(super) fn fire(c: &mut Control, tag: &str, now_ms: i64) -> Act {
         }
         t if t.starts_with("sys:backup-restore:") || t.starts_with("sys:backup-delete:") => {
             let restore = t.starts_with("sys:backup-restore:");
-            let name = t.split_once(':').map(|(_, n)| n.to_string()).unwrap_or_default();
+            // The name is everything after the action, colons included.
+            let name = t.splitn(3, ':').nth(2).unwrap_or_default().to_string();
             c.msg = if restore {
                 "Creating a safety backup, then restoring the selected backup\u{2026}".into()
             } else {
@@ -164,7 +165,7 @@ pub(crate) fn log_of(v: &serde_json::Value, empty: &str) -> String {
     if text.len() <= cap {
         return text.to_string();
     }
-    let cut = text.len() - cap;
+    let cut = system_api::tail_from(text, cap);
     format!("\u{2026}[{cut} bytes trimmed]\n{}", &text[cut..])
 }
 

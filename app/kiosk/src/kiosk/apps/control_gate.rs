@@ -52,18 +52,11 @@ impl Control {
             doctor: None,
             msg: String::new(),
             pin_notice: String::new(),
-            status_open: true,
             more_open: false,
             mapcache_details_open: false,
-            health_open: false,
-            qa_open: false,
-            display_open: None,
-            system_open: None,
             system: None,
             display: None,
-            content_open: None,
             content: Some(super::super::control_content::ContentState::default()),
-            cal_open: None,
             cal: None,
             cal_moon: None,
             cal_cache: None,
@@ -84,10 +77,6 @@ impl Control {
             write_error: String::new(),
             preview: None,
             scroll: 0.0,
-            input_epoch: 0,
-            focus_epoch: 0,
-            open_anchored: false,
-            page_max: [None; 6],
             auth: AuthClient::new(port),
             port,
             now_ms,
@@ -99,6 +88,7 @@ impl Control {
             gate_pending: true,
             cal_after: None,
             cal_setall: None,
+            ui: Default::default(),
         };
         // `if(await controlLockEnabled()){ if(!CTRL_TOKEN){ showPinLock(); return; } }` (`:51-57`):
         // the question leaves on the lane; no token is held on a fresh console, so `CTRL_TOKEN`
@@ -109,7 +99,7 @@ impl Control {
             // failure to `{enabled:false}`, `control-location-lock.js:84-88`) — unlocked, with the
             // Overview's own read owed.
             c.gate_pending = false;
-            c.load_overview();
+            super::super::control_ui::load(&mut c);
         }
         Some(c)
     }
@@ -127,7 +117,7 @@ impl Control {
             self.pin_notice = self.open_notice();
             return true;
         }
-        self.load_overview();
+        super::super::control_ui::load(self);
         true
     }
 
@@ -179,7 +169,10 @@ impl Control {
                 true
             }
             Out::Auth(Err(e)) => {
-                self.msg = format!("Health-check status unavailable: {}", e.message());
+                // Overview reads this on its own; only someone looking at the check is told.
+                if crate::kiosk::apps::control_ui::slug(self) == "diag" {
+                    self.msg = format!("Health-check status unavailable: {}", e.message());
+                }
                 true
             }
             _ => false,
@@ -191,11 +184,11 @@ impl Control {
     /// summary label replaces it.
     pub(crate) fn run_doctor(&mut self, fix: bool, plan: bool) {
         self.msg = if plan {
-            "Finding and explaining possible repairs; no changes are being made\\u{2026}".into()
+            "Finding and explaining possible repairs; no changes are being made\u{2026}".into()
         } else if fix {
-            "Applying only safe, reversible Doctor repairs\\u{2026}".into()
+            "Applying only safe, reversible Doctor repairs\u{2026}".into()
         } else {
-            "Running health check\\u{2026}".into()
+            "Running health check\u{2026}".into()
         };
         ctl_lane::post_auth(
             self.port,
@@ -257,10 +250,7 @@ impl Control {
                 }
                 self.locked = false;
                 self.pin_notice.clear();
-                self.load_overview();
-                if self.health_open {
-                    self.load_doctor();
-                }
+                super::super::control_ui::load(self);
             }
             // `val=""; draw();` then the server's own line (`:314-330`).
             Err(AuthError::WrongPin(_)) => {

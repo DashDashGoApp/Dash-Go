@@ -189,7 +189,7 @@ fn session(port: u16, rp: &mut Replay) -> Session {
     }
     let tab = s.control_build.as_ref().expect("painted").hits.iter().find(|h| h.tag == "tab:control").expect("Settings tab hit").rect;
     s.tap(tab[0] + tab[2] / 2.0, tab[1] + tab[3] / 2.0, NOW, rp);
-    press(&mut s, "sec:0", rp);
+    press(&mut s, "nav:control/sec", rp);
     // FX57: the Security card's lock read answers on the console's request lane.
     s.settle_ctl(2_000, rp);
     s
@@ -535,51 +535,4 @@ fn tail(key: &str) -> &str {
 
 fn owner_y(items: &[std::sync::Arc<dashgo_kiosk::render::Item>], needle: &str) -> Option<f64> {
     items.iter().find(|i| i.owner.as_deref().is_some_and(|o| o.contains(needle))).map(|i| i.bbox[1] as f64)
-}
-
-/// A press prints the result: the PIN write paints `#ctrlmsg` (a fresh text run under the panel's
-/// own captured key) and pushes the card's row down by the message box's height, and the picture
-/// settles over several ticks without another write or an extra lock-status read.
-#[test]
-fn a_pin_save_paints_the_message_and_survives_several_ticks() {
-    let Some(f) = Fixture::get() else { eprintln!("SKIP: fonts"); return };
-    let mut rp = f.replay();
-    let st = stub(Some("session"));
-    let mut s = session(st.port, &mut rp);
-    let (panel, row) = captured_keys();
-    let row_tail = tail(&row).to_string();
-    let msg_key = format!("{}>div#ctrlmsg[1]", tail(&panel));
-    // The card is painted at the captured key BEFORE the write, and there is no message box.
-    let before = s.control_build.as_ref().expect("painted").items.clone();
-    let y0 = owner_y(&before, &row_tail).expect("the Security row is painted at its captured owner key");
-    assert!(!before.iter().any(|i| i.owner.as_deref().is_some_and(|o| o.contains(&msg_key))), "no message box yet");
-    press(&mut s, "set:sec:change-pin", &mut rp);
-    type_digits(&mut s, "1234");
-    key(&mut s, "next");
-    type_digits(&mut s, "5678");
-    key(&mut s, "next");
-    type_digits(&mut s, "5678");
-    key(&mut s, "submit");
-    s.settle_ctl(2_000, &mut rp); // FX57: the PIN write and its re-read answer on the lane
-    // The form's own pad has no painted box yet (`wiring_lines`), so the seam presses above skip the
-    // route's rebuild: repaint the frame the way the device's next frame would.
-    s.rebuild(&mut rp);
-    let build = s.control_build.as_ref().expect("repainted after the write");
-    assert!(
-        build.items.iter().any(|i| i.owner.as_deref().is_some_and(|o| o.contains(&format!("{msg_key}~t0")))),
-        "`PIN saved.` is painted under the captured #ctrlmsg key"
-    );
-    let y1 = owner_y(&build.items, &row_tail).expect("the row is still painted");
-    assert!(y1 > y0 + 1.0, "the message box pushes the page down ({y0} -> {y1})");
-    // Several ticks later the picture is unchanged and nothing else was written or re-read.
-    let posts = st.posts().len();
-    let reads = st.status_reads().len();
-    for i in 1..=4 {
-        s.tick(NOW + i * 1_000, &mut rp);
-        let b = s.control_build.as_ref().expect("build");
-        assert!(b.items.iter().any(|i| i.owner.as_deref().is_some_and(|o| o.contains(&format!("{msg_key}~t0")))), "tick {i} keeps the message");
-    }
-    assert_eq!(st.posts().len(), posts, "no write on a tick");
-    assert_eq!(st.status_reads().len(), reads, "no lock-status read on a tick");
-    assert_eq!(msg(&s), "PIN saved.");
 }

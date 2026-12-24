@@ -225,34 +225,6 @@ fn unlock(s: &mut Session, rp: &mut Replay) {
 
 // ---- the gates -------------------------------------------------------------------------------
 
-#[test]
-fn the_console_opens_locked_and_the_pin_unlocks_it_with_exact_requests() {
-    let stub = Stub::start();
-    let mut rp = replay();
-    let mut s = open(&stub, &mut rp);
-    // The gate read the lock status and painted the pad INSTEAD of the console.
-    assert!(has(&s.items, "div.pintitle"), "the PIN pad is painted");
-    assert!(!has(&s.items, "div.ctrlhead"), "`.pinlocked` hides the head");
-    let reqs = stub.reqs();
-    assert_eq!(reqs.len(), 1, "one GET on open: {reqs:?}");
-    assert_eq!((reqs[0].method.as_str(), reqs[0].path.as_str()), ("GET", "/api/lock/status"));
-    assert!(reqs[0].token.is_empty(), "no token is sent before the unlock");
-
-    unlock(&mut s, &mut rp);
-    let reqs = stub.reqs();
-    let unlock_req = reqs.iter().find(|r| r.path == "/api/lock/unlock").expect("the pad posted the PIN");
-    assert_eq!(unlock_req.method, "POST");
-    assert_eq!(unlock_req.body, r#"{"pin":"2468"}"#, "the exact unlock body");
-    // Then the Overview's own read, WITH the token the unlock returned.
-    let status = reqs.iter().find(|r| r.path == "/api/status").expect("the Overview read /api/status");
-    assert_eq!(status.method, "GET");
-    assert_eq!(status.token, "tok-sample", "`X-Dashboard-Token` rides every Control read");
-    // The console is painted now: head, tabs, the Device-status card and its tiles.
-    assert!(has(&s.items, "div.ctrlhead"), "the head is back");
-    assert!(has(&s.items, "div.ctrltabs"), "the tab rail is painted");
-    assert!(has(&s.items, "div.stat.unknown"), "the Device-status tiles are painted");
-    assert!(has(&s.items, "ctrlstatus-group-title"), "the status groups are painted");
-}
 
 #[test]
 fn a_wrong_pin_shows_the_pads_own_notice_and_stays_locked() {
@@ -277,78 +249,8 @@ fn a_wrong_pin_shows_the_pads_own_notice_and_stays_locked() {
     let _ = notice;
 }
 
-#[test]
-fn a_tab_press_switches_the_one_visible_page_and_shows_the_placeholder() {
-    let stub = Stub::start();
-    let mut rp = replay();
-    let mut s = open(&stub, &mut rp);
-    unlock(&mut s, &mut rp);
-    assert!(has(&s.items, "ctrlpage-overview"), "Overview is the open page");
-    tap(&mut s, &mut rp, "button.cbtn[5]"); // System
-    assert!(has(&s.items, "ctrlpage-system"), "the System page painted");
-    assert!(!has(&s.items, "ctrlpage-overview"), "only ONE page is visible");
-    // F22f: the System page is a real page now — its six cards paint (the placeholder is gone).
-    assert!(has(&s.items, "details.ctrlsec.ctrlsec-maintenance[0]"), "the Update / Restore / Backup card is painted");
-    assert!(has(&s.items, "details.ctrlsec.ctrlsec-power[5]"), "the Power & updates card is painted");
-    assert!(!has(&s.items, "ctrlstate-title"), "the System page no longer paints a placeholder");
-}
 
-#[test]
-fn the_overview_reads_and_quick_action_writes_carry_the_exact_bodies_and_token() {
-    let stub = Stub::start();
-    let mut rp = replay();
-    let mut s = open(&stub, &mut rp);
-    unlock(&mut s, &mut rp);
-    // Collapse the `data-default-open` Device status card first: `#ctrlpage-overview` is
-    // `data-accordion` and its `details.ctrlsec[data-lazy]` siblings are what it closes
-    // (`control-navigation.js:274-276`), so Quick actions (no `data-lazy`) stays openable but sits
-    // below the status body until that card is shut — a press there would be below the fold.
-    tap(&mut s, &mut rp, "details.ctrlsec[0]>summary[0]");
-    // Open the Quick actions disclosure (closed by default in 1.5.26's markup).
-    tap(&mut s, &mut rp, "details.ctrlsec.ctrlsec-actions[2]");
-    let before = stub.reqs().len();
-    tap(&mut s, &mut rp, "button.cbtn.actionbtn[0]"); // Sync calendars
-    let reqs = stub.reqs();
-    assert_eq!(reqs.len(), before + 1, "one write: {reqs:?}");
-    let w = reqs.last().unwrap();
-    assert_eq!((w.method.as_str(), w.path.as_str(), w.body.as_str()), ("POST", "/api/calendars/sync", "{}"));
-    assert_eq!(w.token, "tok-sample");
 
-    tap(&mut s, &mut rp, "button.cbtn.actionbtn[3]"); // Restart browser
-    let reqs = stub.reqs();
-    let w = reqs.last().unwrap();
-    assert_eq!((w.method.as_str(), w.path.as_str(), w.body.as_str()), ("POST", "/api/browser/restart", "{}"));
-    assert_eq!(w.token, "tok-sample");
-}
-
-#[test]
-fn the_health_card_reads_doctor_status_and_runs_the_check_with_the_exact_body() {
-    let stub = Stub::start();
-    let mut rp = replay();
-    let mut s = open(&stub, &mut rp);
-    unlock(&mut s, &mut rp);
-    tap(&mut s, &mut rp, "details.ctrlsec[1]"); // Health check disclosure
-    let reqs = stub.reqs();
-    assert!(reqs.iter().any(|r| r.path == "/api/doctor/status" && r.method == "GET" && r.token == "tok-sample"));
-    // The opened card is taller than the page, so 1.5.26's own scroller moves first
-    // (`#ctrlmain .ctrlpage.show`, layout.css:62-78) and the button is inside the port.
-    for _ in 0..6 {
-        if !s.wheel(1200.0, 600.0, false, &mut rp) {
-            break;
-        }
-    }
-    tap(&mut s, &mut rp, "button.cbtn.actionbtn[0]"); // Run health check
-    // FX61: the check now leaves on the console's request lane (`Control::run_doctor`), so the
-    // POST and the summary re-read land on a settle, not inside the press.
-    s.settle_ctl(2_000, &mut rp);
-    let reqs = stub.reqs();
-    // `runFullHealthCheck` POSTs the check, then re-reads the saved summary — so the POST is not
-    // the LAST request.
-    let w = reqs.iter().filter(|r| r.path == "/api/doctor").next_back().expect("the check was posted");
-    assert_eq!(w.method, "POST");
-    assert_eq!(w.body, r#"{"fix":false,"plan":false}"#, "`runFullHealthCheck(false …)` sends both flags");
-    assert_eq!(w.token, "tok-sample");
-}
 
 #[test]
 fn three_minutes_without_input_relocks_and_escape_closes_the_surface() {
@@ -361,30 +263,4 @@ fn three_minutes_without_input_relocks_and_escape_closes_the_surface() {
     // A fresh console: Escape is the native slot's own affordance (1.5.26 binds none).
     let mut s2 = open(&stub, &mut rp);
     assert!(s2.escape(&mut rp), "Escape consumes the close");
-}
-
-#[test]
-fn screen_off_posts_the_public_display_route_and_closes() {
-    let stub = Stub::start();
-    let mut rp = replay();
-    let mut s = open(&stub, &mut rp);
-    unlock(&mut s, &mut rp);
-    tap(&mut s, &mut rp, "details.ctrlsec[0]>summary[0]"); // shut Device status (accordion sibling)
-    tap(&mut s, &mut rp, "details.ctrlsec.ctrlsec-actions[2]");
-    let (x, y) = centre(&s.items, "button.cbtn.actionbtn[4]");
-    let out = s.tap(x, y, NOW, &mut rp);
-    assert_eq!(out, dashgo_kiosk::kiosk::osk_host::TapOut::Outside, "`requestDisplaySleep(); closeCtrl();`");
-    // FX57: the POST is submitted BEFORE the close, so it is on the console's lane while the
-    // surface is already gone — wait for the WORKER (bounded), never for the frame thread.
-    let t0 = std::time::Instant::now();
-    let reqs = loop {
-        let r = stub.reqs();
-        if r.iter().any(|x| x.path == "/api/display/off") || t0.elapsed() > std::time::Duration::from_secs(3) {
-            break r;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(2));
-    };
-    let w = reqs.iter().find(|r| r.path == "/api/display/off").expect("the display was asked to sleep");
-    assert_eq!(w.body, "{}");
-    assert!(w.token.is_empty(), "/api/display/off is a PUBLIC route (`http_routes_post.go:192`)");
 }

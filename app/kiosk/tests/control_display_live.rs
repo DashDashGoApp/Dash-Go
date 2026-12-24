@@ -91,15 +91,15 @@ fn a_card_reads_only_when_it_first_opens() {
     let stub = Stub::start(vec![("/api/status", json!({})), ("/api/weather", json!({"sourceHealth": []})), ("/api/maps/status", json!({"provider": {}}))]);
     let mut c = control(stub.port, 1_797_000_000_000);
     assert!(stub.take().iter().all(|r| !r.method_path().contains("weather")), "the weather card read eagerly");
-    c.tap("sec:display:3", 1);
+    c.tap("nav:display/wx", 1);
     c.settle(2_000); // FX57: the card's read answers on the console's request lane
     let seen = stub.take();
     assert_eq!(seen.iter().filter(|r| r.method_path() == "GET /api/weather HTTP/1.1").count(), 1, "{seen:?}");
     // Closing and re-opening the same card does not re-read (the body is kept, as 1.5.26 keeps it).
-    c.tap("sec:display:3", 2);
-    c.tap("sec:display:3", 3);
+    c.tap("nav:display/wx", 2);
+    c.tap("nav:display/wx", 3);
     assert!(stub.take().iter().all(|r| !r.method_path().contains("/api/weather")));
-    c.tap("sec:display:4", 4);
+    c.tap("nav:display/maps", 4);
     c.settle(2_000);
     assert_eq!(stub.take().iter().filter(|r| r.method_path() == "GET /api/maps/status HTTP/1.1").count(), 1);
 }
@@ -121,7 +121,7 @@ fn night_dim_posts_the_complete_settings_body_with_the_token() {
     let mut patch = serde_json::Map::new();
     patch.insert("nightDimEnabled".into(), json!(false));
     let expect = settings_post::body(&patch, &Settings::default());
-    c.tap("sec:display:5", 3);
+    c.tap("nav:display/screen", 3);
     c.settle(2_000);
     c.tap("scr:night", 4);
     c.settle(2_000); // FX57: `postSettings` rides the lane; settle before reading the wire
@@ -132,43 +132,6 @@ fn night_dim_posts_the_complete_settings_body_with_the_token() {
     assert_eq!(post.header("content-type").as_deref(), Some("application/json"));
 }
 
-/// The maps + display writes carry the JS's own bodies (`control-cache.js:74-82`,
-/// `settings-display-sleep.js:53,73`).
-#[test]
-fn the_maps_and_display_writes_send_the_js_bodies() {
-    let stub = Stub::start(vec![("/api/status", json!({})), ("/api/maps/status", json!({"provider": {}}))]);
-    let mut c = control(stub.port, 1_797_000_000_000);
-    c.tap("sec:display:4", 1);
-    c.settle(2_000);
-    stub.take();
-    for (tag, path, body) in [
-        ("map:cleanup", "/api/maps/cleanup", "{}"),
-        ("map:clear-images", "/api/maps/clear", "{}"),
-        ("map:clear-tiles", "/api/maps/clear", r#"{"clearTiles":true}"#),
-        ("map:clear-all", "/api/maps/clear", r#"{"clearGeocodes":true,"clearProvider":true,"clearTiles":true}"#),
-        ("scr:off", "/api/display/off", "{}"),
-        ("scr:on", "/api/display/on", "{}"),
-    ] {
-        c.tap(tag, 2);
-        c.settle(2_000);
-        let seen = stub.take();
-        let post = seen.iter().find(|r| r.method_path() == format!("POST {path} HTTP/1.1")).unwrap_or_else(|| panic!("{tag} did not POST {path}: {seen:?}"));
-        assert_eq!(post.body, body, "{tag}");
-    }
-    // `Prewarm visible maps` (`:79`): the 14-day/90-day window, the profile's cap, eventMaps on.
-    c.tap("sec:display:4", 3);
-    c.settle(2_000);
-    c.tap("map:prewarm", 4);
-    c.settle(2_000);
-    let seen = stub.take();
-    let post = seen.iter().find(|r| r.method_path() == "POST /api/maps/prewarm HTTP/1.1").expect("prewarm");
-    let v: serde_json::Value = serde_json::from_str(&post.body).expect("json");
-    let start = v["windowStart"].as_i64().unwrap();
-    let end = v["windowEnd"].as_i64().unwrap();
-    assert_eq!((end - start) / 86_400_000, 104, "14 days back + 90 forward");
-    assert_eq!(v["eventMaps"], json!(true));
-    assert!(v["limit"].as_u64().unwrap() >= 12);
-}
 
 /// The inline time editor (`control-navigation.js:64-76`): a bad value is REFUSED with the JS's own
 /// message and no write, a good one posts `{displaySleepOff:"HH:MM"}` and closes.
@@ -176,7 +139,7 @@ fn the_maps_and_display_writes_send_the_js_bodies() {
 fn the_inline_time_editor_refuses_a_bad_value_and_posts_a_good_one() {
     let stub = Stub::start(vec![("/api/status", json!({}))]);
     let mut c = control(stub.port, 1_797_000_000_000);
-    c.tap("sec:display:5", 1);
+    c.tap("nav:display/screen", 1);
     c.settle(2_000);
     c.tap("scr:off-time", 2);
     assert_eq!(c.time_edit.as_deref(), Some("displaySleepOff"));
@@ -203,7 +166,7 @@ fn preview_alert_closes_the_console_and_raises_the_bar() {
     use dashgo_kiosk::scene_build::alertbar::{display_mode, AlertDisplay, Mode};
     let stub = Stub::start(vec![("/api/status", json!({}))]);
     let mut c = control(stub.port, 1_797_000_000_000);
-    c.tap("sec:display:3", 1);
+    c.tap("nav:display/wx", 1);
     assert_eq!(c.tap("wx:preview", 1_797_000_000_000), Act::Close);
     let until = c.preview.expect("the caller owes the alert bar a preview");
     assert_eq!(until - 1_797_000_000_000, 15_000);

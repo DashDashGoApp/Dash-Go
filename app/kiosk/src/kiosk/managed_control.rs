@@ -25,6 +25,7 @@
 //! moment its gate has answered — the native equivalent of `Promise.then(route)`.
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use crate::kiosk::apps::control_ui;
 use crate::kiosk::app_route::Session;
 use crate::kiosk::apps::control::Tab;
 use crate::kiosk::apps;
@@ -36,10 +37,10 @@ use crate::render::Replay;
 static PENDING: AtomicBool = AtomicBool::new(false);
 /// TEST witness: `(tab slug, open card, page scrollTop, the card sits in the port's ±6 px band)` as
 /// the applied section left the console — `focusCtrlSection`'s own post-condition.
-static APPLIED: std::sync::Mutex<Option<(String, Option<usize>, f64, bool)>> = std::sync::Mutex::new(None);
+static APPLIED: std::sync::Mutex<Option<(String, String)>> = std::sync::Mutex::new(None);
 
 /// What [`apply`] did, for a gate. `None` = the section has not been applied in this process.
-pub fn witness_applied() -> Option<(String, Option<usize>, f64, bool)> {
+pub fn witness_applied() -> Option<(String, String)> {
     APPLIED.lock().ok()?.clone()
 }
 
@@ -89,7 +90,7 @@ pub fn open(
 }
 
 /// `ctrlOpenPendingSection()` (`:44-49`): switch to the Calendars page, open the Household Schedules
-/// card and let `focusCtrlSection` bring it into the page port. `false` = still owed (the gate has
+/// page. `false` = still owed (the gate has
 /// not answered, or the console is locked — 1.5.26 stops retrying there too).
 ///
 /// Called once per console frame from `tick_control`; the wait is the gate's own, never a sleep.
@@ -103,44 +104,12 @@ pub fn apply(s: &mut Session, rp: &mut Replay) -> bool {
         return false;
     }
     PENDING.store(false, Ordering::SeqCst);
-    let now = c.now_ms;
-    let mut moved = false;
-    // `{page:"calendars"}`: the tab switch IS `setCtrlPage("calendars")` (the page's
-    // `data-default-open` card is opened by the same switch, exactly as 1.5.26 does).
-    if c.tab != Tab::Calendars {
-        if let Some(c) = s.control.as_mut() {
-            let _ = c.tap("tab:calendars", now);
-        }
-        s.rebuild_control(rp);
-        moved = true;
-    }
-    let tag = format!("sec:calendars:{}", schedules_idx());
-    // The card's frame BEFORE it opens: `focus_opened_card` needs it to tell a growth from a
-    // collapse (`focusCtrlSection`'s `scrollIntoView({block:"nearest"})`).
-    let Some(prev) = s.control_build.as_ref().and_then(|b| b.cards.iter().find(|(t, _)| *t == tag).map(|(_, r)| *r)) else {
-        return moved;
-    };
-    if let Some(c) = s.control.as_mut() {
-        let _ = c.tap(&tag, now);
+    let Some(c) = s.control.as_mut() else { return false };
+    let i = control_ui::pages(Tab::Calendars).iter().position(|p| p.slug == "sched").unwrap_or(0);
+    control_ui::goto(c, Tab::Calendars, i);
+    if let Ok(mut g) = APPLIED.lock() {
+        *g = Some((c.tab.slug().to_string(), control_ui::slug(c).to_string()));
     }
     s.rebuild_control(rp);
-    s.focus_opened_card(&tag, prev, rp);
-    // `focusCtrlSection`'s post-condition, recorded for the gate: the card sits inside the page
-    // port's ±6 px band (or is taller than the port, which then aligns its top).
-    if let (Some(cb), Some(c)) = (s.control_build.as_ref(), s.control.as_ref()) {
-        let in_band = cb.cards.iter().find(|(t, _)| *t == tag).map(|(_, r)| {
-            let (ptop, pbot) = (cb.page[1] + 6.0, cb.page[1] + cb.page[3] - 6.0);
-            (r[1] >= ptop && r[1] + r[3] <= pbot) || r[3] > cb.page[3]
-        }).unwrap_or(false);
-        if let Ok(mut g) = APPLIED.lock() {
-            *g = Some((c.tab.slug().to_string(), c.cal_open, c.scroll, in_band));
-        }
-    }
     true
-}
-
-/// `data-lazy="schedules"` — the Household Schedules card's index in the Calendars page's own
-/// section table (`scene_build::control_calendars::SECTIONS`, document order).
-fn schedules_idx() -> usize {
-    crate::scene_build::control_calendars::SECTIONS.iter().position(|s| s.lazy == "schedules").unwrap_or(5)
 }

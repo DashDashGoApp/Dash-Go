@@ -1,3 +1,79 @@
+## [2.1.0] — 2026-12-23
+
+Dash-Go 2.1.0 redesigns Dashboard Control on the native kiosk. Every setting is
+still there, but each one now has its own page: sections down the side, a list of
+pages beside them that shows each page's current state, and the page itself. There
+are no more folded cards to open and scroll through, and at 1920 × 1080 almost
+every page fits on the screen at once.
+
+### Features
+
+- **A new Dashboard Control.** Overview, Display, Calendars, Messages, Settings,
+  and System each list their pages with a one-line status, so you can see that a
+  calendar needs attention or that the screen sleeps at 22:30 without opening
+  anything. On and off settings are switches, and choices are shown side by side.
+- **Previews before you change something.** Themes show the dashboard in
+  miniature and apply only when you say so; the calendar grid, text, and icon
+  pages draw the result; the sleep schedule shows the night on a 24-hour bar; the
+  Location page shows a map of the saved place.
+- **Next dates while editing a schedule.** The payday and pickup editor shows the
+  next three dates for the rule on screen, including weekend moves, before you
+  save it. Holiday moves appear after saving.
+- **One Messages page.** Personal, temporary, and scheduled messages share one
+  list with search and filters, and one form that asks when to show the message.
+  Birthdays and celebrations are listed together in the order they come up.
+- **Memory and storage as a share of the total.** Overview now shows how much of
+  the device's memory and storage is in use, not only what is free.
+
+### Improvements
+
+- **The same second tap everywhere.** Anything that deletes, clears, restarts, or
+  powers off changes its own button to ask for a second tap, and lets go after
+  five seconds or when you touch something else. Clearing saved events and map
+  downloads now ask too.
+- **Every control shows that it was pressed**, including tabs, switches, and
+  choices.
+- **Plainer wording** in Dashboard Control, with the current value next to each
+  setting.
+
+### Bug fixes
+
+These controls were missing or did nothing on the native kiosk in 2.0.0 and 2.0.1:
+
+- The Control PIN can be set, changed, and removed from the screen again.
+- Restoring or deleting a backup now sends the right backup name.
+- A calendar conflict can be settled in favor of the dashboard's version, not only
+  the calendar provider's.
+- Removing a person asks who takes over their work, instead of showing the archive
+  question. Someone with private messages is archived rather than removed.
+- To Do and Grocery can be pointed at a different list.
+- The **Add** button beside a new person's name works, and **Create list** no
+  longer picks up text typed into another field.
+- Screen sleep times can be set to the exact minute, and scheduled messages can
+  repeat every few weeks or months.
+- The Location page shows the saved place. It reported "Location unavailable"
+  before, because the server had no way to read the location back.
+- Every theme group opens.
+- A muted alert shows the time it is muted until.
+- Overview shows the health check result as soon as Dashboard Control opens.
+- **Repair keeps your settings.** `install.sh --repair` could replace
+  `config.local.js` (theme, location, and display runtime) with the copy from an
+  older settings backup. It now fills in only what is missing or damaged, and no
+  longer reports failure after a successful repair.
+- A long update log containing accented or non-English text no longer risks
+  restarting the display.
+
+### Performance and reliability
+
+- Drawing the calendars page takes about 4,000 memory allocations instead of about
+  72,000, and scrolling still moves the page without redrawing it.
+
+### Upgrade notes
+
+- Nothing needs to be set up again: settings, calendars, messages, people, and PINs
+  are unchanged, and Dashboard Control sends the server the same requests as before.
+- The browser fallback display keeps the earlier Dashboard Control layout.
+
 ## [2.0.1] — 2026-12-15
 
 Dash-Go 2.0.1 removes the optional Microsoft To Do synchronization, because

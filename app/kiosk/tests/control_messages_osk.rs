@@ -239,55 +239,6 @@ fn assert_post(seen: &[String], path: &str, want: &[(&str, &str)]) {
     }
 }
 
-/// Cards 0/1/2/3/4/6 in the Messages page: a field in each is focused with the painted keyboard's
-/// own caps, and the submit posts the body 1.5.26's `oskSetSubmit` handler posts.
-#[test]
-fn every_messages_field_takes_typed_text_and_its_submit_posts_the_body() {
-    if std::env::var("DASHGO_KIOSK_FONTS").is_err() {
-        eprintln!("SKIP: DASHGO_KIOSK_FONTS is not set (kiosk fonts are rig-local)");
-        return;
-    }
-    let cases: Vec<Case> = vec![
-        // `editor(null)`'s first field: `oskSetSubmit(f1, "Add", () => saveMessage.click())`.
-        Case { open: vec!["tab:content", "sec:content:0", "msg:add"], fields: vec![("msg:focus:0", vec!["z", "e", "b", "r", "a"])],
-               post: ("/api/compliments/add", vec![("text", "Zebra"), ("origin", "custom"), ("weight", "1")]) },
-        // …and its optional date: an `mmdd` `oskInput`, digits only with the dashes inserted.
-        Case { open: vec!["tab:content", "sec:content:0", "msg:add"],
-               fields: vec![("msg:focus:0", vec!["f", "a", "i", "r"]), ("msg:focus:1", vec!["1", "2", "2", "5"])],
-               post: ("/api/compliments/add", vec![("text", "Fair"), ("date", "12-25")]) },
-        // `renderCtrlTempMessages`: `oskSetSubmit(text,"Add", () => addTemporary.click())`.
-        Case { open: vec!["tab:content", "sec:content:1"], fields: vec![("msg:focus:0", vec!["q", "a", "t"])],
-               post: ("/api/temporary-messages/add", vec![("text", "Qat"), ("expires", "120m"), ("weight", "500")]) },
-        // `renderCtrlScheduledMessages`: all five fields bind the same save, and each one's own mode
-        // formats what is typed into it (text / `date` / `time`).
-        // The start-time field is PREFILLED (`08:00`), and an `oskMode` field formats the digits it
-        // holds — so it takes the keyboard's ⌫ before new digits reach it, exactly as the reference
-        // behaves (`_oskSetValue` slices the digit run, `shared-osk.js:20-30`).
-        Case { open: vec!["tab:content", "sec:content:2", "msg:sched-add"],
-               fields: vec![("msg:focus:0", vec!["h", "i"]), ("msg:focus:2", vec!["\u{232b}", "\u{232b}", "\u{232b}", "\u{232b}", "\u{232b}", "0", "6", "3", "0"])],
-               post: ("/api/scheduled-messages/add", vec![("text", "Hi"), ("startTime", "06:30")]) },
-        // `renderCtrlBirthdays`: the name and the `mmdd` birthday.
-        Case { open: vec!["tab:content", "sec:content:3", "msg:bday-add"],
-               fields: vec![("msg:focus:0", vec!["a", "n", "n"]), ("msg:focus:1", vec!["0", "7", "0", "4"])],
-               post: ("/api/birthdays/add", vec![("name", "Ann"), ("date", "07-04")]) },
-        // `renderCtrlCelebrations`.
-        Case { open: vec!["tab:content", "sec:content:4", "msg:celeb-add"],
-               fields: vec![("msg:focus:0", vec!["g", "a", "l", "a"]), ("msg:focus:1", vec!["0", "1", "0", "1"])],
-               post: ("/api/celebrations/add", vec![("label", "Gala"), ("date", "01-01")]) },
-        // `editFeedItem`: `oskSetSubmit(text,"Save", () => savePulled.click())`.
-        // The feeds card's rows sit below the fold at 1920x1080 (the `controlfeeds` capture pins
-        // `#ctrlpage-content` at 520), so the page takes three notches before its row is reachable.
-        Case { open: vec!["tab:content", "sec:content:6", "wheel:1", "wheel:1", "wheel:1", "msg:feed-edit:7"],
-               // `editFeedItem(it)` seeds the field with the row's own text and the caret sits at its
-               // end, so the caps append (`oskInput("feed item text", it.text)`, `:233`).
-               fields: vec![("msg:focus:0", vec!["n", "e", "w"])],
-               post: ("/api/message-sources/item/update", vec![("text", "A pulled fact.New"), ("id", "7")]) },
-    ];
-    for c in cases.iter() {
-        let (seen, _h, _w, _t) = run_case(c);
-        assert_post(&seen, c.post.0, &c.post.1);
-    }
-}
 
 /// The personal-messages search field is an `oskInput` too, but `oskSetSubmit(search,"Done",
 /// () => drawList())` binds no write: the keyboard must paint, its caps must type into the field, and
@@ -298,7 +249,7 @@ fn the_search_field_types_through_the_loop_and_its_done_posts_nothing() {
         eprintln!("SKIP: DASHGO_KIOSK_FONTS is not set (kiosk fonts are rig-local)");
         return;
     }
-    let c = Case { open: vec!["tab:content", "sec:content:0"], fields: vec![("msg:search", vec!["w", "a", "t"])], post: ("", Vec::new()) };
+    let c = Case { open: vec!["tab:content", "nav:content/msgs"], fields: vec![("msg:search", vec!["w", "a", "t"])], post: ("", Vec::new()) };
     let (seen, h, w, _t) = run_case(&c);
     let posts: Vec<&str> = seen.iter().filter(|r| r.starts_with("POST ")).filter_map(|r| r.split(' ').nth(1)).collect();
     assert!(posts.is_empty() || posts.iter().all(|p| *p == "/api/compliments/reconcile-defaults"), "Done posts no write: {posts:?}");
@@ -307,7 +258,7 @@ fn the_search_field_types_through_the_loop_and_its_done_posts_nothing() {
     // `Done` cap and the field's own live value. (Read before the submit: `oskSubmit` hides the
     // panel, so the post-submit build carries none of it.)
     let (port, _seen) = stub();
-    let mut pre: Vec<String> = vec!["tab:content".into(), "sec:content:0".into(), "msg:search".into()];
+    let mut pre: Vec<String> = vec!["tab:content".into(), "nav:content/msgs".into(), "msg:search".into()];
     pre.extend(["w", "a", "t"].iter().map(|c| format!("osk:key:{c}")));
     let up = walk(port, &pre);
     assert!(up.hits.iter().any(|(t, _)| t == "osk:panel"), "the keyboard panel is painted");

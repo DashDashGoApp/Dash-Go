@@ -235,11 +235,12 @@ fn calendars_manager_is_cache_invisible() {
     let settings = dashgo_kiosk::data::model::Settings::from_value(&serde_json::json!({ "showSeconds": false }));
     let vp = VP_SMALL;
     let spec = ControlSpec {
+        ui: Box::leak(Box::default()),
         theme: "basic", tab: Tab::Calendars, locked: false, status: Some(&status), doctor: Some(&doctor),
-        msg: "", pin_notice: "", pad_display: "", status_open: false, more_open: false, mapcache_details_open: false, health_open: false,
-        qa_open: false, doctor_stamp: "2h ago", profile: "full", display_open: None, display: None,
-        content_open: None, content: None, cal_open: Some(0), cal: Some(&manage), cal_moon: None,
-        cal_cache: None, cal_sched: None, cal_health: None, calvis: None, system_open: None, system: None,
+        msg: "", pin_notice: "", pad_display: "", more_open: false, mapcache_details_open: false,
+        doctor_stamp: "2h ago", profile: "full", display: None,
+        content: None, cal: Some(&manage), cal_moon: None,
+        cal_cache: None, cal_sched: None, cal_health: None, calvis: None, system: None,
         settings_page: None, hsc_edit: None, scroll: 0.0, now_ms: NOW, vp, weather: None, maps: None,
         settings: Some(&settings), muted_label: "", time_edit: None, time_value: "",
     };

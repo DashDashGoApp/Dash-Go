@@ -299,6 +299,7 @@ fn all_day_end_is_the_exclusive_next_day_and_normalized_dates_send_null() {
 
 #[test]
 fn every_write_sends_the_exact_body_and_path() {
+    let _guard = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner()); // a write drops the shared cache
     let z = zone();
     let st = Stub::start(status(true, json!([])), json!({ "ok": true, "action": "created" }), 200);
     let f = form(None, Scope::Single);
@@ -322,6 +323,7 @@ fn every_write_sends_the_exact_body_and_path() {
 
 #[test]
 fn delete_posts_cal_url_and_uid_and_always_carries_the_token_when_held() {
+    let _guard = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner()); // a write drops the shared cache
     let st = Stub::start(status(true, json!([])), json!({ "ok": true, "action": "deleted" }), 200);
     cw::delete(st.port, "dashgo-uid-1", SRC, "tok-synthetic").expect("delete");
     let w = st.writes();
@@ -332,6 +334,7 @@ fn delete_posts_cal_url_and_uid_and_always_carries_the_token_when_held() {
 
 #[test]
 fn a_failure_returns_the_servers_own_error_text() {
+    let _guard = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner()); // a write drops the shared cache
     let z = zone();
     // `http_routes_post_calendar.go:44-49` answers 400 with `{"error": …}`; the form paints it
     // (`calendarWritebackShowError`, `:47-50`).

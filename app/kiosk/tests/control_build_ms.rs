@@ -48,7 +48,7 @@ fn time_page(rp: &mut Replay, page: &str, tab: Tab, open: Option<usize>, n: usiz
     let manage: Manage = Manage::from_value(&common::device_manage());
     let themes: Vec<String> = disp["themes"]["themes"].as_array().map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect()).unwrap_or_default();
     let settings = dashgo_kiosk::data::model::Settings::from_value(&serde_json::json!({ "showSeconds": false }));
-    let dm = DisplayModel {
+    let dm = DisplayModel { chosen: "",
         themes: &themes,
         current: disp["themes"]["current"].as_str().unwrap_or("basic"),
         base: disp["themes"]["base"].as_str().unwrap_or("basic"),
@@ -67,6 +67,7 @@ fn time_page(rp: &mut Replay, page: &str, tab: Tab, open: Option<usize>, n: usiz
     cs.cards = cards;
     let cm = cs.model();
     let spec = ControlSpec {
+        ui: Box::leak(Box::default()),
         theme: "basic",
         tab,
         locked: false,
@@ -75,25 +76,18 @@ fn time_page(rp: &mut Replay, page: &str, tab: Tab, open: Option<usize>, n: usiz
         msg: "",
         pin_notice: "",
         pad_display: "",
-        status_open: open == Some(0),
         more_open: false,
         mapcache_details_open: false,
-        health_open: open == Some(1),
-        qa_open: open == Some(2),
         doctor_stamp: "2h ago",
         profile: "full",
-        display_open: open.filter(|_| tab == Tab::Display),
         display: (tab == Tab::Display).then_some(&dm),
-        content_open: open.filter(|_| tab == Tab::Content),
         content: (tab == Tab::Content).then_some(&cm),
-        cal_open: open.filter(|_| tab == Tab::Calendars),
         cal: (tab == Tab::Calendars).then_some(&manage),
         cal_moon: None,
         cal_cache: None,
         cal_sched: None,
         cal_health: None,
         calvis: None,
-        system_open: open.filter(|_| tab == Tab::System),
         system: None,
         settings_page: None,
         hsc_edit: None,

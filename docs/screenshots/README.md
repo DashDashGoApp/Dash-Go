@@ -19,8 +19,12 @@ timestamp, author, comment, or software metadata.
 | `grocery.png` | Grocery list |
 | `chore-wheel.png` | Chore Wheel |
 | `chalkboard.png` | Chalkboard |
-| `dashboard-control-display.png` | Dashboard Control, Display tab |
-| `dashboard-control-themes-paper.png` | Dashboard Control, Display tab, Paper theme |
+| `dashboard-control-display.png` | Dashboard Control (2.1.0), Screen and sleep page |
+| `dashboard-control-calendars.png` | Dashboard Control (2.1.0), My calendars page |
+| `dashboard-control-themes-paper.png` | Dashboard Control (2.1.0), Theme page, Paper theme |
+
+The three Dashboard Control images are the 2.1.0 console, painted by the kiosk's renderer from synthetic
+fixture data and laid over the matching dashboard frame above.
 
 The README uses a focused subset; the rest are kept for release notes and project pages.
 Dashboard Control's **Overview** tab is deliberately not captured: it reports the capturing

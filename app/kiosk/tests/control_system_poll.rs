@@ -135,20 +135,15 @@ fn handle(mut c: TcpStream, reqs: &Arc<Mutex<Vec<String>>>, progress: &Arc<Atomi
 
 // ---- helpers -----------------------------------------------------------------------------------
 
-fn centre(items: &[Arc<dashgo_kiosk::render::Item>], suffix: &str) -> (f64, f64) {
-    let want = format!(">{suffix}");
-    let it = items.iter().find(|i| i.owner.as_deref().is_some_and(|o| o.ends_with(&want)) && i.bbox[2] > i.bbox[0]).unwrap_or_else(|| panic!("no painted item ending with {want}"));
-    let [x0, y0, x1, y1] = it.bbox;
-    ((x0 + x1) as f64 / 2.0, (y0 + y1) as f64 / 2.0)
+fn tap_tag(s: &mut Session, tag: &str, now: i64, rp: &mut Replay) {
+    let r = s.control_build.as_ref().unwrap().hits.iter().find(|h| h.tag == tag).unwrap_or_else(|| panic!("no {tag}")).rect;
+    s.tap(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0, now, rp);
 }
 
 fn headless(port: u16, rp: &mut Replay) -> Session {
     let fresh = Fresh { cal_ok_ms: Some(NOW), wx_ok_ms: Some(NOW), events: 0, boot_ms: Some(NOW) };
     let mut s = app_route::Session::open_control_at("dashboard-control", Some(port), VP, "balanced", fresh, NOW, rp).expect("the console mounts");
-    let (x, y) = centre(&s.items, "button.cbtn[5]");
-    s.tap(x, y, NOW, rp);
-    let (x, y) = centre(&s.items, "details.ctrlsec.ctrlsec-maintenance[0]>summary[0]");
-    s.tap(x, y, NOW, rp);
+    tap_tag(&mut s, "tab:system", NOW, rp);
     s
 }
 
@@ -191,7 +186,7 @@ fn the_update_progress_poll_runs_at_1500ms_and_stops_on_a_terminal_state() {
     let polls: Vec<&String> = reqs.iter().filter(|r| *r == "GET /api/update/progress").collect();
     assert_eq!(polls.len(), 4, "one poll per 1.5 s until the terminal state, then none: {reqs:?}");
     // …and the card paints the terminal job.
-    assert!(s.items.iter().any(|i| i.owner.as_deref().is_some_and(|o| o.contains("stat.ok"))), "the Job tile follows the poll: {reqs:?}");
+    assert!(!s.control.as_ref().and_then(|c| c.system.as_ref()).and_then(|m| m.update.as_ref()).expect("status").progress.active, "the page follows the poll to its end: {reqs:?}");
 }
 
 /// The poll stops when the gate closes: closing the Update card, or leaving the System tab.
@@ -205,16 +200,13 @@ fn the_poll_stops_when_the_card_closes_or_the_tab_changes() {
     let after_window = stub.progress_reads();
     assert!(after_window >= 3, "the running job is polled: {after_window}");
     // Close the card (its summary row again): `ctrlUpdatePollCanRun`'s `section.open===false`.
-    let (x, y) = centre(&s.items, "details.ctrlsec.ctrlsec-maintenance[0]>summary[0]");
-    s.tap(x, y, NOW + 5_100, &mut rp);
+    tap_tag(&mut s, "nav:system/power", NOW + 5_100, &mut rp);
     walk(&mut s, NOW + 5_200, NOW + 15_000, &mut rp);
     assert_eq!(stub.progress_reads(), after_window, "a closed card stops the poll");
     // Re-open it (the lazy body is kept, so no status read) — the poll is re-armed only by a read;
     // then leave the System tab, which is the page gate.
-    let (x, y) = centre(&s.items, "details.ctrlsec.ctrlsec-maintenance[0]>summary[0]");
-    s.tap(x, y, NOW + 15_100, &mut rp);
-    let (x, y) = centre(&s.items, "button.cbtn[0]");
-    s.tap(x, y, NOW + 15_200, &mut rp);
+    tap_tag(&mut s, "nav:system/update", NOW + 15_100, &mut rp);
+    tap_tag(&mut s, "tab:overview", NOW + 15_200, &mut rp);
     let before = stub.progress_reads();
     walk(&mut s, NOW + 15_300, NOW + 25_000, &mut rp);
     assert_eq!(stub.progress_reads(), before, "the Overview tab stops the poll");

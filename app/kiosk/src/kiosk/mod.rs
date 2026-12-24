@@ -189,7 +189,7 @@ pub mod control_route;
 pub mod control_route_osk;
 pub mod control_scroll;
 // FX14: `focusCtrlSection` — a card that opens is scrolled into the page port.
-pub mod control_focus;
+
 // FX14: the console's last accepted dashboard load (split out of control_route for the line cap).
 pub mod control_feed;
 // FX26a: the console's PRESSED paint (`:active` / `.tapdown` -> `--ctrl-accent-bg-strong`).

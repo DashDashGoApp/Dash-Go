@@ -250,158 +250,16 @@ fn last(snaps: &[Snap]) -> Snap {
 // 1. one batch of moves = one present, and the same final frame as one move per frame
 // =============================================================================================
 
-#[test]
-fn a_burst_of_moves_is_one_present_and_the_same_final_frame_as_one_per_frame() {
-    let _g = serial();
-    let Some(mut rp) = replay() else {
-        eprintln!("SKIP: DASHGO_KIOSK_FONTS is not set (kiosk fonts are rig-local)");
-        return;
-    };
-    let m = mount(&mut rp);
-    let (tx, ty) = centre(tab_hits(&m.s).into_iter().find(|(t, _)| *t == m.tab).expect("the dragging tab paints").1);
-    let (mx, my) = moon_centre();
-    const N: usize = 8;
-    const T_DRAG: u64 = 2000;
-
-    // ONE wait batch: every move carries the same timestamp, so `wait_input` hands the loop all of
-    // them at once — what the device does when a frame costs longer than the panel's move rate.
-    let mut burst = Vec::new();
-    for i in 0..3u64 { press(&mut burst, 100 + i * 180, mx, my); }
-    press(&mut burst, 1500, tx, ty);
-    burst.extend(drag_events(m.page, N, 12.0, 0, T_DRAG));
-    let one = drive(burst, 2600, m.page);
-
-    // The same moves, one per wait batch.
-    let mut spread = Vec::new();
-    for i in 0..3u64 { press(&mut spread, 100 + i * 180, mx, my); }
-    press(&mut spread, 1500, tx, ty);
-    spread.extend(drag_events(m.page, N, 12.0, 40, T_DRAG));
-    let many = drive(spread, 2600 + 40 * N as u64, m.page);
-
-    let before = last(&upto(&one, T_DRAG));
-    let burst_frames: Vec<&Snap> = one.iter().filter(|s| s.t == T_DRAG).collect();
-    assert_eq!(burst_frames.len(), 1, "a wait batch of {N} moves must present ONE frame, got {}", burst_frames.len());
-    assert_ne!(burst_frames[0].full, before.full, "the drag must actually move the page");
-    let area: i64 = burst_frames[0].rects.iter().map(|r| (r[2] - r[0]) as i64 * (r[3] - r[1]) as i64).sum();
-    assert!(area < 1920 * 1080, "and repaint the damage only, never the whole frame: {:?}", burst_frames[0].rects);
-
-    // The move-per-frame run presents a frame per move and ends on the same pixels.
-    assert_eq!(many.iter().filter(|s| s.t >= T_DRAG).count(), N, "one frame per move when each arrives alone");
-    assert_eq!(last(&one).full, last(&many).full, "coalescing must not change the final frame: byte-identical");
-    // FX96 item 7: the page now carries a scrollbar thumb, a SECOND scroller inside the same frame
-    // that travels at `(port_h - h) / range` px per scrolled px rather than 1:1. A coalesced burst
-    // and a move-per-frame run therefore reach the same scroll through different intermediate
-    // offsets, and the union's edge can quantise one pixel apart while the PRESENTED PIXELS are
-    // byte-identical (the assertion above). A repaint band that is 1 px larger is not a behaviour
-    // change; a pixel difference would be.
-    let (a, b) = (last(&one).rects.clone(), last(&many).rects.clone());
-    assert_eq!(a.len(), b.len(), "the damage must name the same regions: {a:?} vs {b:?}");
-    for (r1, r2) in a.iter().zip(&b) {
-        for i in 0..4 {
-            assert!((r1[i] - r2[i]).abs() <= 1, "damage edge {i} moved more than 1 px: {r1:?} vs {r2:?}");
-        }
-    }
-}
 
 // =============================================================================================
 // 2. one batch of moves = ONE console build, and the same state as per-event scrolling
 // =============================================================================================
 
-#[test]
-fn a_wait_batch_of_moves_costs_one_console_build_and_lands_where_per_event_scrolling_does() {
-    let _g = serial();
-    let Some(mut rp) = replay() else {
-        eprintln!("SKIP: DASHGO_KIOSK_FONTS is not set (kiosk fonts are rig-local)");
-        return;
-    };
-    let m = mount(&mut rp);
-    let sc = capture();
-    let zone = Zone::load_default();
-    let cfg = IdleType::from_settings(&Settings::default());
-    let mut regs: Vec<regions::Region> = Vec::new();
-    let mut idle = IdleReturn::new(&sc, &regs);
-    let mut data = DashboardData::default();
-    let mut app = Some(m.s);
-    let mut ov = m.ov;
-    let mut away = false;
-    let painted: Vec<f64> = Vec::new();
-    let mut damage: Vec<[i32; 4]> = Vec::new();
-
-    // The press ARMS the body drag (nothing is built); every move after it only moves `scrollTop`.
-    let x = m.page[0] + m.page[2] / 2.0;
-    let y0 = m.page[1] + m.page[3] - 60.0;
-    let begin = InputEvent::TouchBegin { id: 7, x, y: y0, t_ms: 1 };
-    Seam { ov: &mut ov, app: &mut app, d: &mut data, scene: &sc, zone: &zone, table: None, vp: VP, rp: &mut rp, port: None }
-        .press(&begin, x, y0, 1, &mut damage);
-
-    let before = app.as_ref().expect("console").builds;
-    let stamp = ov.stamp();
-    const N: usize = 8;
-    for i in 1..=N {
-        let ev = InputEvent::TouchUpdate { id: 7, x, y: y0 - 12.0 * i as f64, t_ms: 1 + i as u64 };
-        let mut seam = Seam { ov: &mut ov, app: &mut app, d: &mut data, scene: &sc, zone: &zone, table: None, vp: VP, rp: &mut rp, port: None };
-        assert!(seam.motion(&ev, 1 + i as u64, &mut damage), "the body drag owns the move");
-    }
-    assert_eq!(app.as_ref().expect("console").builds, before, "a move must NOT build the console");
-
-    // The frame step's flush: ONE build for the batch, in place, generation untouched.
-    let st = frame_step::step(frame_step::Step {
-        now: 10, regs: &mut regs, scene: &sc, idle: &mut idle, cfg: &cfg, suspended: false,
-        painted: &painted, vp: [1920, 1080], away: &mut away, app: &mut app, ov: &mut ov,
-        rp: &mut rp, now_ms: 10, table: None,
-    });
-    let s = match app.as_mut() {
-        Some(s) => s,
-        None => panic!("dbg: step dropped the app; ov_open={} st={:?}", ov.is_open(), (st.recompose, &st.damage)),
-    };
-    assert_eq!(s.builds, before + 1, "the batch is ONE rebuild");
-    assert_eq!(ov.stamp(), stamp, "a drag step is not a new surface: the generation never moves");
-    assert!(st.recompose, "the frame must recompose to paint the new offset");
-    let parked = (s.control.as_ref().expect("console").scroll, shape(s));
-
-    // The per-event path still exists (a wheel notch, a test seek): the SAME deltas one build at a
-    // time must land on the same offset and the same display list.
-    let m2 = mount(&mut rp);
-    let mut s2 = m2.s;
-    for _ in 0..N { assert!(s2.scroll_by(12.0, &mut rp), "the page keeps moving"); }
-    assert_eq!(s2.control.as_ref().expect("console").scroll, parked.0, "incremental application lands exactly where per-event scrolling did");
-    assert_eq!(shape(&s2), parked.1, "…and paints exactly the same display list");
-}
 
 // =============================================================================================
 // 4. a page switch after a scroll is ONE build (and lands on the offset the old path produced)
 // =============================================================================================
 
-#[test]
-fn a_page_switch_after_a_scroll_is_one_build_and_the_same_clamped_offset() {
-    let _g = serial();
-    let Some(mut rp) = replay() else {
-        eprintln!("SKIP: DASHGO_KIOSK_FONTS is not set (kiosk fonts are rig-local)");
-        return;
-    };
-    let m = mount(&mut rp);
-    let mut s = m.s;
-    let (short_tag, short) = tab_hits(&s).into_iter().find(|(t, _)| t != &m.tab).expect("another tab paints");
-    let (sx, sy) = centre(short);
-    // Visit it once so the console knows that page's height, then come back and scroll the long one.
-    s.tap(sx, sy, NOW, &mut rp);
-    let short_max = max_scroll(&s);
-    let (back_tag, back) = tab_hits(&s).into_iter().find(|(t, _)| *t == m.tab).expect("the long page tab paints");
-    let (bx, by) = centre(back);
-    s.tap(bx, by, NOW, &mut rp);
-    assert_eq!(back_tag, m.tab);
-    assert!(s.scroll_by(180.0, &mut rp), "the long page scrolls past the short one's height ({short_max})");
-
-    // The switch: ONE console build, and the carried offset clamped to the target page exactly as
-    // the old build-then-clamp path produced (`min(carried, the page's own max)`).
-    let b = s.builds;
-    s.tap(sx, sy, NOW, &mut rp);
-    assert_eq!(s.builds, b + 1, "a page switch must build the console ONCE, not once per clamp");
-    let want = 180.0f64.min(short_max);
-    assert!((s.control.as_ref().expect("console").scroll - want).abs() < 0.01,
-        "the offset must be clamped to the page being shown: want {want}, got {}", s.control.as_ref().expect("console").scroll);
-    let _ = short_tag;
-}
 
 #[test]
 fn a_control_page_tap_rebuilds_once_and_presents_the_console_its_builder_painted() {

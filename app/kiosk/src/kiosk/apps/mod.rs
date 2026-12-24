@@ -61,6 +61,9 @@ pub mod control_display;
 // F27c: the Theme card's three writes (`POST /api/theme`, `/api/seasonal`, `/api/theme/base`).
 pub mod control_theme_acts;
 pub mod control_tabs;
+pub mod control_confirm;
+pub mod control_locmap;
+pub mod control_ui;
 // F13: the Grocery slot's Quick add layer and the responsibility layer both slots share.
 pub mod lists_grocery;
 pub mod lists_people;

@@ -185,7 +185,7 @@ arriving body re-runs `focusCtrlSection` on the adopt's rebuild (1.5.26 defers t
 
 ## FX60-FX69 — the button census round (2026-11-30)
 
-Four census gates (`tests/button_census_{dash,popups,apps,control}.rs`) press every painted control and
+Four census gates (`tests/button_census_{dash,popups,apps}.rs` and `tests/cx_census.rs`) press every painted control and
 assert its 1.5.26 effect; a new painted control without a census row fails them.
 
 **Closed from the FX55-FX59 list above:** the writeback notes (FX62-1, geometry from
@@ -242,10 +242,12 @@ leave the decal corner clear — `standard` density decorates about every other 
 `subtle` about every fourth. Events always win: a chip or `+N more` row that reaches the corner
 hides the decal.
 
-**Dashboard Control layout (native, FX108).** `More device details`, `Cache details`, the
-Default-messages drawer and Feed providers' `Provider details` lay no body while closed and grow
-their card when open; Quick actions lays its five buttons on two rows; the Calendar source health
-table grows per calendar; the open Power & updates card no longer carries a blank band.
+**Dashboard Control (native, 2.1.0).** The console no longer follows 1.5.26's folded cards. It has
+six sections, a list of pages with their current state, and one page at a time; the painters are in
+`src/scene_build/cx/`, the page table in `src/kiosk/apps/control_ui.rs`, and the second-tap rule in
+`src/kiosk/apps/control_confirm.rs`. Requests to the server are the ones 1.5.26 sends, pinned by
+`tests/cx_writes.rs`; `tests/cx_census.rs` presses every painted control. Notes above that describe
+the Control cards apply to 2.0.x and to the web fallback.
 
 **Weather sources card (native, FX110).** `Weather sources · N sources · tap to show` opens and
 closes the card. Each provider row shows that provider's own `hi / lo`, rain, total, wind and UV

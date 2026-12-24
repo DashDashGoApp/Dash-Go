@@ -227,6 +227,13 @@ pub(crate) fn focus_tag(c: &mut super::super::control::Control, tag: &str, now_m
     Some(Act::Rebuild)
 }
 
+/// The button beside a field: submits that field while it is being typed in, else opens it. A name
+/// typed into some other field is never taken for this one's.
+pub(crate) fn add_button(c: &mut super::super::control::Control, tag: &str, now_ms: i64) -> Option<super::super::control::Act> {
+    let live = c.settingspage.as_ref().and_then(|s| s.osk.target.as_ref()).is_some_and(|t| Some(t) == Target::of_tag(tag).as_ref());
+    if live { submit(c, now_ms) } else { focus_tag(c, tag, now_ms) }
+}
+
 /// The keyboard's Enter (`oskSubmit`, `shared-osk.js:70-81,207`): close the keyboard and run the
 /// button the field is bound to — `Search` (`set:loc:search`), `Add`/`Save`
 /// (`POST /api/household/people`). The page's `osk:submit` tag and the painted `osksubmit` cap both

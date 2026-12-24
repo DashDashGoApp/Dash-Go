@@ -30,15 +30,11 @@
 //! armed label, the second inside [`ARM_MS`] fires. The arming state lives HERE (page-owned), so the
 //! shell's 400-line budget and its match arms stay untouched.
 use crate::data::system_api::{Action, SysUpdate, Terminal, UpdateModel};
-use crate::scene_build::control::{ControlSpec, Painter};
 use crate::scene_build::control_system::SystemView;
-use crate::scene_build::Rect;
 
 use super::super::control::{Act, Control};
 use super::ctl_lane::{self, Site};
 
-/// `dashConfirmTap({duration:5000})` (`tap.js:224`).
-pub const ARM_MS: i64 = 5_000;
 
 /// What a System request owes once ITS OWN answer lands.
 ///
@@ -148,25 +144,6 @@ impl SystemState {
 
 /// One press on the System page. `None` = not this page's tag.
 pub(crate) fn tap(c: &mut Control, tag: &str, now_ms: i64) -> Option<Act> {
-    if let Some(rest) = tag.strip_prefix("sec:") {
-        let idx: usize = rest.parse().ok()?;
-        let open = c.system_open != Some(idx);
-        c.system_open = if open { Some(idx) } else { None };
-        // `data-lazy` builds a card's body ONCE (`control-lazy-loader.js` never evicts it), so a
-        // re-open must not re-read: only a card that has no model yet is loaded here.
-        let loaded = match idx {
-            0 => c.system.as_ref().and_then(|s| s.update.as_ref()).is_some(),
-            1 => c.system.as_ref().and_then(|s| s.pkg.as_ref()).is_some(),
-            2 => c.system.as_ref().and_then(|s| s.terminal.as_ref()).is_some(),
-            3 => c.system.as_ref().and_then(|s| s.history.as_ref()).is_some(),
-            4 => c.doctor.is_some(),
-            _ => true,
-        };
-        if open && !loaded {
-            load(c, idx);
-        }
-        return Some(Act::Rebuild);
-    }
     if !tag.starts_with("sys:") {
         return None;
     }
@@ -187,26 +164,10 @@ pub(crate) fn tap(c: &mut Control, tag: &str, now_ms: i64) -> Option<Act> {
             state.backups_open = !state.backups_open;
             return Some(Act::Rebuild);
         }
-        if is_confirm(tag) && !state.is_armed(tag, now_ms) {
-            state.armed = Some((tag.to_string(), now_ms + ARM_MS));
-            return Some(Act::Rebuild);
-        }
-        state.armed = None;
     }
     Some(acts::fire(c, tag, now_ms))
 }
 
-/// `confirmBtn`/`confirmAction` callers (`control-terminal-profile.js:10-23`,
-/// `control-system-actions.js:74-87,127-133`, `doctorSafeRepairAction`).
-fn is_confirm(tag: &str) -> bool {
-    matches!(
-        tag,
-        "sys:update-run" | "sys:pkg-run" | "sys:pkg-reboot" | "sys:power-update" | "sys:power-reboot"
-            | "sys:power-off" | "sys:diag-repair"
-    ) || tag.starts_with("sys:backup-prune")
-        || tag.starts_with("sys:backup-restore:")
-        || tag.starts_with("sys:backup-delete:")
-}
 /// The write half (`system_acts.rs`): `fire` runs one `sys:*` action's route and message.
 #[path = "system_acts.rs"]
 pub(crate) mod acts;
@@ -242,9 +203,4 @@ pub(crate) fn reload(c: &mut Control, idx: usize, _now_ms: i64) {
         _ => "/api/action-history",
     };
     ctl_lane::get_auth(port, &token, site, path);
-}
-
-/// The page painter (`scene_build/control_system.rs`).
-pub(crate) fn paint(p: &mut Painter, spec: &ControlSpec, page: Rect, cursor: &mut f64, root: &str) -> f64 {
-    crate::scene_build::control_system::system(p, spec, page, cursor, root)
 }

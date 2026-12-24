@@ -34,8 +34,15 @@ fn stub(answers: Vec<&'static str>) -> (u16, Receiver<Req>) {
     let (tx, rx) = channel();
     thread::spawn(move || {
         for a in answers {
-            let Ok((mut s, _)) = l.accept() else { return };
-            let req = read_req(&mut s);
+            // The console's own background reads are answered beside the script.
+            let (mut s, req) = loop {
+                let Ok((mut s, _)) = l.accept() else { return };
+                let req = read_req(&mut s);
+                if !matches!(req.path.as_str(), "/config/settings.json" | "/api/doctor/status") {
+                    break (s, req);
+                }
+                let _ = s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}");
+            };
             let _ = tx.send(req);
             let body = a.as_bytes();
             let head = format!(
@@ -112,7 +119,7 @@ fn open_console(port: u16) -> Control {
     let mut c = Control::open(Some(port), Fresh::default(), NOW).expect("console");
     c.settle(2_000); // FX50: the console's reads answer on its request lane
     assert_eq!(c.tap("tab:calendars", NOW), Act::Rebuild);
-    assert_eq!(c.tap("sec:calendars:5", NOW), Act::Rebuild);
+    assert_eq!(c.tap("nav:calendars/sched", NOW), Act::Rebuild);
     c.settle(2_000); // FX50: the card's own read answers on the lane
     assert!(c.cal_sched.is_some(), "the card's own read landed");
     c

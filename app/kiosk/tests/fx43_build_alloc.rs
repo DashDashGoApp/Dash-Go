@@ -73,18 +73,19 @@ fn payload(name: &str) -> serde_json::Value {
     serde_json::from_slice(&std::fs::read(p).expect("payload")).expect("json")
 }
 
-/// One `control::build` of the Calendars page with card `open` expanded, counted.
+/// One `control::build` of the Calendars page, counted.
 ///
 /// `warm` runs once so the glyph/measure caches hold what the console's own build leaves there (the
 /// first build of a process pays cold shaping); the counted build is the steady-state one, which is
 /// what a drag flush, a notch or a tab switch pays.
-fn counted_build(rp: &mut Replay, vp: (f64, f64), open: Option<usize>, warm: bool) -> (usize, usize) {
+fn counted_build(rp: &mut Replay, vp: (f64, f64), warm: bool) -> (usize, usize) {
     let cal = payload("controlcals");
     let status = StatusModel::from_value(&cal["status"], &Fresh::default(), NOW);
     let doctor = DoctorModel::from_value(&cal["doctor"]);
     let manage: Manage = Manage::from_value(&common::device_manage());
     let settings = dashgo_kiosk::data::model::Settings::from_value(&serde_json::json!({ "showSeconds": false }));
     let spec = ControlSpec {
+        ui: Box::leak(Box::default()),
         theme: "basic",
         tab: Tab::Calendars,
         locked: false,
@@ -93,25 +94,18 @@ fn counted_build(rp: &mut Replay, vp: (f64, f64), open: Option<usize>, warm: boo
         msg: "",
         pin_notice: "",
         pad_display: "",
-        status_open: false,
         more_open: false,
         mapcache_details_open: false,
-        health_open: false,
-        qa_open: false,
         doctor_stamp: "2h ago",
         profile: "full",
-        display_open: None,
         display: None,
-        content_open: None,
         content: None,
-        cal_open: open,
         cal: Some(&manage),
         cal_moon: None,
         cal_cache: None,
         cal_sched: None,
         cal_health: None,
         calvis: None,
-        system_open: None,
         system: None,
         settings_page: None,
         hsc_edit: None,
@@ -178,7 +172,8 @@ fn counted_popup(rp: &mut Replay, warm: bool) -> (usize, usize) {
     n
 }
 
-/// The chunk's headline count: the manager card open, at the viewport the audit measured.
+/// The Calendars page with the 14-calendar device document. A count, so it is true on the device:
+/// the console before 2.1.0 made 72 000 to 79 000.
 #[test]
 fn cal_manager_build_allocation_budget() {
     let Some(dir) = std::env::var("DASHGO_KIOSK_FONTS").ok() else {
@@ -186,21 +181,11 @@ fn cal_manager_build_allocation_budget() {
         return;
     };
     let mut rp = Replay::new(load_faces(&dir));
-    // `Some(0)` = the Manage calendars card (the 14-row device document).
-    let (a1024, b1024) = counted_build(&mut rp, (1024.0, 600.0), Some(0), true);
-    let (a1920, b1920) = counted_build(&mut rp, (1920.0, 1080.0), Some(0), false);
-    let (closed, _) = counted_build(&mut rp, (1024.0, 600.0), None, false);
-    println!("FX43 allocations, one Calendars build (device 14-row manager document)");
-    println!("  1024x600 manager open : {a1024:>7} allocs  {:>8} bytes", b1024);
-    println!("  1920x1080 manager open: {a1920:>7} allocs  {:>8} bytes", b1920);
-    println!("  1024x600 cards closed : {closed:>7} allocs");
-    // The budget RATCHETS down with each item of the chunk (a count, so it is device-true):
-    // base 143 678 / 150 285 -> Arc<ShellTokens> 105 135 / 111 742 -> boxy scratch style +
-    // cached glyph probe 78 235 / 84 842 -> precomputed row identities 76 081 / 82 688 -> one
-    // style copy per box/run at most 72 133 / 79 097.
-    assert!(a1024 < 76_000, "1024x600 manager-open build allocated {a1024}");
-    assert!(a1920 < 83_000, "1920x1080 manager-open build allocated {a1920}");
-    assert!(closed < 3_200, "cards-closed build allocated {closed}");
+    for (vp, warm) in [((1024.0, 600.0), true), ((1920.0, 1080.0), false)] {
+        let (n, bytes) = counted_build(&mut rp, vp, warm);
+        println!("{vp:?}: {n} allocations, {bytes} bytes");
+        assert!(n < 6_000, "{vp:?}: one Calendars build allocated {n} times");
+    }
 }
 
 /// Card P6/P7's surface: one CALENDAR build from the committed dashboard payload and style table

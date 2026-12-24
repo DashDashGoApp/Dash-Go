@@ -169,7 +169,10 @@ fn pin(c: &mut Control, site: Site, r: Result<Value, AuthError>) -> bool {
                 c.auth.clear_token();
             }
             let merged = merge(c.settingspage.as_ref().and_then(|s| s.security.clone()), &v);
-            put(c, |s| s.security = Some(merged));
+            put(c, |s| {
+                s.security = Some(merged);
+                s.pin = None;
+            });
             c.msg = if mode == PinMode::Remove { "PIN removed." } else { "PIN saved." }.into();
             reread_lock(c);
             true

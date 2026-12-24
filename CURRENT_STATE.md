@@ -4,10 +4,11 @@
 
 ## Current release candidate
 
-- **Version:** `2.0.0` (`app/VERSION`, `app/release/release.json`, `app/release/source-features.json`, and the browser cache busters carry `2.0.0`)
+- **Version:** `2.1.0` (`app/VERSION`, `app/release/release.json`, `app/release/source-features.json`, and the browser cache busters carry `2.1.0`)
 - **Track:** stable
-- **Promotion basis:** a validated `2.0.0` source handoff. Stable promotion synchronizes release identity, public documentation, cache busters, the source-feature contract, and one consolidated stable changelog section.
-- **Primary scope:** the display runtime. The browser kiosk (surf/WebKitGTK) is replaced by the native `dashgo-kiosk` binary, which paints the same interface as 1.5.26, apart from the deliberate changes listed in `app/kiosk/docs/Dash-Go_2.0.0_Quirks.md`, from the unchanged Go server’s HTTP/JSON and SSE. The web runtime stays installed as the fallback. The interactive map moves from the Google Maps embed to the server-proxied OpenStreetMap tile layer. A hang watchdog and a three-failure-in-24-hours rule hand the display to the web runtime instead of leaving a frozen screen; Doctor, the post-update verifier, and the updater now read the native kiosk’s state. The deliberate differences and known gaps are in `app/kiosk/docs/Dash-Go_2.0.0_Quirks.md`; the device performance comparison is in `app/kiosk/docs/Dash-Go_2.0.0_P20_Native_vs_P05.md`.
+- **Promotion basis:** a validated `2.1.0` source handoff. Stable promotion synchronizes release identity, public documentation, cache busters, the source-feature contract, and one consolidated stable changelog section.
+- **Primary scope:** Dashboard Control on the native kiosk, redesigned as sections and pages (see the 2.1.0 section of `CHANGELOG.md`). The server API gained two read-only status fields, total memory and total storage, and a PIN-protected read of the saved location (`GET /api/location`); everything else is unchanged.
+- **Carried from 2.0.0:** the display runtime. The browser kiosk (surf/WebKitGTK) is replaced by the native `dashgo-kiosk` binary, which paints the same interface as 1.5.26, apart from the deliberate changes listed in `app/kiosk/docs/Dash-Go_2.0.0_Quirks.md`, from the unchanged Go server’s HTTP/JSON and SSE. The web runtime stays installed as the fallback. The interactive map moves from the Google Maps embed to the server-proxied OpenStreetMap tile layer. A hang watchdog and a three-failure-in-24-hours rule hand the display to the web runtime instead of leaving a frozen screen; Doctor, the post-update verifier, and the updater now read the native kiosk’s state. The deliberate differences and known gaps are in `app/kiosk/docs/Dash-Go_2.0.0_Quirks.md`; the device performance comparison is in `app/kiosk/docs/Dash-Go_2.0.0_P20_Native_vs_P05.md`.
 - **Measured device result:** on the Pi Zero 2 W reference device at 1080p with the automatically detected low-memory runtime, the native kiosk uses about half the CPU of the 1.5.26 display, holds about half its display memory, and removes the display’s swap use. The measured numbers and the method are in `app/kiosk/docs/Dash-Go_2.0.0_P20_Native_vs_P05.md`. A 24-hour clean-boot run is not part of this release (owner decision); that document records what such a run would add.
 - **Required release proof:** Dash-Go Local Builder must use the pinned Go toolchain, extract and validate this exact repository-ready source handoff, prove the source-feature contract and focused JSON v2 lane, run `go mod tidy -diff`, `go mod verify`, vet, tests, Linux race coverage, all browser and Chromium layout gates, regenerate and verify minified JavaScript and CSS bundles, build all five Linux targets plus the native kiosk binary for each target architecture and its paint tables, derive the binary-linked SPDX inventory, and pass installer, package, checksum, catalog, and final-archive validation before publication.
 - **Physical stable proof:** on the Pi kiosk, verify the display runtime is native and stays native across a reboot and an update, that the four boring numbers (server RSS, display RSS, zram used, server CPU time) show no regression, and that the fallback, the watchdog, and the update path behave as documented.
@@ -17,10 +18,10 @@
 
 ## Current published stable release
 
-- **Version:** `1.5.26`
+- **Version:** `2.0.1`
 - **Track:** stable
 - **Minimum upgrade version:** `1.4.0`
-- **Status:** the published stable release, and the upgrade source for 2.0.0.
+- **Status:** the published stable release, and the upgrade source for 2.1.0.
 - **Official distribution model:** the [Dash-Go GitHub repository](https://github.com/DashDashGoApp/Dash-Go) and immutable GitHub Releases.
 - **Release asset contract:** each published release provides a versioned installation bundle, public source archive, SPDX SBOM, and `SHA256SUMS`.
 
@@ -93,7 +94,7 @@
 
 ## Product posture
 
-- Dashboard Control opens with Device status ready for a glance; other cards remain collapsed and lazy.
+- Dashboard Control opens on Overview: device health, connection, and quick actions. Every other page is read only when it is opened.
 - Household apps are local-first, touch-first, and loaded only when opened.
 - Provider connections are optional enhancements. Local calendar, list, message, and household workflows remain useful while offline or unlinked.
 - Weather radar is on-demand; Lite keeps its work and retained visual state bounded.

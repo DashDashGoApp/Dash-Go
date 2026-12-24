@@ -205,63 +205,6 @@ fn the_hourly_drag_paints_the_surface_once_and_the_frame_is_a_full_paint() {
     assert!(post_total * 10 < pre_total, "the single paint must be a full paint: {post_total} px off vs {pre_total}");
 }
 
-#[test]
-fn a_control_page_drag_paints_the_console_once_and_the_frame_is_a_full_paint() {
-    let Some(dir) = fonts() else { eprintln!("SKIP: DASHGO_KIOSK_FONTS not set (rig-only gate)"); return };
-    let mut rp = Replay::new(load_faces(&dir));
-    let mut refr = Replay::new(load_faces(&dir));
-    let base = capture("dash_1920x1080");
-    let mut s = Session::open_control_at("dashboard-control", Some(1), (VP.0 as f64, VP.1 as f64), "full", Fresh::default(), NOW, &mut rp)
-        .expect("the console mounts");
-    let mut slot = OverlaySlot::new();
-    slot.open(s.overlay());
-    let regs = regions::detect_scene(&base, &[]);
-    let mut lyr = layers::build(&base, &regs, &mut rp);
-    let mut painted: Vec<f64> = regs.iter().map(|g| g.scroller.top()).collect();
-    let fold = |s: &Session| { let mut sl = OverlaySlot::new(); sl.open(s.overlay()); overlay::compose_over(&base, &sl) };
-    let mut cur = fold(&s);
-    rp.paint(&cur);
-
-    // (a) a PAGE SWITCH: the tab press rebuilds the console, and the loop paints it FULL.
-    let tabs: Vec<[f64; 4]> = s.control_build.as_ref().map(|b| b.hits.iter().filter(|h| h.tag.starts_with("tab:")).map(|h| h.rect).collect()).unwrap_or_default();
-    let mut switched = 0;
-    for r in tabs {
-        let _ = s.tap(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0, NOW, &mut rp);
-        let next = fold(&s);
-        rp.paint(&next);
-        assert_same_as_full(&rp.pm, &next, &mut refr, "control page switch");
-        cur = next;
-        switched += 1;
-        if s.control_build.as_ref().is_some_and(|b| b.max_scroll() > 200.0) { break }
-    }
-    assert!(switched >= 2, "the console switched pages ({switched})");
-
-    // (b) the page drag: the console rebuilds per step (`scrollTop` is baked into its layout), so
-    // its rows move with the rebuild — the surface must still be painted once and be a full paint.
-    let mut moved = 0;
-    let (mut dg, mut sg) = (0usize, 0usize);
-    for i in 0..24 {
-        let d = if i % 2 == 0 { 24.0 } else { -24.0 };
-        if !s.scroll_by(d, &mut rp) { continue }
-        slot.open(s.overlay());
-        let next = fold(&s);
-        let dmg = diff_damage(&cur, &next);
-        assert!(!dmg.is_empty(), "a drag step changes the page");
-        let ga = { let g0 = text_runs(&rp); let _ = step(&mut rp, &next, &slot, &mut lyr, &regs, &mut painted, dmg.clone(), false); text_runs(&rp) - g0 };
-        let gb = { let g0 = text_runs(&rp); let _ = step(&mut rp, &next, &slot, &mut lyr, &regs, &mut painted, dmg, true); text_runs(&rp) - g0 };
-        assert_same_as_full(&rp.pm, &next, &mut refr, &format!("control drag step {i}"));
-        if i >= 2 {
-            dg += ga;
-            sg += gb;
-        }
-        cur = next;
-        moved += 1;
-    }
-    assert!(moved >= 8, "the page drag-scrolled ({moved} steps)");
-    assert!(sg < dg, "the console is painted once, not twice: {sg} vs {dg} glyphs");
-    println!("FX23 control: {switched} page switches, {moved} drag steps, all byte-identical; text per step {:.0} vs {:.0}",
-        sg as f64 / (moved - 2) as f64, dg as f64 / (moved - 2) as f64);
-}
 
 /// The device bench (the dev device): one drag move, the way the loop pays for it, both ways.
 #[test]

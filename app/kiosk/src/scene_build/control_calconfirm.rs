@@ -32,7 +32,7 @@ use crate::data::calvis::{Cal, CalVis};
 use crate::scene_build::control::{font, style, Painter};
 use crate::scene_build::Rect;
 
-use super::control::{BG};
+use super::control::BG;
 use crate::visual::styles::PaintStyle;
 
 /// The chip's 11px/800 DM Mono advance (`SHOWN` 37.2 px / 5) — the row's only intrinsic width.

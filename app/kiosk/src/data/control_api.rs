@@ -98,6 +98,19 @@ pub struct StatusModel {
     pub device: Vec<Stat>,
     pub freshness: Vec<Stat>,
     pub more: Vec<Stat>,
+    pub gauges: Gauges,
+}
+
+/// The numbers behind the Overview's gauges. `None` = the server did not say (an older server has no
+/// totals), which draws the value without a bar. Temperature is in tenths of a degree.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Gauges {
+    pub signal: Option<i64>,
+    pub temp_dc: Option<i64>,
+    pub mem_free_mb: Option<i64>,
+    pub mem_total_mb: Option<i64>,
+    pub disk_free_mb: Option<i64>,
+    pub disk_total_mb: Option<i64>,
 }
 
 /// What the dashboard itself knows about freshness (`lastCalOK`, `lastWxOK`, `EVENTS.length`).
@@ -167,7 +180,16 @@ impl StatusModel {
             // `fmtAge(now - BOOT_TS)`; with no boot stamp the row is the em dash, never a fake age.
             stat("Page running", age_label(fresh.boot_ms, now_ms)),
         ];
-        StatusModel { network, device, freshness, more }
+        let n = |k: &str| st.get(k).and_then(Value::as_i64);
+        let gauges = Gauges {
+            signal: wifi.get("signal").and_then(Value::as_i64),
+            temp_dc: st.get("temp_c").and_then(Value::as_f64).map(|t| (t * 10.0).round() as i64),
+            mem_free_mb: n("mem_avail_mb"),
+            mem_total_mb: n("mem_total_mb").filter(|v| *v > 0),
+            disk_free_mb: n("disk_free_mb"),
+            disk_total_mb: n("disk_total_mb").filter(|v| *v > 0),
+        };
+        StatusModel { network, device, freshness, more, gauges }
     }
 }
 

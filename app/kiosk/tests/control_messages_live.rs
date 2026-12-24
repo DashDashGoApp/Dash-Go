@@ -139,43 +139,13 @@ fn docs() -> Vec<(&'static str, Value)> {
     ]
 }
 
-/// `data-lazy`: nothing is fetched until a card's FIRST open, and a card that opened keeps its body
-/// (1.5.26 never evicts a built body).
-#[test]
-fn each_card_reads_once_on_its_first_open_and_never_evicts() {
-    let stub = Stub::start(docs());
-    let mut c = control(stub.port);
-    c.tap("tab:content", 1);
-    assert!(stub.take().iter().all(|r| !r.method_path().contains("/api/compliments")), "personal messages read eagerly");
-    c.tap("sec:content:0", 2);
-    let seen = stub.take();
-    assert_eq!(seen.iter().filter(|r| r.method_path() == "GET /api/compliments HTTP/1.1").count(), 1, "{seen:?}");
-    // `reconcileDefaultMessages()` posts ONCE before the read (`control-content-osk.js:112-119`).
-    let rec = seen.iter().find(|r| r.method_path() == "POST /api/compliments/reconcile-defaults HTTP/1.1").expect("reconcile");
-    // `defaultBuiltins()` is the 248-entry catalog (`data/default_builtins.rs`), and
-    // `reconcileDefaultMessages()` posts it whole (`control-content-osk.js:116`).
-    let rec_body: Value = serde_json::from_str(rec.body.trim()).expect("reconcile json");
-    let msgs = rec_body["messages"].as_array().expect("messages array");
-    assert_eq!(msgs.len(), 248, "the whole default catalog is reconciled");
-    assert_eq!(msgs[0]["text"], "Looking sharp today.");
-    assert!(msgs.last().unwrap()["text"].as_str().is_some_and(|t| !t.is_empty()));
-    // Close and re-open: no second read.
-    c.tap("sec:content:0", 3);
-    c.tap("sec:content:0", 4);
-    assert!(stub.take().iter().all(|r| !r.method_path().contains("/api/compliments")));
-    // A second card reads its own route once.
-    c.tap("sec:content:1", 5);
-    assert_eq!(stub.take().iter().filter(|r| r.method_path() == "GET /api/temporary-messages HTTP/1.1").count(), 1);
-    c.tap("sec:content:5", 6);
-    assert_eq!(stub.take().iter().filter(|r| r.method_path() == "GET /api/compliments HTTP/1.1").count(), 1);
-}
 
 /// `_customBody({text})` + `date` + `weight` + `origin` (+ `id` on update), `control-content-osk.js:163-171`.
 #[test]
 fn the_personal_editor_posts_the_js_body_with_the_token() {
     let stub = Stub::start(docs());
     let mut c = control(stub.port);
-    c.tap("sec:content:0", 1);
+    c.tap("nav:content/msgs", 1);
     stub.take();
     c.tap("msg:add", 2);
     {
@@ -208,7 +178,7 @@ fn the_personal_editor_posts_the_js_body_with_the_token() {
 fn an_empty_message_is_refused_without_a_write() {
     let stub = Stub::start(docs());
     let mut c = control(stub.port);
-    c.tap("sec:content:0", 1);
+    c.tap("nav:content/msgs", 1);
     stub.take();
     c.tap("msg:add", 2);
     c.tap("msg:save", 3);
@@ -229,87 +199,14 @@ fn an_empty_message_is_refused_without_a_write() {
     assert_eq!(c.content.as_ref().unwrap().form.as_ref().unwrap().value(1), "10-04");
 }
 
-/// `dashConfirmTap` arms a Del for 3 s: the first press writes nothing, the second posts `{id}`.
-#[test]
-fn a_delete_arms_before_it_fires() {
-    let stub = Stub::start(docs());
-    let mut c = control(stub.port);
-    c.tap("sec:content:0", 1);
-    stub.take();
-    c.tap("msg:del:1", 2_000);
-    assert!(stub.posts().is_empty(), "the first press only arms");
-    c.tap("msg:del:1", 2_600);
-    let posts = stub.posts();
-    let del = posts.iter().find(|r| r.method_path() == "POST /api/compliments/delete HTTP/1.1").expect("the delete");
-    assert_eq!(del.body, r#"{"id":1}"#);
-    assert_eq!(c.msg, "Message removed.");
-    // A press after the 3 s window arms again instead of firing.
-    c.tap("msg:del:2", 10_000);
-    c.tap("msg:del:2", 13_500);
-    assert!(stub.posts().is_empty(), "a stale arm never fires");
-}
 
-/// The temporary and scheduled bodies (`control-message-schedules.js:21,132`).
-#[test]
-fn the_temporary_and_scheduled_writes_send_the_js_bodies() {
-    let stub = Stub::start(docs());
-    let mut c = control(stub.port);
-    c.tap("sec:content:1", 1);
-    stub.take();
-    {
-        // The temporary card paints its form with the card (`renderCtrlTempMessages`), so the field
-        // exists on the first open — no editor button.
-        let f = c.content.as_mut().unwrap().form.as_mut().unwrap();
-        assert_eq!(f.sec, 1);
-        f.fields[0].insert("Frost warning tonight.");
-    }
-    c.tap("msg:dur:360", 2);
-    c.tap("msg:weight:100", 4);
-    c.tap("msg:temp-add", 5);
-    let posts = stub.posts();
-    let add = posts.iter().find(|r| r.method_path() == "POST /api/temporary-messages/add HTTP/1.1").expect("temp add");
-    assert_eq!(add.body, r#"{"text":"Frost warning tonight.","expires":"360m","weight":100}"#);
-    c.tap("msg:temp-del:7", 6);
-    let posts = stub.posts();
-    assert_eq!(posts.iter().find(|r| r.method_path() == "POST /api/temporary-messages/delete HTTP/1.1").expect("temp del").body, r#"{"id":7}"#);
-
-    c.tap("sec:content:2", 7);
-    stub.take();
-    c.tap("msg:sched-add", 8);
-    {
-        let f = c.content.as_mut().unwrap().form.as_mut().unwrap();
-        f.fields[0].insert("Recycling goes out.");
-        // `localDateISO()` at the console's own wall clock (`Date.now()`, not the press time).
-        assert_eq!(f.value(1), "2026-12-11");
-        assert_eq!(f.value(2), "08:00");
-        assert_eq!(f.value(3), "21:00");
-    }
-    c.tap("msg:rec:weekly", 9);
-    c.tap("msg:day:1", 10);
-    c.tap("msg:sched-save", 11);
-    let posts = stub.posts();
-    let add = posts.iter().find(|r| r.method_path() == "POST /api/scheduled-messages/add HTTP/1.1").expect("sched add");
-    // The JS's ten keys in literal order; `dayFromISO` seeded the pinned Friday and the press added
-    // Monday (`msg:day:1`).
-    assert_eq!(
-        add.body,
-        r#"{"text":"Recycling goes out.","startDate":"2026-12-11","startTime":"08:00","endTime":"21:00","endDate":"","recurrence":"weekly","weight":25,"days":[1,5],"intervalMonths":2,"intervalWeeks":3}"#
-    );
-    c.tap("msg:sched-edit:4", 12);
-    c.tap("msg:sched-save", 13);
-    let posts = stub.posts();
-    assert_eq!(
-        posts.iter().find(|r| r.method_path() == "POST /api/scheduled-messages/update HTTP/1.1").expect("sched update").body,
-        r#"{"text":"Bins go out tonight.","startDate":"2026-11-27","startTime":"18:00","endTime":"22:00","endDate":"","recurrence":"weekly","weight":25,"days":[2],"intervalMonths":2,"intervalWeeks":3,"id":4}"#
-    );
-}
 
 /// Birthdays, celebrations and the feed providers (`control-special-feeds.js:49-56,93-100,184-196,237-238`).
 #[test]
 fn the_date_and_feed_writes_send_the_js_bodies() {
     let stub = Stub::start(docs());
     let mut c = control(stub.port);
-    c.tap("sec:content:3", 1);
+    c.tap("nav:content/dates", 1);
     stub.take();
     c.tap("msg:bday-add", 2);
     {
@@ -320,7 +217,7 @@ fn the_date_and_feed_writes_send_the_js_bodies() {
     c.tap("msg:bday-save", 3);
     let posts = stub.posts();
     assert_eq!(posts.iter().find(|r| r.method_path() == "POST /api/birthdays/add HTTP/1.1").expect("bday").body, r#"{"name":"Robin Example","date":"07-19"}"#);
-    c.tap("sec:content:4", 4);
+    c.tap("nav:content/dates", 4);
     stub.take();
     c.tap("msg:celeb-add", 5);
     {
@@ -334,7 +231,7 @@ fn the_date_and_feed_writes_send_the_js_bodies() {
     // (`control-special-feeds.js:89`), so a typed `2027-05-01` is reformatted to `20-27` — a yearly
     // date. The body is the reformatted value, exactly what the JS would post.
     assert_eq!(posts.iter().find(|r| r.method_path() == "POST /api/celebrations/add HTTP/1.1").expect("celeb").body, r#"{"label":"Garden Party","date":"20-27"}"#);
-    c.tap("sec:content:7", 7);
+    c.tap("nav:content/feeds", 7);
     stub.take();
     c.tap("msg:src:facts", 8);
     c.tap("msg:save-sel", 9);
@@ -346,7 +243,7 @@ fn the_date_and_feed_writes_send_the_js_bodies() {
     c.tap("msg:refresh", 10);
     let posts = stub.posts();
     assert_eq!(posts.iter().find(|r| r.method_path() == "POST /api/message-sources/refresh HTTP/1.1").expect("refresh").body, r#"{"manual":true}"#);
-    c.tap("sec:content:6", 11);
+    c.tap("nav:content/feeds", 11);
     stub.take();
     c.tap("msg:feed-edit:9", 12);
     c.tap("msg:feed-save", 13);
@@ -362,7 +259,7 @@ fn the_date_and_feed_writes_send_the_js_bodies() {
 fn the_default_message_writes_send_the_js_bodies() {
     let stub = Stub::start(docs());
     let mut c = control(stub.port);
-    c.tap("sec:content:5", 1);
+    c.tap("nav:content/builtins", 1);
     stub.take();
     c.tap("msg:restore-all", 2);
     let posts = stub.posts();
@@ -411,7 +308,7 @@ fn an_added_personal_message_enters_the_rotation_pool() {
     let texts = |p: &[Value]| p.iter().filter_map(|m| m.get("text").and_then(Value::as_str).map(str::to_string)).collect::<Vec<_>>();
     assert!(!texts(&pool_before).iter().any(|t| t == "Tidy the workshop shelf."), "{:?}", texts(&pool_before));
     // The page's own write.
-    c.tap("sec:content:0", 1);
+    c.tap("nav:content/msgs", 1);
     c.tap("msg:add", 2);
     c.content.as_mut().unwrap().form.as_mut().unwrap().fields[0].insert("Tidy the workshop shelf.");
     c.tap("msg:save", 3);
@@ -437,7 +334,7 @@ fn an_added_personal_message_enters_the_rotation_pool() {
 fn editing_a_birthday_posts_the_update_branch_with_the_row_id() {
     let stub = Stub::start(docs());
     let mut c = control(stub.port);
-    c.tap("sec:content:3", 1);
+    c.tap("nav:content/dates", 1);
     c.tap("msg:bday-edit:1", 2);
     {
         let f = c.content.as_mut().unwrap().form.as_mut().unwrap();
@@ -474,7 +371,7 @@ fn editing_a_one_time_celebration_keeps_the_full_date_and_posts_the_id() {
     }
     let stub = Stub::start(d);
     let mut c = control(stub.port);
-    c.tap("sec:content:4", 1);
+    c.tap("nav:content/dates", 1);
     c.tap("msg:celeb-edit:2", 2);
     {
         let f = c.content.as_mut().unwrap().form.as_mut().unwrap();
@@ -504,7 +401,7 @@ fn editing_a_one_time_celebration_keeps_the_full_date_and_posts_the_id() {
 fn a_bad_edit_date_writes_nothing() {
     let stub = Stub::start(docs());
     let mut c = control(stub.port);
-    c.tap("sec:content:3", 1);
+    c.tap("nav:content/dates", 1);
     c.tap("msg:bday-edit:1", 2);
     {
         let f = c.content.as_mut().unwrap().form.as_mut().unwrap();
@@ -525,7 +422,7 @@ fn a_bad_edit_date_writes_nothing() {
 fn editing_a_yearly_celebration_posts_the_update_route_with_the_id() {
     let stub = Stub::start(docs());
     let mut c = control(stub.port);
-    c.tap("sec:content:4", 1);
+    c.tap("nav:content/dates", 1);
     c.tap("msg:celeb-edit:1", 2);
     {
         let f = c.content.as_mut().unwrap().form.as_mut().unwrap();

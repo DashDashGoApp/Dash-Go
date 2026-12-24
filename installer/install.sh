@@ -250,7 +250,13 @@ zip_restore_config_fallback(){
     entry="${entry#./}"; case "$entry" in config/*) ;; *) continue;; esac
     base="${entry#config/}"; case "$base" in */|*/*) continue;; esac
     case "$base" in settings.json|compliments.json|message-sources.json|message-cache-overrides.json|temp-messages.json|scheduled-messages.json|chalkboard.json|map-provider.json|config.local.js) ;; *) continue;; esac
-    dest="$config/$base"; [ -f "$dest" ] && installer_json_validate "$dest" && continue
+    dest="$config/$base"
+    # config.local.js is JavaScript, so the JSON check cannot judge it: any
+    # non-empty copy is the user's current one and is kept.
+    case "$base" in
+      *.js) [ -s "$dest" ] && continue;;
+      *) [ -f "$dest" ] && installer_json_validate "$dest" && continue;;
+    esac
     tmp="${dest}.restore.$$"; mkdir -p "$config" || return 1
     unzip -p "$archive" "$entry" > "$tmp" 2>/dev/null || { rm -f "$tmp"; continue; }
     case "$base" in *.js) :;; *) installer_json_validate "$tmp" || { rm -f "$tmp"; continue; };; esac
@@ -4582,9 +4588,9 @@ repair_restore_missing_from_tar(){
       repair_log "fallback preference restored: config/$f"
     fi
   done
-  if [ -f "$tmp/dashboard/config/config.local.js" ] && [ ! -f "$CONFIG_DIR/config.local.js" ]; then
-    cp -p "$tmp/dashboard/config/config.local.js" "$CONFIG_DIR/config/config.local.js" 2>/dev/null || true
-    repair_log "fallback preference restored: config/config.local.js"
+  if [ -f "$tmp/dashboard/config/config.local.js" ] && [ ! -s "$CONFIG_DIR/config.local.js" ]; then
+    cp -p "$tmp/dashboard/config/config.local.js" "$CONFIG_DIR/config.local.js" 2>/dev/null \
+      && repair_log "fallback preference restored: config/config.local.js"
   fi
   if [ -d "$tmp/dashboard/config/todo" ] && [ ! -d "$CONFIG_DIR/todo" ]; then
     mkdir -p "$CONFIG_DIR/todo"
@@ -4942,6 +4948,7 @@ run_repair_install(){
   echo "Backup kept at: $backup"
   echo "Log written to: $LOG_DIR/repair-install.log"
   [ -n "${REPAIR_WARNINGS:-}" ] && { echo "System recovery warnings:"; printf '%b\n' "$REPAIR_WARNINGS"; }
+  return 0
 }
 # Runtime rollback is deliberately synchronous for the first local API
 # readiness check.  The later post-update verifier still owns deeper health
