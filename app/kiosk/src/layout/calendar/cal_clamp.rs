@@ -250,6 +250,19 @@ fn chip_clamp_mode(chip: &Chip, ctx: &ClampCtx, measure: Measure, mode: &mut Mod
     }
 }
 
+/// The chip's height with its title cut to ONE line (`.ev.autofit-oneline`), for a crowded day.
+/// Unchanged for a row that has no second line to give up: a group row (flex, never clamped) and a
+/// timed row at 1500 px and below, whose second line is the title itself.
+pub fn one_line_height(c: &ChipClamp, kind: ChipKind, ctx: &ClampCtx) -> f64 {
+    let s = chip_sizes_at(ctx.tier, ctx.viewport_w, ctx.size_offset, ctx.title_minus);
+    let lt = line_box(s.etitle).max(line_box(s.title));
+    match kind {
+        ChipKind::AllDay if c.visible > 1 => 2.0 * EV_PAD_V + lt,
+        ChipKind::TimeTitle if c.visible > 1 && !media_narrow(ctx.viewport_w) => 2.0 * EV_PAD_V + lt.max(line_box(s.time)),
+        _ => c.height,
+    }
+}
+
 /// The `.appgroup-hint` mono run (11px, weight 700, `letter-spacing:.035em`, nowrap).
 pub fn hint_run<'a>() -> Run<'a> {
     Run {

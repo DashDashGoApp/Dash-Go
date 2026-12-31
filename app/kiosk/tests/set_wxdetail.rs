@@ -104,7 +104,8 @@ fn default_expanded_is_byte_identical() {
     // Soak fixround P1 (2026-12-08): hum-row text fix re-pins BOTH (delta evidence in
     // tests/geom_prefs.rs): 0x94de_673f_a3cd_f6d1 -> 0x9fda_7bfa_7701_39ea (1920),
     // 0xe8ad_a408_eb01_572c -> 0xc587_e5e9_182b_cfde (1024).
-    for (wh, pin) in [("1920x1080", 0x9fda_7bfa_7701_39eau64), ("1024x600", 0xc587_e5e9_182b_cfdeu64)] {
+    // 2.1.2 re-pin: clamped agenda titles, delta evidence in tests/geom_prefs.rs.
+    for (wh, pin) in [("1920x1080", 0x2c62_1c4d_bde6_7925u64), ("1024x600", 0x998a_ea9e_63c4_41b7u64)] {
         let c = ctx(wh);
         let d = build(&c, |_| {});
         assert_eq!(fold(&d), pin, "{wh}: the untouched build keeps its witness");

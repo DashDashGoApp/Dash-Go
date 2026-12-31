@@ -163,17 +163,18 @@ pub fn build_calendar_trimmed(payload: &Value, viewport: (f64, f64), profile: &s
             let budget = chip_content_w(el(ri, ci)[2]);
             let ctx = ClampCtx { tier: &fit, viewport_w: vw, size_offset: cal_ty.size_offset, budget, title_stack: cal_ty.stack, weight: cal_ty.weight, faces: &faces, title_minus: crate::layout::calendar::cal_chip::media_shrink(vw) };
             let mut measure = |text: &str, stack: &str, weight: u32, px: f32, ls: f32| -> f64 { rp.measure_cached(text, stack, weight, px, ls).width as f64 };
-            let mut heights = Vec::new();
+            let (mut heights, mut one_line) = (Vec::new(), Vec::new());
             for ev in evs_j {
                 let kids: Vec<&str> = ev["kids"].as_array().map(|a| a.iter().map(|k| k.as_str().unwrap_or("")).collect()).unwrap_or_default();
                 let title = kids.iter().find(|k| k.starts_with("etitle:")).map(|k| &k[7..]).unwrap_or("");
                 let time = kids.iter().find(|k| k.starts_with("t:")).map(|k| &k[2..]).unwrap_or("");
                 let kind = if ev["cls"].as_str().unwrap_or("").contains("appcalgroup") { ChipKind::Group } else if time.is_empty() { ChipKind::AllDay } else { ChipKind::TimeTitle };
-                heights.push(chip_clamp_cached(&ClampChip { kind, title, time }, &ctx, &mut measure, wraps).height);
+                let c = chip_clamp_cached(&ClampChip { kind, title, time }, &ctx, &mut measure, wraps);
+                one_line.push(crate::layout::calendar::cal_clamp::one_line_height(&c, kind, &ctx)); heights.push(c.height);
             }
             let num = |k: &str| cell[k].as_str().and_then(|s| s.parse().ok()).unwrap_or(0usize);
             cplan.push(CellPlan { lanes: num("cl"), total: num("tot"), cap: num("cap") });
-            cmeas.push(CellMeasure { evlist_h0: el(ri, ci)[3], heights, more_h });
+            cmeas.push(CellMeasure { evlist_h0: el(ri, ci)[3], heights, one_line, more_h });
         }
         plan_rows.push(RowPlan { cells: cplan });
         // Span bars feed `collect_span_offsets` (`.evlist{margin-top:var(--cell-span-offset)}`).
@@ -218,7 +219,7 @@ pub fn build_calendar_trimmed(payload: &Value, viewport: (f64, f64), profile: &s
                 evlist_rel: [elb[0] - cr[0], elb[1] - cr[1], elb[2], elb[3]],
                 rh, row_w: roww, tier: &fit, vw, cal: cal_ty, table_fp,
                 decor_mode: decor.signature(), decor_art: decor.cell_art(ri * 7 + ci),
-                heights: &meas_rows[ri].cells[ci].heights, fit: &fits[ri][ci], outer_clip,
+                heights: &fits[ri][ci].heights, fit: &fits[ri][ci], outer_clip,
             });
             let start = b.len();
             let hit = cells.serve(ck, &mut b);
@@ -276,15 +277,14 @@ pub fn build_calendar_trimmed(payload: &Value, viewport: (f64, f64), profile: &s
             let evlist_key = format!("{cell_key}>{}", seg("div", &["evlist"], None, 1));
             for (j, ev) in cell["evs"].as_array().into_iter().flatten().enumerate() {
                 if !fits[ri][ci].vis.get(j).copied().unwrap_or(true) { continue; }
-                let h = meas_rows[ri].cells[ci].heights[j];
+                let h = fits[ri][ci].heights[j]; let one_line = h < meas_rows[ri].cells[ci].heights[j];
                 // `.weekrow .daycell .evlist{margin-top:var(--cell-span-offset,0px)}` (`calendar.css:135`):
                 // a cell crossed by span bars starts its list under the span stack (`fits[..].offset`).
                 let off = fits[ri][ci].offset;
-                let y = el(ri, ci)[1] + off + meas_rows[ri].cells[ci].heights[..j].iter().map(|v| v + GAP).sum::<f64>();
+                let y = el(ri, ci)[1] + off + fits[ri][ci].heights[..j].iter().map(|v| v + GAP).sum::<f64>();
                 let (x, w) = (el(ri, ci)[0], el(ri, ci)[2]);
                 let pcls: Vec<&str> = ev["cls"].as_str().unwrap_or("ev").split(' ').filter(|c| !c.is_empty()).collect();
-                let group = pcls.contains(&"appcalgroup");
-                let mut key_cls: Vec<&str> = vec!["ev"];
+                let group = pcls.contains(&"appcalgroup"); let mut key_cls: Vec<&str> = vec!["ev"];
                 for c in pcls.iter().filter(|c| **c != "ev" && **c != "appcalgroup") { key_cls.push(c); }
                 if group { key_cls.push("appcalgroup"); }
                 let kids: Vec<&str> = ev["kids"].as_array().map(|a| a.iter().map(|k| k.as_str().unwrap_or("")).collect()).unwrap_or_default();
@@ -305,8 +305,7 @@ pub fn build_calendar_trimmed(payload: &Value, viewport: (f64, f64), profile: &s
                     }
                     b.push_box([px0 + x, y, w, h], &st, &chip_own);
                 }
-                let cx = px0 + x + EV_BORDER_L + EV_PAD_H;
-                let top = y + EV_PAD_V;
+                let (cx, top) = (px0 + x + EV_BORDER_L + EV_PAD_H, y + EV_PAD_V);
                 let content_w = w - EV_BORDER_L - 2.0 * EV_PAD_H;
                 // `.ev.appcalgroup` is a flex row: the title takes what the hint leaves +6px gap.
                 let hint = if group { kids.iter().find_map(|k| k.strip_prefix("appgroup-hint:")) } else { None };
@@ -348,8 +347,9 @@ pub fn build_calendar_trimmed(payload: &Value, viewport: (f64, f64), profile: &s
                     }
                 }
                 if let Some(s) = &e_st {
-                    let m = rp.measure_cached(title, &s.font.family, s.font.weight.parse().unwrap_or(700), s.font.size as f32, s.font.letter_spacing as f32);
-                    if (m.width as f64) <= title_w {
+                    let mut width = |t: &str| rp.measure_cached(t, &s.font.family, s.font.weight.parse().unwrap_or(700), s.font.size as f32, s.font.letter_spacing as f32).width as f64;
+                    let title = &*if one_line { super::paint::ellipsize(title, title_w, &mut width) } else { title.into() };
+                    if width(title) <= title_w {
                         b.push_text([tx, title_top, title_w, lh], title, s, rp, &own.mark(&ek, chip_uid));
                     } else {
                         // greedy break (C5d2) at full width: the time run is a nowrap PREFIX, so
@@ -381,7 +381,7 @@ pub fn build_calendar_trimmed(payload: &Value, viewport: (f64, f64), profile: &s
             // `+N more` row (Q9: the run's size follows the calendar text-size setting).
             if !fits[ri][ci].more_hidden && !fits[ri][ci].more_text.is_empty() {
                 let el_more = { let e = el(ri, ci); [e[0], e[1] + fits[ri][ci].offset, e[2], e[3]] };
-                super::calmore::paint_more(&mut b, rp, table, &mut missing, more_px, &faces.dm16, &evlist_key, el_more, &meas_rows[ri].cells[ci].heights, &fits[ri][ci].vis, &fits[ri][ci].more_text, px0);
+                super::calmore::paint_more(&mut b, rp, table, &mut missing, more_px, &faces.dm16, &evlist_key, el_more, &fits[ri][ci].heights, &fits[ri][ci].vis, &fits[ri][ci].more_text, px0);
             }
             cells.store(ck, &b.items_ref()[start..]);
         }

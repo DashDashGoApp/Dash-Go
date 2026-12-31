@@ -147,7 +147,11 @@ fn default_geometry_preferences_are_byte_identical() {
     // byte-identical.
     // 0x94de_673f_a3cd_f6d1 -> 0x9fda_7bfa_7701_39ea (1920x1080), 0xe8ad_a408_eb01_572c ->
     // 0xc587_e5e9_182b_cfde (1024x600).
-    for (wh, pin, n) in [("1920x1080", 0x9fda_7bfa_7701_39eau64, 638usize), ("1024x600", 0xc587_e5e9_182b_cfdeu64, 617)] {
+    // 2.1.2 re-pins BOTH witnesses: an agenda title now paints only the two lines its row holds, the
+    // second ending in `…` (it used to print every line, over the rows below). Item-by-item diff:
+    // only `span.agtitle` runs differ (1920: 15 gone / 3 changed, 1024: 12 / 3), counts 638 -> 626 and
+    // 617 -> 608. Against WebKit's own screenshot the agenda crop improves, MAD 9.032 -> 5.954.
+    for (wh, pin, n) in [("1920x1080", 0x2c62_1c4d_bde6_7925u64, 626usize), ("1024x600", 0x998a_ea9e_63c4_41b7u64, 608)] {
         let c = ctx(wh);
         let untouched = build(&c, |_| {});
         let explicit = build(&c, |s| {
@@ -376,7 +380,7 @@ fn widened_sidebar_takes_width_from_the_calendar() {
     // at the defaults, as the wrap assertion below pins).
     // 0x94de_673f_a3cd_f6d1 -> 0x9fda_7bfa_7701_39ea (1920x1080), 0xe8ad_a408_eb01_572c ->
     // 0xc587_e5e9_182b_cfde (1024x600).
-    for (wh, pin, n) in [("1920x1080", 0x9fda_7bfa_7701_39eau64, 638usize), ("1024x600", 0xc587_e5e9_182b_cfdeu64, 617)] {
+    for (wh, pin, n) in [("1920x1080", 0x2c62_1c4d_bde6_7925u64, 626usize), ("1024x600", 0x998a_ea9e_63c4_41b7u64, 608)] {
         let c = ctx(wh);
         let live = live_chrome(&c, &GeomType::default());
         assert_eq!(live.wrap, c.chrome.wrap, "{wh}: the live `1fr` column at the defaults is the captured #calwrap");

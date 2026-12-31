@@ -84,6 +84,9 @@ function finishCalendarDayEvents(){
   // was the largest remaining per-fit cost on single-core boards.
   const items=lists.map(prepareDayEventListForMeasure);
   for(const item of items) measureDayEventList(item);
+  // Crowded days only: one more batched write→read for their one-line heights.
+  const crowded=items.filter(item=>compactCrowdedDayEventList(item,fitGap));
+  for(const item of crowded) measureOneLineDayEventList(item);
   for(const item of items) applyDayEventListFit(item,fitGap);
   // All geometry-dependent reads/writes are complete. Lite may now let the
   // browser skip paint/layout work for week rows outside the scroll viewport.

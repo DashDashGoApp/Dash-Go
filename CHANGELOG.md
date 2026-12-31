@@ -1,3 +1,32 @@
+## [2.1.2] — 2026-12-31
+
+Dash-Go 2.1.2 shows more of a busy day on the calendar and fixes agenda titles that
+printed over each other.
+
+### Improvements
+
+- **Busy days show more events.** When a day's events do not fit in its calendar
+  cell, long titles shorten from two lines to one, starting with the last event and
+  only as far as needed. Events are hidden only when that is not enough. At
+  1920 × 1080 with a row height of 240, a day with six long titles shows all six
+  instead of three. Days with room look the same as before.
+- **`+1 more` is allowed.** A cell no longer hides a second event to avoid showing
+  `+1 more`.
+
+### Bug fixes
+
+- **Agenda titles no longer print over the next event.** Titles of certain lengths,
+  and any title longer than two lines, ran into the row below on the native kiosk.
+  A title now takes at most two lines and ends in `…` when there is more.
+- The installer no longer reports a skipped or failed step when the device already
+  has its own automatic-update policy. It names the file and leaves it alone.
+- An installation that finished with a step to review no longer ends with "Install
+  stopped".
+
+### Upgrade notes
+
+- Nothing needs to be set up again.
+
 ## [2.1.1] — 2026-12-31
 
 Dash-Go 2.1.1 is a correction release. Event times follow the 12-hour setting

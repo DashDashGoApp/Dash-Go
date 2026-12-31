@@ -44,9 +44,13 @@ const REC: [(&str, &str, f64, usize); 6] = [
     // (5.535 / 3.070 / 1.686, 14 / 12 / 36) and are re-measured against the BALANCED twin, which is
     // the frame the one-tier kiosk paints (the build is unchanged: `REC` is the only number that
     // moved, and the region proof below still bounds every delta). Measured: 6.116 / 3.622 / 1.730.
-    ("1920x1080", "3_agenda_list", 6.116, 14),
+    // 2.1.2 re-pin, 6.116 -> 8.315 (edge 14 -> 32): titles stop after the two lines WebKit shows. The
+    // reference here is the replayed text LIST, which keeps the lines `-webkit-line-clamp` hides, so
+    // dropping them reads as a loss. Against WebKit's screenshot (`WEBKIT-PNG` above) the crop
+    // improves, 9.032 -> 5.954, and `AGENDA-REGION` shows nothing outside the agenda moved.
+    ("1920x1080", "3_agenda_list", 8.315, 32),
     ("1920x1080", "4_sidebar_nowwx_14day", 3.622, 19),
-    ("1920x1080", "full_frame", 1.730, 42),
+    ("1920x1080", "full_frame", 1.956, 53),
     // D52 (FX80 Q16-Q18 + FX81 Q1/Q2/Q9) re-pin, 3.110 -> 13.829 (edge 6 -> 89): the agenda
     // section is exactly this crop, and the fix deliberately re-flows every block there, so both
     // the MAD and every added edge violation are inside the region it owns. The region proof below

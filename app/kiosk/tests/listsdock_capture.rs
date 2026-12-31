@@ -324,7 +324,7 @@ fn dock_off_is_byte_identical() {
         v
     };
     assert_eq!(ident(&plain), ident(&none), "dock=None must not move one item");
-    assert_eq!(plain.items.len(), 638, "the pre-dock scene's item count (F3 adds the two #sun runs)");
+    assert_eq!(plain.items.len(), 626, "the pre-dock scene's item count (F3 adds the two #sun runs)");
     let fold = |s: &Scene| s.items.iter().fold(1469598103934665603u64, |h, it| (h ^ it.hash).wrapping_mul(1099511628211));
     println!("dock off: items {} fold {:016x}", plain.items.len(), fold(&plain));
     // D52 Q16/Q17/Q18 (FX80): 0xe6ff20d7be90cb49 -> 0x40b7ae45ff8e4e8b (one-line day labels + the
@@ -333,7 +333,8 @@ fn dock_off_is_byte_identical() {
     // Soak fixround P1 (2026-12-08): hum-row text fix moves the geom_prefs witness — delta
     // evidence in tests/geom_prefs.rs (counts unchanged; only the `div.meta[2]>span.sub[1]`
     // item moves). 0x94de_673f_a3cd_f6d1 -> 0x9fda_7bfa_7701_39ea.
-    assert_eq!(fold(&plain), 0x9fda7bfa770139eau64, "the geom_prefs witness fold (F3: +2 #sun runs)");
+    // 2.1.2 re-pin: clamped agenda titles, delta evidence in tests/geom_prefs.rs.
+    assert_eq!(fold(&plain), 0x2c62_1c4d_bde6_7925u64, "the geom_prefs witness fold (F3: +2 #sun runs)");
     // An empty summary (what the app stores on a failed fetch, `lists-dock.js:225-228`) paints nothing.
     assert_eq!(ident(&plain), ident(&empty), "an empty dock summary must not move one item");
 }

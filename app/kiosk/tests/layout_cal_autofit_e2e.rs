@@ -159,7 +159,7 @@ fn gate(vp: &str, faces_lib: &[dashgo_kiosk::render::Face]) -> Agree {
             row_recs.push(crow);
             cplan.push(CellPlan { lanes: cell["cl"].as_str().unwrap_or("").parse().unwrap_or(0), total: cell["tot"].as_str().unwrap().parse().unwrap(), cap: cell["cap"].as_str().unwrap().parse().unwrap() });
             let off_px: f64 = cap["off"].as_str().unwrap().trim_end_matches("px").parse().unwrap();
-            cell_ms.push(CellMeasure { evlist_h0: cap["ch"].as_f64().unwrap() + off_px, heights, more_h });
+            cell_ms.push(CellMeasure { one_line: vec![], evlist_h0: cap["ch"].as_f64().unwrap() + off_px, heights, more_h });
         }
         recs.push(row_recs);
         let bars = row["bars"].as_array().unwrap().iter().map(|b| BarMeasure { c0: b["c0"].as_str().unwrap().parse().unwrap(), c1: b["c1"].as_str().unwrap().parse().unwrap(), top: b["top"].as_str().unwrap().trim_end_matches("px").parse().unwrap(), height: span_h }).collect();

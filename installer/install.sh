@@ -682,7 +682,7 @@ installer_exit_summary(){
   local code=$?
   trap - EXIT
   stop_sudo_keepalive
-  if [ "$INTERACTIVE_INSTALLER" = "1" ] && [ "$code" -ne 0 ] && [ "$INSTALLER_INTERRUPTED" != "1" ]; then
+  if [ "$INTERACTIVE_INSTALLER" = "1" ] && [ "$code" -ne 0 ] && [ "$INSTALLER_INTERRUPTED" != "1" ] && [ "${INSTALLER_RECAP_SHOWN:-0}" != "1" ]; then
     warn "Install stopped at ${INSTALLER_STAGE}. Existing settings were preserved where possible; run ~/install.sh again to resume or choose a smaller repair action."
   fi
   exit "$code"
@@ -4004,6 +4004,14 @@ configure_security_maintenance(){
     fi
   fi
   if dashboard_security_later_origin_policy_present; then
+    # The administrator already decides which packages update by themselves.
+    # Leaving that alone is a finished step; only an explicit repair request,
+    # which asked for Dash-Go's policy, reports that it could not be applied.
+    if [ "$reason" != repair ]; then
+      ok "automatic system updates are already managed by $(dashboard_security_later_origin_policy_file); Dash-Go left them unchanged"
+      SECURITY_MAINTENANCE_RESULT=owner-managed
+      return 0
+    fi
     warn "a later unattended-upgrades origin policy exists; Dash-Go will not overwrite it. Review /etc/apt/apt.conf.d before enabling security-only maintenance."
     SECURITY_MAINTENANCE_RESULT=manual-review
     return 1
@@ -4098,7 +4106,7 @@ configure_security_maintenance(){
 ensure_security_maintenance_once(){
   local reason="${1:-install}" rc
   if [ "$SECURITY_MAINTENANCE_ATTEMPTED" = 1 ]; then
-    [ "$SECURITY_MAINTENANCE_RESULT" = healthy ] || [ "$SECURITY_MAINTENANCE_RESULT" = enabled ] || [ "$SECURITY_MAINTENANCE_RESULT" = unsupported ]
+    [ "$SECURITY_MAINTENANCE_RESULT" = healthy ] || [ "$SECURITY_MAINTENANCE_RESULT" = enabled ] || [ "$SECURITY_MAINTENANCE_RESULT" = unsupported ] || [ "$SECURITY_MAINTENANCE_RESULT" = owner-managed ]
     return
   fi
   SECURITY_MAINTENANCE_ATTEMPTED=1
@@ -7718,9 +7726,17 @@ if [ "$INSTALLER_FINAL_READY" = "1" ] && [ "${#INSTALL_STEP_FAILURES[@]}" -eq 0 
   say "All done."
   dashboard_access_note
 else
-  say "Dash-Go needs one more check"
-  warn "The installer did not claim success. Review the named action above, then run ~/install.sh again."
+  if [ "$INSTALLER_FINAL_READY" = "1" ]; then
+    say "Finished, but a step above needs attention"
+    dashboard_access_note
+  else
+    say "Dash-Go needs one more check"
+    warn "The installer could not confirm a working dashboard. Review the named action above, then run ~/install.sh again."
+  fi
 fi
+# Every step has run and the result is on screen, so the EXIT reminder must not
+# add that the install "stopped".
+INSTALLER_RECAP_SHOWN=1
 # A short, tailored recap of what just happened and what (if anything) to do.
 if [ "$DO_FILES" = "1" ] && [ "$APP_FILES_OK" = "1" ]; then
   echo "   * App files updated. The screen itself refreshes at the next browser restart (tonight, or via the panel)."
@@ -7817,8 +7833,8 @@ fi
 fi
 
 # A failed final readiness check or a recorded optional-stage failure must not
-# be reported as a successful installation. The global EXIT reminder names the
-# exact high-level stage for easy recovery.
+# be reported as a successful installation. The recap above named each
+# step, and the exit status stays non-zero for scripts.
 if [ "$INSTALLER_FINAL_READY" != "1" ] || [ "${#INSTALL_STEP_FAILURES[@]}" -gt 0 ]; then
   exit 1
 fi

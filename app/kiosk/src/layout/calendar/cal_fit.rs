@@ -53,6 +53,9 @@ pub struct BarMeasure {
 pub struct CellMeasure {
     pub evlist_h0: f64,
     pub heights: Vec<f64>,
+    /// The same rows with the title cut to one line (`cal_clamp::one_line_height`); empty = the
+    /// caller offers no shortening (a replayed capture).
+    pub one_line: Vec<f64>,
     pub more_h: f64,
 }
 #[derive(Clone, Debug)]
@@ -70,6 +73,8 @@ pub struct RowMeasure {
 pub struct CellFit {
     pub offset: f64,
     pub vis: Vec<bool>,
+    /// The height each row is drawn at; below `CellMeasure::heights` = its title is one line.
+    pub heights: Vec<f64>,
     pub more_text: String,
     pub more_hidden: bool,
     pub content_bottom: f64,
@@ -107,6 +112,7 @@ pub fn fit_calendar(plan: &[RowPlan], measures: &[RowMeasure], tier: &str, gap: 
                     skip,
                     available,
                     heights: m.heights.clone(),
+                    one_line: m.one_line.clone(),
                     more_h: m.more_h,
                     more_text0: if has_more { "+0 more".to_string() } else { String::new() },
                 },
@@ -120,7 +126,7 @@ pub fn fit_calendar(plan: &[RowPlan], measures: &[RowMeasure], tier: &str, gap: 
             let mut extent = 0.0;
             if n_vis > 0 {
                 for i in 0..n_vis {
-                    extent += m.heights.get(i).copied().unwrap_or(0.0);
+                    extent += f.heights.get(i).copied().unwrap_or(0.0);
                 }
                 extent += gapv * (n_vis - 1) as f64;
                 if more_vis {
@@ -129,7 +135,7 @@ pub fn fit_calendar(plan: &[RowPlan], measures: &[RowMeasure], tier: &str, gap: 
             } else if more_vis {
                 extent = m.more_h;
             }
-            row.push(CellFit { offset, vis: f.vis, more_text: f.more_text, more_hidden: f.more_hidden, content_bottom: offset + extent });
+            row.push(CellFit { offset, vis: f.vis, heights: f.heights, more_text: f.more_text, more_hidden: f.more_hidden, content_bottom: offset + extent });
         }
         out.push(row);
     }
@@ -143,7 +149,7 @@ mod tests {
         CellPlan { lanes, total, cap }
     }
     fn cm(evlist_h0: f64, heights: &[f64], more_h: f64) -> CellMeasure {
-        CellMeasure { evlist_h0, heights: heights.to_vec(), more_h }
+        CellMeasure { evlist_h0, heights: heights.to_vec(), one_line: vec![], more_h }
     }
     #[test]
     fn refit_gate_matrix() {
@@ -156,7 +162,6 @@ mod tests {
         // base tier: bar (top 34, h 24) over cell 1 -> offset ceil(34+24+2-34)=26;
         // h0 120 -> available 94: n=2 fits (84), n=3 misses (115) -> 2 rows + "+3 more",
         // where at offset 0 (available 120) n=3 fits (115) -> 3 rows + "+2 more".
-        // (FX104: five candidates, so neither state lands on the "+1 more" the owner rule removes.)
         let plan = vec![RowPlan { cells: vec![cp(0, 0, 16), cp(1, 5, 16)] }];
         let meas = vec![RowMeasure {
             bars: vec![BarMeasure { c0: 1, c1: 1, top: 34.0, height: 24.0 }],

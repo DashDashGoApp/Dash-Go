@@ -141,7 +141,8 @@ fn empty_birthday_list_leaves_the_default_frame_alone() {
     // 0x76df9c52d0a9e19e). The 1920x1080 pin next door is unchanged by both.
     // Soak fixround P1 (2026-12-08): hum-row text fix moves the 1024 witness with geom_prefs.rs —
     // 0xe8ad_a408_eb01_572c -> 0xc587_e5e9_182b_cfde (delta evidence there; counts unchanged).
-    assert_eq!(fold(&d), 0xc587_e5e9_182b_cfdeu64, "the default witness (re-pinned with tests/geom_prefs.rs: the block `.t` and the narrow chip titles)");
+    // 2.1.2 re-pin: clamped agenda titles, delta evidence in tests/geom_prefs.rs.
+    assert_eq!(fold(&d), 0x998a_ea9e_63c4_41b7u64, "the default witness (re-pinned with tests/geom_prefs.rs: the block `.t` and the narrow chip titles)");
     assert!(Birthday::list_from_value(&json!({"items": []})).is_empty());
     // A flag change with an EMPTY list changes nothing either (no synthetic rows to add/remove).
     assert_eq!(hashes(&d), hashes(&build(&c, |s| s.show_birthdays_on_calendar = false)), "no birthdays to hide");

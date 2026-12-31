@@ -192,6 +192,9 @@ pub struct ABox {
     pub y: f64,
     pub w: f64,
     pub h: f64,
+    /// `agtitle` only: the lines the row height was counted from. The painter draws THESE; wrapping
+    /// again at another width put a second line on top of the next row.
+    pub lines: Vec<String>,
 }
 
 /// Faces the model needs: DM Mono at the fixed 18px `.lbl` size (`line-height:normal` box).
@@ -234,13 +237,13 @@ pub fn agenda_boxes(tree: &Value, ctx: &GeomCtx, measure: Measure, cache: &mut W
     for (bi, blk) in days.iter().enumerate() {
         let block_y = y;
         let mut bh = s.agday_pad_t;
-        boxes.push(ABox { block: bi, row: -1, slot: "agday", x: 0.0, y: block_y, w: s.sidebar_w, h: 0.0 });
+        boxes.push(ABox { block: bi, row: -1, slot: "agday", x: 0.0, y: block_y, w: s.sidebar_w, h: 0.0, lines: Vec::new() });
         let agday_idx = boxes.len() - 1;
         // .lbl block: one line (`white-space:nowrap` — Q17), `line-height:normal` box height.
         // A label too long for the list is ellipsized by the painter, never wrapped, so the
         // block flow below cannot depend on the label's text.
         let lbl_h = cal_wx_line_box_h(&ctx.faces.mono18);
-        boxes.push(ABox { block: bi, row: -2, slot: "lbl", x: s.agday_pad_x, y: block_y + bh, w: content_w, h: lbl_h });
+        boxes.push(ABox { block: bi, row: -2, slot: "lbl", x: s.agday_pad_x, y: block_y + bh, w: content_w, h: lbl_h, lines: Vec::new() });
         bh += lbl_h;
         let mut ry = block_y + bh;
         let kids = blk.get("kids").and_then(Value::as_array).cloned().unwrap_or_default();
@@ -255,7 +258,7 @@ pub fn agenda_boxes(tree: &Value, ctx: &GeomCtx, measure: Measure, cache: &mut W
             if cls == "agev empty" {
                 ri += 1;
                 let h = line122(s.title_fs);
-                boxes.push(ABox { block: bi, row: ri as i64, slot: "agev", x: s.agday_pad_x, y: ry, w: content_w, h });
+                boxes.push(ABox { block: bi, row: ri as i64, slot: "agev", x: s.agday_pad_x, y: ry, w: content_w, h, lines: Vec::new() });
                 bh += h;
                 ry += h;
                 continue;
@@ -300,26 +303,27 @@ pub fn agenda_boxes(tree: &Value, ctx: &GeomCtx, measure: Measure, cache: &mut W
             // content − at_w = 138 (fixtures/layout/webkit_agenda_geom_1000x540.json b0/b2).
             let wrap_w = (content_w - at_w).max(0.0);
             let runs = [Run { text: title, stack: ctx.title_stack, weight: ctx.weight, px: s.title_fs as f32, ls: 0.0, nowrap: false, margin_right: 0.0 }];
-            let natural = cal_wrap::wrap_title_cached(&runs, wrap_w, measure, cache).len(); // contract: LINE START offsets
-            let title_h = line122(s.title_fs) * (natural.min(2)) as f64;
+            let starts = cal_wrap::wrap_title_cached(&runs, wrap_w, measure, cache); // contract: LINE START offsets
+            let lines = clamped_lines(&runs[0], &starts, wrap_w, measure);
+            let title_h = line122(s.title_fs) * lines.len() as f64;
             let at_h = if kind == "timed" {
                 line122(s.at_fs) + if end.is_some() { line122(s.end_fs) } else { 0.0 }
             } else {
                 line122(s.end_fs)
             };
             let row_h = at_h.max(title_h);
-            boxes.push(ABox { block: bi, row: ri as i64, slot: "agev", x: s.agday_pad_x, y: ry, w: content_w, h: row_h });
+            boxes.push(ABox { block: bi, row: ri as i64, slot: "agev", x: s.agday_pad_x, y: ry, w: content_w, h: row_h, lines: Vec::new() });
             let at_slot = if kind == "timed" { "at" } else { "at allday" };
-            boxes.push(ABox { block: bi, row: ri as i64, slot: at_slot, x: s.agday_pad_x, y: ry, w: at_w, h: at_h });
+            boxes.push(ABox { block: bi, row: ri as i64, slot: at_slot, x: s.agday_pad_x, y: ry, w: at_w, h: at_h, lines: Vec::new() });
             if kind == "timed" {
                 let sh = line122(s.at_fs);
-                boxes.push(ABox { block: bi, row: ri as i64, slot: "start", x: s.agday_pad_x, y: ry, w: at_w, h: sh });
+                boxes.push(ABox { block: bi, row: ri as i64, slot: "start", x: s.agday_pad_x, y: ry, w: at_w, h: sh, lines: Vec::new() });
                 if end.is_some() {
-                    boxes.push(ABox { block: bi, row: ri as i64, slot: "end", x: s.agday_pad_x, y: ry + sh, w: at_w, h: line122(s.end_fs) });
+                    boxes.push(ABox { block: bi, row: ri as i64, slot: "end", x: s.agday_pad_x, y: ry + sh, w: at_w, h: line122(s.end_fs), lines: Vec::new() });
                 }
             }
             let ax = s.agday_pad_x + at_w + s.row_gap;
-            boxes.push(ABox { block: bi, row: ri as i64, slot: "agtitle", x: ax, y: ry, w: title_w, h: title_h });
+            boxes.push(ABox { block: bi, row: ri as i64, slot: "agtitle", x: ax, y: ry, w: title_w, h: title_h, lines });
             bh += row_h;
             ry += row_h;
         }
@@ -328,6 +332,29 @@ pub fn agenda_boxes(tree: &Value, ctx: &GeomCtx, measure: Measure, cache: &mut W
         y = block_y + bh;
     }
     boxes
+}
+
+/// `.agtitle{-webkit-line-clamp:2}`: the title's first two lines, the second one ending in `…` when
+/// more text follows. Always at least one line (an empty title still has a line box).
+fn clamped_lines(title: &Run, starts: &[usize], width: f64, measure: Measure) -> Vec<String> {
+    let chars: Vec<char> = title.text.chars().collect();
+    let line = |i: usize| -> String {
+        let end = starts.get(i + 1).copied().unwrap_or(chars.len());
+        chars[starts[i]..end].iter().collect::<String>().trim_end().to_string()
+    };
+    let mut out: Vec<String> = (0..starts.len().min(2)).map(line).collect();
+    if starts.len() > 2 {
+        let last = &mut out[1];
+        loop {
+            let cand = format!("{}\u{2026}", last.trim_end());
+            if last.is_empty() || cal_wrap::quantized_width(&cand, title.stack, title.weight, title.px, title.ls, measure) <= width {
+                *last = cand;
+                break;
+            }
+            last.pop();
+        }
+    }
+    out
 }
 
 /// `line-height:normal` box (round(asc)+round(desc)+round(gap)) — same rule as cal_wx_geom.

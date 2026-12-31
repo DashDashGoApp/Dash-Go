@@ -160,7 +160,7 @@ pub fn build_agenda(b: &mut Builder, table: &StyleTable, rp: &mut Replay, missin
                 slot_own(b, table, &tk, &own(&tk), "span", &["agtitle"], [ox + bx.x, oy + bx.y, bx.w, bx.h], true, missing);
                 let text = txt(&tn);
                 if !text.is_empty() {
-                    // The row box holds at most 2 lines; longer titles keep painting (overflow).
+                    // `bx.lines` is the wrap the row height was counted from, clamped to 2 lines.
                     // F3b-4b: the title honours the resolved CalType exactly like the chip
                     // `.etitle` (`sidebar-weather-messages.css:21`: `.agev` takes the three
                     // `--dash-calendar-event-*` vars, `.agtitle` inherits): weight ALWAYS the
@@ -170,16 +170,7 @@ pub fn build_agenda(b: &mut Builder, table: &StyleTable, rp: &mut Replay, missin
                     let line_h = args.title_lh;
                     if let Some(s0) = super::keys::style(table, &tk, "span", &["agtitle"], missing) {
                         let st = cal_paint.style(s0, args.cal);
-                        // T-perf-1: the wrap face is resolved ONCE for the row, not per candidate
-                        // word (the closure used to re-parse the weight string for every width
-                        // probe), and it measures through the engine's memoised measurement, which
-                        // returns the same `TextMetrics` `measure` does (`measure_cached` is
-                        // documented deterministic: an evicted entry rebuilds byte-identically), so
-                        // no wrap decision can move.
-                        let wt = st.font.weight.parse::<u32>().unwrap_or(400);
-                        let (fam, px, ls) = (st.font.family.as_str(), st.font.size as f32, st.font.letter_spacing as f32);
-                        let lines = super::paint::wrap_lines(&text, bx.w, &mut |t| rp.measure_cached(t, fam, wt, px, ls).width as f64);
-                        for (i, line) in lines.iter().enumerate() {
+                        for (i, line) in bx.lines.iter().enumerate() {
                             super::paint::paint_run_style(b, st, &own(&tk), [ox + bx.x, oy + bx.y + i as f64 * line_h, bx.w, line_h], line_h, line, rp);
                         }
                     }

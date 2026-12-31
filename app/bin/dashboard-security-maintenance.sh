@@ -437,7 +437,9 @@ dashboard_security_timers_ready(){
     systemctl is-active --quiet apt-daily-upgrade.timer 2>/dev/null
 }
 
-dashboard_security_later_origin_policy_present(){
+# Prints the first administrator-owned APT file that sets the unattended-upgrades
+# origins after Dash-Go's own policy would, and therefore wins over it.
+dashboard_security_later_origin_policy_file(){
   local dir file base managed
   dir="$(_dashboard_security_path /etc/apt/apt.conf.d)"
   managed='52dash-go-unattended-upgrades'
@@ -447,9 +449,13 @@ dashboard_security_later_origin_policy_present(){
     base="$(basename "$file")"
     [ "$base" = "$managed" ] && continue
     [[ "$base" > "$managed" ]] || continue
-    grep -Eq '^[[:space:]]*(#clear[[:space:]]+)?Unattended-Upgrade::Origins-Pattern' "$file" 2>/dev/null && return 0
+    grep -Eq '^[[:space:]]*(#clear[[:space:]]+)?Unattended-Upgrade::Origins-Pattern' "$file" 2>/dev/null && { printf '%s\n' "$file"; return 0; }
   done
   return 1
+}
+
+dashboard_security_later_origin_policy_present(){
+  dashboard_security_later_origin_policy_file >/dev/null
 }
 
 dashboard_security_managed_files_current(){

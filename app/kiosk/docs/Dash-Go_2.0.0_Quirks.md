@@ -226,10 +226,11 @@ span); and when `Feels 40°` and a one-digit wind fit on ONE row, the wind token
 column's left edge and overprinted the feels text. Both are fixed: the humidity line reads its own
 span, and a same-row wind token starts one `column-gap` after the feels token.
 
-**`+2 more` is the floor (owner rule, JS and native).** A calendar cell never shows `+1 more`
-while two or more events are visible — it hides one more so the row reads `+2 more`. `+1 more`
-remains only when the alternative is zero visible events. This changes `calendar-layout-finish.js`
-too, so the web display follows the same rule.
+**A crowded day shortens titles before it hides events (owner rule since 2.1.2, JS and native).**
+When a cell's events do not fit, two-line titles are cut to one line, from the last event up and
+only until everything fits; `+N more` appears only when one-line titles are not enough, and `+1 more`
+is allowed. This replaces the `+2 more` floor of 2.0.0 to 2.1.1. The native kiosk ends a cut title
+with `…` at the last character that fits; WebKit places its own ellipsis.
 
 **Day popup scrolling (native).** The all-day section and the timeline grid scroll with the
 popup body instead of freezing at their build offset (FX104), and the `+ Add event` row and the

@@ -121,7 +121,7 @@ fn replay(inputs: Vec<(Value, Value)>, label: &str) -> usize {
             }
             "fit" => {
                 let out = apply_day_event_list_fit(
-                    &FitInput {
+                    &FitInput { one_line: vec![],
                         total: a["total"].as_u64().unwrap() as usize,
                         cap: a["cap"].as_u64().unwrap() as usize,
                         gap: a["gap"].as_f64(),

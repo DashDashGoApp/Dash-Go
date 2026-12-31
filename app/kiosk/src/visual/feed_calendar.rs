@@ -112,7 +112,7 @@ pub fn calendar_model_at(scene: &Scene, payload: &Value, z: &Zone, rp: &RefCell<
             }
             let h0 = el[3]; // clientHeight at offset 0 (integer px at both tiers)
             cplan.push(CellPlan { lanes: cell["cl"].as_str().unwrap_or("").parse().unwrap_or(0), total: cell["tot"].as_str().unwrap_or("").parse().unwrap_or(0), cap: cell["cap"].as_str().unwrap_or("").parse().unwrap_or(0) });
-            cmeas.push(CellMeasure { evlist_h0: h0, heights: heights.clone(), more_h });
+            cmeas.push(CellMeasure { evlist_h0: h0, heights: heights.clone(), one_line: vec![], more_h });
             crow_h.push(heights);
         }
         plan_rows_in.push(RowPlan { cells: cplan });

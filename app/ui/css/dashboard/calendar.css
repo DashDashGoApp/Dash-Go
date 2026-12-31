@@ -102,6 +102,7 @@
   display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
   overflow:hidden;
 }
+.ev.autofit-oneline{-webkit-line-clamp:1;}
 .ev.pay{background:rgba(154,143,176,0.16);border-left-color:var(--pay);color:#d7c9eb;}
 .ev.holiday{background:rgba(139,180,212,0.13);border-left-color:var(--sat);}
 .ev.birthday{background:rgba(217,192,116,0.14);border-left-color:var(--today);}

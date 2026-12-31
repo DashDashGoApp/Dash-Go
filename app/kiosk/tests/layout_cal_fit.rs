@@ -62,7 +62,7 @@ fn measures_of(a: &Value, heights_zeroed: bool) -> Vec<RowMeasure> {
                 .as_array()
                 .unwrap()
                 .iter()
-                .map(|c| CellMeasure {
+                .map(|c| CellMeasure { one_line: vec![],
                     evlist_h0: c["h0"].as_f64().unwrap(),
                     heights: c["evs"].as_array().unwrap().iter().map(|h| h.as_f64().unwrap()).collect(),
                     more_h: c["moreH"].as_f64().unwrap(),
@@ -74,7 +74,7 @@ fn measures_of(a: &Value, heights_zeroed: bool) -> Vec<RowMeasure> {
 
 /// The exact DOM-read quantities the stubbed JS performed per pipeline run (counts keyed
 /// "phase:read"), reproduced from the same inputs — the seam the Rust port must demand.
-fn expect_reads(a: &Value, runs: u64) -> Value {
+fn expect_reads(a: &Value, runs: u64, fit: &[Vec<dashgo_kiosk::layout::calendar::cal_fit::CellFit>]) -> Value {
     let mut c: BTreeMap<String, u64> = BTreeMap::new();
     let mut add = |k: &str, n: u64| {
         if n > 0 {
@@ -83,7 +83,7 @@ fn expect_reads(a: &Value, runs: u64) -> Value {
     };
     for _ in 0..runs {
         let mut lists = 0u64;
-        for r in a["rows"].as_array().unwrap() {
+        for (ri, r) in a["rows"].as_array().unwrap().iter().enumerate() {
             let cells = r["cells"].as_array().unwrap();
             let bars = r["bars"].as_array().unwrap().len() as u64;
             lists += cells.len() as u64;
@@ -99,11 +99,15 @@ fn expect_reads(a: &Value, runs: u64) -> Value {
                     }
                 }
             }
-            for cell in cells {
+            for (ci, cell) in cells.iter().enumerate() {
                 let skip = cell["total"].as_u64().unwrap() == 0 || cell["evs"].as_array().unwrap().is_empty();
                 if !skip {
                     add("measure:evlistClientHeight", 1);
-                    add("measure:evOffsetHeight", cell["evs"].as_array().unwrap().len() as u64);
+                    let hs: Vec<f64> = cell["evs"].as_array().unwrap().iter().map(|h| h.as_f64().unwrap()).collect();
+                    // A crowded list is read once more for its one-line heights.
+                    let need = hs.iter().sum::<f64>() + a["gap"].as_f64().unwrap() * (hs.len() - 1) as f64;
+                    let crowded = need > (cell["h0"].as_f64().unwrap() - fit[ri][ci].offset).max(0.0);
+                    add("measure:evOffsetHeight", hs.len() as u64 * if crowded { 2 } else { 1 });
                     add("measure:moreOffsetHeight", 1); // non-skip implies the more row exists
                     add("apply:datasetCap", 1);
                 }
@@ -183,7 +187,7 @@ fn cal_fit_pipeline_replay() {
             // rafDelta is exactly 4 when the gate fired for that call, 0 when it skipped.
             assert_eq!(oc["rafDelta"], json!(if fired[k] { 4 } else { 0 }), "{name} call {k}: rafDelta");
         }
-        assert_eq!(o["domReads"], expect_reads(a, runs), "{name}: DOM-read quantities");
+        assert_eq!(o["domReads"], expect_reads(a, runs, &got_rows), "{name}: DOM-read quantities");
         // Non-vacuity: the same measures with span offsets ignored (empty bars -> offset 0).
         let zeroed = measures_of(a, true);
         let got_no = fit_calendar(&plan, &zeroed, a["tier"].as_str().unwrap(), Some(a["gap"].as_f64().unwrap()));

@@ -27,7 +27,7 @@ function prepareDayEventListForMeasure(evlist){
   const more=Array.from(evlist.children).find(x=>x.dataset && x.dataset.moreRow==="1");
   const item={evlist,total,events,more,skip:false,available:0,heights:null,moreH:0};
   if(!total || !events.length){ item.skip=true; return item; }
-  for(const e of events) e.classList.remove("autofit-hidden");
+  for(const e of events) e.classList.remove("autofit-hidden","autofit-oneline");
   if(more){
     more.classList.remove("autofit-hidden");
     more.style.visibility="hidden";
@@ -40,6 +40,30 @@ function measureDayEventList(item){
   item.heights=item.events.map(e=>e.offsetHeight||0);
   item.moreH=item.more?(item.more.offsetHeight||0):0;
 }
+function sumDayEventHeights(heights,n,gap){
+  let h=0;
+  for(let i=0;i<n;i++) h+=heights[i]||0;
+  if(n>1) h+=gap*(n-1);
+  return h;
+}
+/* A crowded day gives up second title lines before it hides an event. Marks
+   the rows that can be cut to one line and reports whether to measure them. A
+   group row is a flex line, and below 1500px a timed row spends its second
+   line on the title itself, so neither can shrink. */
+function compactCrowdedDayEventList(item,gap){
+  if(item.skip||sumDayEventHeights(item.heights,item.events.length,Number.isFinite(gap)?gap:0)<=item.available) return false;
+  const narrow=typeof matchMedia==="function"&&matchMedia("(max-width:1500px)").matches;
+  for(const e of item.events){
+    if(e.classList.contains("appcalgroup")) continue;
+    if(narrow&&Array.from(e.children||[]).some(x=>x.classList.contains("t"))) continue;
+    e.classList.add("autofit-oneline");
+  }
+  return true;
+}
+function measureOneLineDayEventList(item){
+  item.oneLine=item.events.map(e=>e.offsetHeight||0);
+}
+// Mirrors kiosk/src/layout/calendar/cal_autofit.rs.
 function applyDayEventListFit(item,gap){
   const {evlist,total,events,more}=item;
   if(item.skip){
@@ -51,18 +75,23 @@ function applyDayEventListFit(item,gap){
   const limit=Math.min(events.length,cap);
   gap=Number.isFinite(gap)?gap:0;
   const available=item.available;
-  const heights=item.heights;
+  const full=item.heights;
+  const oneLine=full.map((h,i)=>item.oneLine?Math.min(h,item.oneLine[i]):h);
   const moreH=item.moreH;
-  const sumHeights=(n)=>{
-    let h=0;
-    for(let i=0;i<n;i++) h+=heights[i]||0;
-    if(n>1) h+=gap*(n-1);
-    return h;
+  // Show the first n rows in `room`, cutting titles to one line from the last
+  // row up and only until they fit.
+  const show=(n,room)=>{
+    const heights=full.slice();
+    for(let i=n-1;i>=0&&sumDayEventHeights(heights,n,gap)>room;i--) heights[i]=oneLine[i];
+    for(let i=0;i<events.length;i++){
+      events[i].classList.toggle("autofit-hidden",i>=n);
+      events[i].classList.toggle("autofit-oneline",i<n&&heights[i]<full[i]);
+    }
   };
   // If every event fits and the safety cap did not hide any events, no "+N"
   // row is needed.
-  if(total<=limit && sumHeights(total)<=available){
-    for(let i=0;i<events.length;i++) events[i].classList.toggle("autofit-hidden",i>=total);
+  if(total<=limit && sumDayEventHeights(oneLine,total,gap)<=available){
+    show(total,available);
     if(more) more.classList.add("autofit-hidden");
     return;
   }
@@ -71,15 +100,11 @@ function applyDayEventListFit(item,gap){
   let visible=0;
   const maxVisible=Math.max(0,Math.min(limit,total)-1);
   for(let n=0;n<=maxVisible;n++){
-    const h=sumHeights(n)+moreH+(n>0?gap:0);
+    const h=sumDayEventHeights(oneLine,n,gap)+moreH+(n>0?gap:0);
     if(h<=available || n===0) visible=n;
     else break;
   }
-  // FX104 (owner rule): "+2 more" is the floor. While two or more events show, a lone hidden
-  // event hides one more; "+1 more" stays only when the alternative is no event at all.
-  // Mirrors kiosk/src/layout/calendar/cal_autofit.rs.
-  if(more && total-visible===1 && visible>=2) visible--;
-  for(let i=0;i<events.length;i++) events[i].classList.toggle("autofit-hidden",i>=visible);
+  show(visible,available-moreH-gap);
   if(more){
     const hidden=Math.max(0,total-visible);
     more.textContent="+"+hidden+" more";
@@ -93,5 +118,6 @@ function fitDayEventList(evlist,gap){
   if(!evlist) return;
   const item=prepareDayEventListForMeasure(evlist);
   measureDayEventList(item);
+  if(compactCrowdedDayEventList(item,gap)) measureOneLineDayEventList(item);
   applyDayEventListFit(item,gap);
 }

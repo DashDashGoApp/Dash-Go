@@ -203,12 +203,13 @@ fn collapsed_and_off_are_item_identical() {
     let coll = DockUi::default().apply(&summary());
     let collapsed = build(&mut rp.borrow_mut(), Some(&coll));
     println!("collapsed: {} items fold {:016x}", plain.items.len(), fold(&plain));
-    assert_eq!(plain.items.len(), 638, "the pre-dock scene's item count (dock OFF)");
+    assert_eq!(plain.items.len(), 626, "the pre-dock scene's item count (dock OFF)");
     // D52 Q16/Q17/Q18 (FX80): 0xe6ff20d7be90cb49 -> 0x40b7ae45ff8e4e8b (see tests/geom_prefs.rs).
     // OT5-1 (D52 base flip): re-pinned with tests/geom_prefs.rs (paint-only).
     // Soak fixround P1 (2026-12-08): hum-row text fix — 0x94de_673f_a3cd_f6d1 -> 0x9fda_7bfa_7701_39ea
     // (delta evidence in tests/geom_prefs.rs; counts unchanged, only the hum-row item moves).
-    assert_eq!(fold(&plain), 0x9fda7bfa770139eau64, "the geom_prefs witness fold @1920");
+    // 2.1.2 re-pin: clamped agenda titles, delta evidence in tests/geom_prefs.rs.
+    assert_eq!(fold(&plain), 0x2c62_1c4d_bde6_7925u64, "the geom_prefs witness fold @1920");
     assert_eq!(fold(&raw), fold(&collapsed), "DockUi::default() (collapsed) must paint the raw summary exactly");
 }
 
@@ -461,5 +462,5 @@ fn dock_off_default_scene_is_unchanged() {
     // OT5-1 (D52 base flip): re-pinned with tests/geom_prefs.rs (paint-only, 638 items).
     // Soak fixround P1 (2026-12-08): hum-row text fix — 0x94de_673f_a3cd_f6d1 -> 0x9fda_7bfa_7701_39ea
     // (delta evidence in tests/geom_prefs.rs; counts unchanged, only the hum-row item moves).
-    assert_eq!((plain.items.len(), folded), (638, 0x9fda7bfa770139eau64), "the geom_prefs witness @1920");
+    assert_eq!((plain.items.len(), folded), (626, 0x2c62_1c4d_bde6_7925u64), "the geom_prefs witness @1920");
 }
