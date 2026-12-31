@@ -95,12 +95,12 @@ pub fn build_calendar_trimmed(payload: &Value, viewport: (f64, f64), profile: &s
     let today = if pin.len() >= 3 { pin_today(z, pin) } else { 0 };
     let evs = cal_events(z, today, payload["events"].as_array().map(Vec::as_slice).unwrap_or(&[]));
     // Weeks above/below + `firstDayOfWeek` from settings (config-defaults.js:27-28,32); mod 7 as `startOfWeek()` reads it (`data-core.js:8`), 0 = Sunday.
-    let cfg = PlanConfig { weeks_above: weeks.0, weeks_below: weeks.1, first_day_of_week: (first_day % 7) as i64, show_iso, span_top: tt.cell_head as i64, lane_step: tt.lane_step as i64 };
+    let cfg = PlanConfig { weeks_above: weeks.0, weeks_below: weeks.1, first_day_of_week: (first_day % 7) as i64, show_iso, clock24: geom.clock24, span_top: tt.cell_head as i64, lane_step: tt.lane_step as i64 };
     let wx = Wx::from_json(&payload["wx"]).windowed(geom.wx_forecast_days);
     let plan = cal_head::decorate_plan_with_wx(cal_plan::build_calendar_plan_cached(z, today, &cfg, &evs, &mut cells.plans), z, today, &cfg, &wx);
     let rows = plan["rows"].as_array().map(Vec::as_slice).unwrap_or(&[]);
     // C3/C5: chips are marked with their event's `uid` so a tap resolves the EVENT (`calendar-grid-rows.js:120`).
-    let uids = evuid::UidIndex::new(payload["events"].as_array().map(Vec::as_slice).unwrap_or(&[]));
+    let uids = evuid::UidIndex::new(payload["events"].as_array().map(Vec::as_slice).unwrap_or(&[]), geom.clock24);
     let week0 = evuid::week_start(z, &cfg, today);
     calprof::mark(calprof::St::Plan, t_plan);
 

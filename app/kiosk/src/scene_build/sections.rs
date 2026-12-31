@@ -180,7 +180,7 @@ impl DashboardBuilder {
             let mut h = Fp::new(); h.s(profile); h.f(vw); h.f(vh); for i in 0..3 { h.i(seam.pin[i]); } h.list(&events); h.cty(&ct); h.calty(&evt); h.grow(&tier, &geom); h.gside(&geom);
             // FX79: `weeksBelow` sets the agenda's horizon (the day blocks it emits), so a change
             // must rebuild the run — and the memoised sidebar geometry with it (geo_key folds this).
-            h.i(geom.agenda_weeks_below); h.s(&dock_sig); fps[4] = h.done(); // agenda (F3b-4b: + the resolved event typography — row heights, wrap decisions and every `.agtitle` run follow it; F3b-4c: + the geometry preferences — the row height moves the calendar and the sidebar width moves every agenda row)
+            h.i(geom.agenda_weeks_below); h.b(geom.clock24); h.s(&dock_sig); fps[4] = h.done(); // agenda (F3b-4b: + the resolved event typography — row heights, wrap decisions and every `.agtitle` run follow it; F3b-4c: + the geometry preferences — the row height moves the calendar and the sidebar width moves every agenda row)
         }
         // --- F23-2: resolve the dock/stack classes BEFORE the grid, and fold them -------------
         // The classes are the geometry pass's OUTPUT, so they land in the four sidebar
@@ -220,7 +220,7 @@ impl DashboardBuilder {
             // FX79: the daily window the cells' weather chips read (`GeomType::wx_forecast_days`;
             // `calendar-grid.js:38`'s cap). `weeksBelow` is already folded above (h.i(wb)) — the
             // chips follow both the payload and this ceiling.
-            h.i(geom.wx_forecast_days);
+            h.i(geom.wx_forecast_days); h.b(geom.clock24);
             // F3g: the resolved decor MODE — `subtle`/`standard` change which decals the calendar
             // paints (the kind follows the table's theme, which `invalidate()` already covers).
             h.s(decor.mode.key());

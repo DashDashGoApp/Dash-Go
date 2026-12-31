@@ -55,7 +55,7 @@ pub fn calendar_model_at(scene: &Scene, payload: &Value, z: &Zone, rp: &RefCell<
     let evs = cal_events(z, today, payload["events"].as_array().unwrap());
     // `firstDayOfWeek` (`config-defaults.js:32`) rotates the week grid; this feed models the
     // SHIPPED-default capture, so its callers pass the default 0 (see the GeomType note above).
-    let plan = build_calendar_plan(z, today, &PlanConfig { weeks_above: 2, weeks_below: 3, first_day_of_week: (first_day % 7) as i64, show_iso: false, span_top: tt.cell_head as i64, lane_step: tt.lane_step as i64 }, &evs);
+    let plan = build_calendar_plan(z, today, &PlanConfig { weeks_above: 2, weeks_below: 3, first_day_of_week: (first_day % 7) as i64, show_iso: false, clock24: true, span_top: tt.cell_head as i64, lane_step: tt.lane_step as i64 }, &evs);
     let rows = plan["rows"].as_array().unwrap();
 
     // Scroll port geometry: rows tile at rh; home scroll pins the current week (plan row 2) at

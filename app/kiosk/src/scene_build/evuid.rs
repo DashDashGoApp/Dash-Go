@@ -150,14 +150,15 @@ pub struct UidIndex {
 
 impl UidIndex {
     /// `events` = the dashboard payload's chip rows (`kiosk::scene::chip_events`: `d` day offset,
-    /// `h`/`mi` local start, `allDay`, `title`, `uid`).
-    pub fn new(events: &[Value]) -> UidIndex {
+    /// `h`/`mi` local start, `allDay`, `title`, `uid`). `clock24` must be the chips' own: a timed
+    /// chip is matched by its painted time, so a mismatch leaves every timed event untappable.
+    pub fn new(events: &[Value], clock24: bool) -> UidIndex {
         let rows = events
             .iter()
             .filter_map(|e| {
                 let uid = e["uid"].as_str().unwrap_or("").to_string();
                 let all_day = e["allDay"].as_bool().unwrap_or(false);
-                let time = (!all_day).then(|| format!("{:02}:{:02}", e["h"].as_i64().unwrap_or(0), e["mi"].as_i64().unwrap_or(0)));
+                let time = (!all_day).then(|| crate::data::sunfmt::hm2(e["h"].as_i64().unwrap_or(0) as u32, e["mi"].as_i64().unwrap_or(0) as u32, clock24));
                 Some(Row {
                     d: e["d"].as_i64()?,
                     title: e["title"].as_str().unwrap_or("").to_string(),

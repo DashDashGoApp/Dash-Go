@@ -60,7 +60,7 @@ fn capture_plan(z: &Zone, fit: &str) -> Value {
     let fx = load("cal_wx.json");
     let a = fx["inputs"].as_array().unwrap().iter().find(|i| i["kind"] == "planwx" && i["a"]["n"] == "capture").unwrap()["a"].clone();
     let tt = tier_tokens(fit);
-    let cfg = PlanConfig {
+    let cfg = PlanConfig { clock24: true,
         weeks_above: a["wa"].as_i64().unwrap(), weeks_below: a["wb"].as_i64().unwrap(),
         first_day_of_week: a["fdow"].as_i64().unwrap(), show_iso: a["iso"].as_bool().unwrap(),
         span_top: tt.cell_head as i64, lane_step: tt.lane_step as i64,

@@ -305,8 +305,13 @@ impl<'a> Pickup<'a> {
                 Err(TryRecvError::Disconnected) => {}
             }
         }
+        // Only between fetches: adopting one re-arms `next_cal`, which would drop the request.
+        if self.fetch.is_none() && super::settings_watch::changed(self.now) { *self.next_cal = 0; }
         if self.fetch.is_none() && self.now >= (*self.next_cal).min(*self.next_wx)
-            && let Some(l) = self.loader { *self.fetch = Some(super::host::spawn_fetch(l)); }
+            && let Some(l) = self.loader {
+                super::settings_watch::sync();
+                *self.fetch = Some(super::host::spawn_fetch(l));
+            }
     }
 }
 

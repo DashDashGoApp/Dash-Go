@@ -95,6 +95,13 @@ valid_color(){
   esac
   printf '%s' "$1" | grep -qiE '^#?[0-9a-f]{6}$'
 }
+# Color becomes part of the calendar's file name and URL, where "#" starts a
+# fragment and hides the file. Store bare RRGGBB; providers such as iCloud may
+# send #RRGGBBAA, whose alpha the dashboard does not use. Names pass through.
+normalize_color(){
+  local hex="${1#\#}"
+  if printf '%s' "$hex" | grep -qiE '^[0-9a-f]{6}([0-9a-f]{2})?$'; then printf '%s' "${hex:0:6}"; else printf '%s' "$1"; fi
+}
 valid_single_line(){
   case "$1" in *$'\n'*|*$'\r'*|*$'\t'*|*'|'*) return 1;; esac
   return 0
@@ -454,7 +461,8 @@ PYREG
         enabled="$(printf '%s\n' "$previous" | sed -n 's/^master_enabled=//p' | head -n1)"
         require_pin="$(printf '%s\n' "$previous" | sed -n 's/^require_pin=//p' | head -n1)"
         while IFS= read -r source; do
-          [ -n "$source" ] && disabled_sources="${disabled_sources}${source}|"
+          # Sources written before colors were stored without "#" keep their flag.
+          [ -n "$source" ] && disabled_sources="${disabled_sources}${source/.#/.}|"
         done <<EOF
 $(printf '%s\n' "$previous" | sed -n 's/^disabled=//p')
 EOF
@@ -482,7 +490,7 @@ EOF
       fi
       if [ -n "$tag" ]; then source="calendars/$name.$color.$tag.ics"; else source="calendars/$name.$color.ics"; fi
       row_enabled=true
-      case "$disabled_sources" in *"|$source|"*) row_enabled=false;; esac
+      case "$disabled_sources" in *"|${source/.#/.}|"*) row_enabled=false;; esac
       if [ "$row_enabled" = "true" ] && [ "$disabled_sources" = "|" ] && [ -r "$WRITEBACK_REGISTRY" ] && ! have python3; then
         previous="$(grep -F "\"source\":\"$source\"" "$WRITEBACK_REGISTRY" | head -n1 || true)"
         case "$previous" in *'"enabled":false'*) row_enabled=false;; esac
@@ -1061,9 +1069,9 @@ private_choose_and_activate(){
   for index in $PRIVATE_SELECTION; do
     line="$(sed -n "${index}p" "$PRIVATE_DRAFT/candidates.tsv")"
     IFS=$'\t' read -r _ pair _ _ remote display color <<< "$line"
-    color="${color:-blue}"; valid_color "$color" || color="blue"
+    color="$(normalize_color "${color:-blue}")"; valid_color "$color" || color="blue"
     prompt_retry chosen_color "Display color for $display [$color]" valid_color_or_blank "Use a palette color or six-digit hex value." 0 || return $?
-    chosen_color="${chosen_color:-$color}"
+    chosen_color="$(normalize_color "${chosen_color:-$color}")"
     case "$access_mode" in
       view_only)
         editable=0
@@ -1085,7 +1093,7 @@ private_choose_and_activate(){
         while :; do
           read -rp "  Allow Dash-Go to add, edit, or skip events in $display? [y/N, q=cancel]: " edit_answer || return 2
           edit_answer="$(private_input_trim "$edit_answer")"
-          case "$edit_answer" in q|Q) return 2;; y|Y|yes|YES|' '| '') editable=0; case "$edit_answer" in y|Y|yes|YES) editable=1;; esac; break;; *) warn "Answer y for two-way sync or press Enter to keep $display view-only.";; esac
+          case "$edit_answer" in q|Q) return 2;; y|Y|yes|YES) editable=1; break;; n|N|no|NO|'') editable=0; break;; *) warn "Answer y for two-way sync, or n (or Enter) to keep $display view-only.";; esac
         done
         ;;
     esac
@@ -1255,6 +1263,30 @@ legacy_icloud_notice(){
   echo "  Existing iCloud connection found. It was kept exactly as it is."
   echo "  New iCloud accounts use the guided Apple setup above."
 }
+# Releases through 2.1.0 stored "#RRGGBB" colors verbatim, which hid the
+# calendar. Repair saved rows and mirrors locally; no provider is contacted.
+migrate_hash_colors(){
+  local file tmp name color tag _ old new changed=0
+  grep -qE '^[^|]*\|#' "$MAP" "$VDIR_PAIRS" 2>/dev/null || return 0
+  # A running sync still writes the old names. The server can read those too,
+  # so leave them for the next refresh instead of creating a duplicate.
+  [ ! -d "$VDIR_HOME/sync.lock" ] || return 0
+  while IFS='|' read -r name color tag _; do
+    case "$color" in '#'*) ;; *) continue;; esac
+    old="$CAL_DIR/$name.$color${tag:+.$tag}.ics"
+    new="$CAL_DIR/$name.$(normalize_color "$color")${tag:+.$tag}.ics"
+    [ -f "$old" ] || continue
+    if [ -e "$new" ]; then rm -f "$old"; else mv "$old" "$new" || return 1; fi
+    changed=1
+  done < "$MAP"
+  for file in "$MAP" "$VDIR_PAIRS"; do
+    tmp="$(mktemp "$VDIR_HOME/colors.XXXXXX")" || return 1
+    awk 'BEGIN{FS=OFS="|"} $2 ~ /^#/ {$2=substr($2,2,6)} {print}' "$file" > "$tmp" && chmod 600 "$tmp" && mv "$tmp" "$file" || { rm -f "$tmp"; return 1; }
+  done
+  [ "$changed" -eq 1 ] || return 0
+  if [ -x "$BIN_DIR/gen-calendars.sh" ]; then "$BIN_DIR/gen-calendars.sh" >/dev/null 2>&1 || true; fi
+  if [ -x "$BIN_DIR/dashboard-control-server" ]; then "$BIN_DIR/dashboard-control-server" --gen-events-cache >/dev/null 2>&1 || true; fi
+}
 # Tests can source the prompt helpers without entering the interactive setup.
 # Production execution never sets this flag.
 if [ "${DASHGO_TEST_LIBRARY_ONLY:-0}" = "1" ]; then
@@ -1265,6 +1297,7 @@ if [ "$REFRESH_ONLY" -eq 1 ]; then
     warn "no saved private calendar configuration exists"
     exit 0
   fi
+  migrate_hash_colors || { warn "could not repair saved calendar colors"; exit 1; }
   write_vdirsyncer_config || { warn "could not refresh $VDIR_CFG"; exit 1; }
   write_sync_wrapper || { warn "could not refresh $BIN_DIR/sync-vdir.sh"; exit 1; }
   write_writeback_registry || { warn "could not refresh $WRITEBACK_REGISTRY"; exit 1; }

@@ -11,8 +11,7 @@
 //!   and `dtTimeRangeText` (`:154-157`): the raw title, the `realStart – realEnd` wall range with
 //!   an EN DASH, or — on a `tiny` card — `title + " · " + FMT.time(realStart)`.
 //!
-//! `FMT.time` is `{hour:"numeric", minute:"2-digit"}` with the 12/24-hour setting; the kiosk
-//! config is `clock24`, which en-US renders as zero-padded `09:00` (the capture's string).
+//! `FMT.time` follows the 12/24-hour setting (`data::clockfmt`): `09:00` or `9:00 AM`.
 use crate::layout::calendar::cal_head::WEEKDAY_LONG;
 use crate::layout::day_timeline::{day_segment, list_order};
 use crate::time::civil::{days_from_civil, weekday_of_epoch_day};
@@ -69,10 +68,9 @@ impl<'a> DayText<'a> {
         self.events.get(ev_idx).and_then(|e| e["color"].as_str()).unwrap_or("").to_string()
     }
 
-    /// `FMT.time.format(ms)` — zero-padded `HH:MM` at 24-hour.
+    /// `FMT.time.format(ms)`.
     fn clock(&self, ms: i64) -> String {
-        let l = self.zone.local(ms);
-        format!("{:02}:{:02}", l.hour, l.min)
+        crate::data::clockfmt::time(self.zone, ms)
     }
 
     /// `dtTimeRangeText(dtDaySegment(day,ev))` (`event-popup.js:154-157`): the `realStart –

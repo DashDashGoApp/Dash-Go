@@ -19,14 +19,14 @@ const MONTHS_SHORT: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul
 const WEEKDAY_SHORT: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 /// `fmtDateTime(ms)` (`control-status-health.js:61`): `—` for a falsy stamp, else
-/// `FMT.popDay` + a space + `FMT.time` (24-hour on this kiosk).
+/// `FMT.popDay` + a space + `FMT.time`.
 pub fn fmt_datetime(z: &Zone, ms: i64) -> String {
     if ms == 0 {
         return "\u{2014}".into();
     }
     let l = z.local(ms);
     let dow = weekday_of_epoch_day(days_from_civil(l.year, l.month as i64, l.day as i64)) as usize;
-    format!("{}, {} {} {:02}:{:02}", WEEKDAY_SHORT[dow], MONTHS_SHORT[l.month as usize - 1], l.day, l.hour, l.min)
+    format!("{}, {} {} {}", WEEKDAY_SHORT[dow], MONTHS_SHORT[l.month as usize - 1], l.day, super::clockfmt::time(z, ms))
 }
 
 /// `GET /api/moon/status`.

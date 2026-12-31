@@ -80,7 +80,7 @@ pub(super) fn paint(
         let hs = mk_style(&tk.dim, [0.0; 4], four(""), [0.0; 4], "", super::popup_day::font(MONO_VAR_STACK, fs, "700", fs * 1.35));
         for k in 0..=((t.end_hour - t.start_hour) as usize) {
             let Some(hb) = at(g, ".dt-hour", k) else { continue };
-            let txt = format_hour(t.start_hour + k as i64, true);
+            let txt = format_hour(t.start_hour + k as i64, crate::data::clockfmt::clock24());
             let m = rp.measure_cached(&txt, MONO_VAR_STACK, 700, fs as f32, 0.0);
             let pad = if k == 0 { 5.0 } else { 0.0 };
             let x = hb[0] as f64 / 64.0 + label_w as f64 - 8.0 - m.width as f64;

@@ -129,6 +129,8 @@ fn patch(c: &mut Control, out: Out) -> bool {
     };
     match out {
         Out::Unit(Ok(())) => {
+            // The dashboard behind Control reads the saved document (`refresh::Pickup`).
+            c.reload_calendars = true;
             if weather {
                 // `loadWeather()` after the save (`control-display-weather.js:52`).
                 let (port, token) = (c.port(), c.token().unwrap_or_default());

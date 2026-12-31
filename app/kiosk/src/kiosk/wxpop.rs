@@ -78,26 +78,24 @@ fn day_label(day: &str, z: &Zone) -> String {
     DayText { events: &[], day_ms, zone: z }.title()
 }
 
-/// `FMT.hour.format(new Date(iso))` at 24-hour — the HOUR ONLY, zero-padded to two digits
-/// (`data-core.js:83` `{hour:"numeric",hour12:h12}`; Intl still zero-pads, so the WebKit capture's
-/// `span.wxhourtime` runs read `00`..`23`, never `00:00`). This is the `appendWeatherHourlySection`
+/// `FMT.hour.format(new Date(iso))` — the HOUR ONLY (`data-core.js:83`): `00`..`23`, never `00:00`
+/// (the WebKit capture's `span.wxhourtime` runs), or `7 AM` on the 12-hour clock. This is the `appendWeatherHourlySection`
 /// time cell (`weather-icons.js:249`).
 fn hour_only(iso: &str) -> String {
     let t = iso.split_once('T').map(|(_, t)| t).unwrap_or(iso);
     match t.get(..2).and_then(|h| h.parse::<u32>().ok()) {
-        Some(h) if h < 24 => format!("{h:02}"),
+        Some(h) if h < 24 => crate::data::clockfmt::hour(h),
         _ => hhmm(iso),
     }
 }
 
-/// `FMT.time.format(new Date(iso))` at 24-hour, i.e. the `HH:MM` of `2026-11-28T07:05`.
+/// `FMT.time.format(new Date(iso))`: `2026-11-28T07:05` reads `07:05` or `7:05 AM`.
 fn hhmm(iso: &str) -> String {
     let t = iso.split_once('T').map(|(_, t)| t).unwrap_or(iso);
     let hhmm = t.get(..5).unwrap_or(t);
-    if hhmm.len() == 5 && hhmm.as_bytes()[2] == b':' {
-        hhmm.to_string()
-    } else {
-        t.trim().to_string()
+    match hhmm.split_once(':').map(|(h, m)| (h.parse(), m.parse())) {
+        Some((Ok(h), Ok(m))) if hhmm.len() == 5 && h < 24 => crate::data::clockfmt::hm(h, m),
+        _ => t.trim().to_string(),
     }
 }
 

@@ -127,7 +127,20 @@ func (s *Service) eventURLToPath(url string) string {
 	if url == "" || strings.HasPrefix(url, "/") || reAbsoluteURL.MatchString(url) {
 		return ""
 	}
-	u := strings.Split(strings.Split(url, "?")[0], "#")[0]
+	u := strings.Split(url, "?")[0]
+	if path, _, hasHash := strings.Cut(u, "#"); hasHash {
+		// "#" normally starts a fragment, but setup through 2.1.0 also wrote
+		// "#RRGGBB" colors into file names. An existing file wins.
+		if p := s.localSourcePath(u); p != "" && fileio.Exists(p) {
+			return p
+		}
+		u = path
+	}
+	return s.localSourcePath(u)
+}
+
+// localSourcePath confines a relative source to the calendar or dashboard dir.
+func (s *Service) localSourcePath(u string) string {
 	if strings.HasPrefix(filepath.ToSlash(u), "calendars/") {
 		rel := strings.TrimPrefix(filepath.ToSlash(u), "calendars/")
 		p := filepath.Clean(filepath.Join(s.calendarDir, filepath.FromSlash(rel)))

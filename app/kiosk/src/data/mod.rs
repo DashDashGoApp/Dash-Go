@@ -83,6 +83,7 @@ pub mod wxdetail;
 pub mod birthdays;
 pub mod calstale;
 pub mod sunfmt;
+pub mod clockfmt;
 pub mod radar;
 // T6-alertsrv: the `alerts` array the server folds into `/api/weather`.
 pub mod weather_alerts;

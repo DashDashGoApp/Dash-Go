@@ -280,8 +280,7 @@ pub fn prewarm_body(now_ms: i64, st: &crate::data::model::Settings) -> Value {
 /// The JS's `HH:MM` test (`control-navigation.js:70`), including its acceptance of a one-digit hour.
 /// `Muted until 21:40`, in the device's own zone.
 pub fn mute_label(until_ms: i64) -> String {
-    let l = crate::time::tz::Zone::load_default().local(until_ms);
-    format!("Muted until {:02}:{:02}", l.hour, l.min)
+    format!("Muted until {}", crate::data::clockfmt::time(&crate::time::tz::Zone::load_default(), until_ms))
 }
 
 pub fn valid_time(v: &str) -> bool {

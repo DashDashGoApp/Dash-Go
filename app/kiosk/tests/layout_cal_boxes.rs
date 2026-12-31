@@ -73,7 +73,7 @@ fn events_for(zone: &Zone, rows: &[Value]) -> Vec<dashgo_kiosk::layout::calendar
 fn capture_plan(z: &Zone, span_top: i64, lane_step: i64) -> Value {
     let a = capture_case();
     let evs = events_for(z, a["rows"].as_array().unwrap());
-    let cfg = PlanConfig { weeks_above: 2, weeks_below: 10, first_day_of_week: 0, show_iso: false, span_top, lane_step };
+    let cfg = PlanConfig { clock24: true, weeks_above: 2, weeks_below: 10, first_day_of_week: 0, show_iso: false, span_top, lane_step };
     let today = wall(z, a["today"].as_str().unwrap());
     build_calendar_plan(z, today, &cfg, &evs)
 }

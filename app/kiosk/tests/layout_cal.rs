@@ -173,7 +173,7 @@ fn replay(inputs: Vec<(Value, Value)>, label: &str) -> usize {
             }
             "plan" => {
                 let evs = evs_of(zone, &a["rows"]);
-                let cfg = PlanConfig {
+                let cfg = PlanConfig { clock24: true,
                     weeks_above: a["wa"].as_i64().unwrap(),
                     weeks_below: a["wb"].as_i64().unwrap(),
                     first_day_of_week: a["fdow"].as_i64().unwrap(),

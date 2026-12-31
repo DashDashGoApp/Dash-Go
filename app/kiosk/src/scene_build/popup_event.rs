@@ -25,6 +25,7 @@
 //! `span.wstart`/`span.wend`, and a calendar-only event DOES paint "No additional details."
 //! (`event-popup.js:75` gates on `!ev.location && !details.desc`) — this header used to document the
 //! opposite as a deliberate divergence.
+use crate::data::clockfmt::time as clock;
 use std::sync::Arc;
 
 use crate::layout::calendar::cal_head::WEEKDAY_SHORT;
@@ -302,11 +303,6 @@ pub(super) fn pop_day(z: &Zone, ms: i64) -> String {
     let l = z.local(ms);
     let dow = weekday_of_epoch_day(days_from_civil(l.year, l.month as i64, l.day as i64)) as usize;
     format!("{}, {} {}", WEEKDAY_SHORT[dow], MONTHS_SHORT[l.month as usize - 1], l.day)
-}
-/// `FMT.time.format(ms)` at the kiosk's 24-hour clock: zero-padded `HH:MM` (`day_text` rule).
-fn clock(z: &Zone, ms: i64) -> String {
-    let l = z.local(ms);
-    format!("{:02}:{:02}", l.hour, l.min)
 }
 fn same_day(z: &Zone, a: i64, b: i64) -> bool {
     let (x, y) = (z.local(a), z.local(b));

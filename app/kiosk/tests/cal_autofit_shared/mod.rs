@@ -40,7 +40,7 @@ pub fn today_ms(z: &Zone) -> i64 {
 /// Tier tokens the capture ran with (base 34/30, compact 30/27 — asserted against the
 /// fixture's `--cell-head` / `--spanbar-lane-step` echoes by the gate).
 pub fn plan_cfg(cell_head: i64, lane_step: i64) -> PlanConfig {
-    PlanConfig { weeks_above: 6, weeks_below: 6, first_day_of_week: 0, show_iso: true, span_top: cell_head, lane_step }
+    PlanConfig { clock24: true, weeks_above: 6, weeks_below: 6, first_day_of_week: 0, show_iso: true, span_top: cell_head, lane_step }
 }
 
 fn cal_event(start_ms: i64, end_ms: Option<i64>, all_day: bool, title: String, ci: usize) -> CalEvent {

@@ -178,13 +178,13 @@ pub fn sidebar_above(vw: f64, vh: f64, z: &Zone, today: i64, inp: &SideIn, app: 
     // in `GeomType::agenda_weeks_below` — the same weeks the calendar grid plans rows below the
     // current week with, so the agenda cannot disagree with the grid about the span ahead.
     let weeks_below = serde_json::json!(inp.geom.agenda_weeks_below);
-    let tree = render_agenda(z, true, today, &weeks_below, &ag_events);
+    let tree = render_agenda(z, inp.geom.clock24, today, &weeks_below, &ag_events);
     let m18 = rp.borrow_mut().measure("X", MONO_VAR_STACK, 600, 18.0, 0.0);
     let ag_faces = AgendaFaces { mono18: FaceAt { adv: m18.width, ascent: m18.ascent, descent: m18.descent, line_gap: m18.line_gap } };
     // F3b-4b: the agenda rows' resolved typography (`--dash-calendar-event-*`): the size offset
     // moves `title_fs` (hence every row height and `list_lh`), the stack/weight are the wrap
     // face the title clamp measures with. The mono time column (`AgendaFaces.mono18`) never moves.
-    let ctx = GeomCtx { sizes: AgendaSizes::new(&sz.fit, vw, vh, inp.geom.sidebar_width_px, inp.cal.size_offset), title_stack: inp.cal.stack, weight: inp.cal.weight, faces: &ag_faces };
+    let ctx = GeomCtx { sizes: AgendaSizes::new(&sz.fit, vw, vh, inp.geom.sidebar_width_px, inp.cal.size_offset).with_clock24(inp.geom.clock24), title_stack: inp.cal.stack, weight: inp.cal.weight, faces: &ag_faces };
     let abox = {
         // T-perf-1: memoised measurement. The title clamp probes the same prefixes of the same
         // titles every build, and a measurement is a pure function of (text, stack, weight, px,

@@ -126,7 +126,7 @@ fn cal_wx_replay_exact() {
             }
             "wxsig" => json!(weather_signature(&scene(a), a["wa"].as_i64().unwrap(), a["wb"].as_i64().unwrap(), &Slot::from_json(&a["max"]))),
             "planwx" => {
-                let cfg = PlanConfig {
+                let cfg = PlanConfig { clock24: true,
                     weeks_above: a["wa"].as_i64().unwrap(),
                     weeks_below: a["wb"].as_i64().unwrap(),
                     first_day_of_week: a["fdow"].as_i64().unwrap(),

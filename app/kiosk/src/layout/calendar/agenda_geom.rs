@@ -21,7 +21,8 @@
 //!   At the 1920x1080 base tier this resolves to the same numbers the dead static block used —
 //!   the base tier's tokens ARE 10px 20px 9px / 82 px / 18 px / 16 px and 1vw/1vh clamp to 12/7.
 //! - Q18: the `.at` column is FIXED at the 24-hour width, `max(--dash-agenda-time-min,
-//!   5 mono digits)` — a 12-hour "12:30 PM" no longer widens it (the paint ellipsizes).
+//!   5 mono digits)`, or at the widest 12-hour time when `clock24` is off. Either way it is one
+//!   width for every row, so no row's own text shifts its title.
 //! - Q17: `.lbl` is one line (`white-space:nowrap`); a label too long for the list ellipsizes.
 //! - `.agtitle` is `flex:1; min-width:0` -> width = content − at_w − gap, height =
 //!   `min(natural lines, -webkit-line-clamp:2) x line box` (C5d3a clamp rule, no padding here).
@@ -91,6 +92,8 @@ pub struct AgendaSizes {
     pub end_fs: f64,
     pub lbl_fs: f64,
     pub title_fs: f64,
+    /// Which clock the fixed `.at` column is sized for.
+    pub clock24: bool,
 }
 
 /// `--dash-agenda-pad` per tier (responsive.css:11 `10px 20px 9px` (:root, the base default),
@@ -157,18 +160,23 @@ impl AgendaSizes {
             end_fs,
             lbl_fs: 18.0,
             title_fs: agenda_event_size(fit, viewport_w, size_offset_px),
+            clock24: true,
         }
     }
     /// `.agday` content width = sidebar − 2*pad_x (`#agendalist` has 0 x-padding).
     pub fn content_w(&self) -> f64 {
         self.sidebar_w - 2.0 * self.agday_pad_x
     }
-    /// Q18: the `.at` column is the 24-HOUR width — `max(--dash-agenda-time-min, five mono
-    /// digits)` at the resolved `.at` size. It never follows the row's own time text, so a
-    /// 12-hour "12:30 PM" (wider than the column) cannot shift that row's title.
+    pub fn with_clock24(mut self, clock24: bool) -> Self {
+        self.clock24 = clock24;
+        self
+    }
+    /// Q18: the `.at` column is FIXED — `max(--dash-agenda-time-min, the clock's widest time)` at
+    /// the resolved `.at` size. It never follows the row's own text, so titles stay aligned; on the
+    /// 12-hour clock it must hold "12:30 PM", which the 24-hour width would ellipsize to "12:30…".
     pub fn at_w(&self, measure: Measure) -> f64 {
-        let five = cal_wrap::quantized_width("88:88", MONO_VAR_STACK, 600, self.at_fs as f32, 0.0, measure);
-        self.at_min_w.max(five)
+        let widest = if self.clock24 { "88:88" } else { "88:88 PM" };
+        self.at_min_w.max(cal_wrap::quantized_width(widest, MONO_VAR_STACK, 600, self.at_fs as f32, 0.0, measure))
     }
 }
 
@@ -206,7 +214,7 @@ impl Default for AgendaFaces {
     }
 }
 
-/// The `.at` column width for a row. Q18: FIXED at the 24-hour width (`AgendaSizes::at_w`) —
+/// The `.at` column width for a row. Q18: FIXED per clock (`AgendaSizes::at_w`) —
 /// 1.5.26 let a 12-hour "12:30 PM" (8 mono glyphs) grow the column past 82 px and push that
 /// row's title right; the row's own text no longer takes part in the decision at all (the
 /// arguments stay for the callers/tests that classify a row).

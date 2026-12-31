@@ -322,7 +322,7 @@ fn plan_cache_is_byte_identical() {
     let today0 = 1_765_000_000_000i64;
     let cfg = |d: &DashboardData, first: u64| {
         let (wa, wb) = d.settings.calendar_weeks();
-        PlanConfig { weeks_above: wa, weeks_below: wb, first_day_of_week: (first % 7) as i64, show_iso: d.settings.show_iso_week_numbers, span_top: 34, lane_step: 30 }
+        PlanConfig { clock24: true, weeks_above: wa, weeks_below: wb, first_day_of_week: (first % 7) as i64, show_iso: d.settings.show_iso_week_numbers, span_top: 34, lane_step: 30 }
     };
     let mut cache = PlanCache::new();
     let before = plan_cache_stats();
@@ -389,7 +389,7 @@ fn walk_cache_is_byte_identical() {
         cal_events(&z, today, &seam.payload["events"].as_array().unwrap().clone())
     };
     let (wa, wb) = base.settings.calendar_weeks();
-    let mk = |first: i64, show_iso: bool| PlanConfig {
+    let mk = |first: i64, show_iso: bool| PlanConfig { clock24: true,
         weeks_above: wa, weeks_below: wb, first_day_of_week: first,
         show_iso, span_top: 34, lane_step: 30,
     };
@@ -449,7 +449,7 @@ fn fx32a_plan_stage_ab() {
     let z = Zone::load_named("America/Chicago");
     let base = data_from_payload(&payload());
     let (wa, wb) = base.settings.calendar_weeks();
-    let cfg = PlanConfig { weeks_above: wa, weeks_below: wb, first_day_of_week: 0, show_iso: base.settings.show_iso_week_numbers, span_top: 34, lane_step: 30 };
+    let cfg = PlanConfig { clock24: true, weeks_above: wa, weeks_below: wb, first_day_of_week: 0, show_iso: base.settings.show_iso_week_numbers, span_top: 34, lane_step: 30 };
     let evs_at = |t: i64| {
         let seam = seam_from(&base, &z, t);
         cal_events(&z, t, &seam.payload["events"].as_array().unwrap().clone())

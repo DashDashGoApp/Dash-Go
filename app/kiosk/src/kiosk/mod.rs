@@ -121,6 +121,7 @@ pub mod layers_slice;
 // FX23: the open surface is painted ONCE per frame (the base pass hands it to the surface paint).
 pub mod launcher_route;
 pub mod sheet_route;
+pub mod settings_watch;
 pub mod surfpaint;
 // T6-C5: signals, the real beat file and the suspend/resume entry points (plan:163, D10).
 pub mod lifecycle;

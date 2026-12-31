@@ -19,6 +19,7 @@
 //!
 //! Pure BUILDER: no trigger. The tab/banner that reaches this popup on the device (`#alerttab`,
 //! `#alertbar`) is NOT built — see [`crate::kiosk::alertpop`] for the seam and the named gap.
+use crate::data::clockfmt::time as clock;
 use std::sync::Arc;
 
 use crate::layout::calendar::cal_head::WEEKDAY_SHORT;
@@ -256,10 +257,6 @@ fn pop_day(z: &Zone, ms: i64) -> String {
     let l = z.local(ms);
     let dow = weekday_of_epoch_day(days_from_civil(l.year, l.month as i64, l.day as i64)) as usize;
     format!("{}, {} {}", WEEKDAY_SHORT[dow], MONTHS_SHORT[l.month as usize - 1], l.day)
-}
-fn clock(z: &Zone, ms: i64) -> String {
-    let l = z.local(ms);
-    format!("{:02}:{:02}", l.hour, l.min)
 }
 fn same_day(z: &Zone, a: i64, b: i64) -> bool {
     let (x, y) = (z.local(a), z.local(b));

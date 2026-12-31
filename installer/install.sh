@@ -575,13 +575,24 @@ stop_sudo_keepalive(){
   return 0
 }
 
+# "sudo -v" can demand a password even when a NOPASSWD rule covers every command
+# (sudoers verifypw=all), so ask it only after a real command was refused.
+sudo_authorize(){
+  sudo -n true >/dev/null 2>&1 || sudo -v
+}
+
 start_sudo_keepalive(){
   local parent_pid
   if [ -n "${SUDO_KEEPALIVE_PID:-}" ] && kill -0 "$SUDO_KEEPALIVE_PID" 2>/dev/null; then
     return 0
   fi
   SUDO_KEEPALIVE_PID=""
-  if ! $SUDO -v; then
+  # -k ignores a cached password for this one check: success means no password is
+  # ever needed, so there is no timestamp to keep alive.
+  if $SUDO -k -n true >/dev/null 2>&1; then
+    return 0
+  fi
+  if ! sudo_authorize; then
     warn "Dash-Go needs administrator permission for the selected system steps. Enter your password when prompted, then run ~/install.sh again."
     return 1
   fi
@@ -3547,7 +3558,7 @@ remove_step(){
 
 remove_require_sudo(){
   command -v sudo >/dev/null 2>&1 || { warn "sudo is required to remove Dash-Go system wiring"; return 1; }
-  sudo -v >/dev/null 2>&1 || { warn "sudo authentication was not granted; no Dash-Go files were removed"; return 1; }
+  sudo_authorize >/dev/null 2>&1 || { warn "sudo authentication was not granted; no Dash-Go files were removed"; return 1; }
 }
 
 remove_print_plan(){
@@ -3871,7 +3882,7 @@ repair_prepare_root_access(){
     repair_add_warning "sudo is unavailable; user-space repair will continue but service, LightDM, and package wiring are skipped"
     return 1
   fi
-  if sudo -v; then
+  if sudo_authorize; then
     REPAIR_SYSTEM_ROOT=1
     repair_log "root access verified for requested system recovery"
     return 0

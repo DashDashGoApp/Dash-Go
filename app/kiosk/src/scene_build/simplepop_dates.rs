@@ -80,11 +80,11 @@ pub fn day_long(day: Day) -> String {
 pub fn when_label(zone: &crate::time::tz::Zone, start_ms: i64, end_ms: Option<i64>) -> String {
     let l = zone.local(start_ms);
     let day = Day { y: l.year, m: l.month as i64, d: l.day as i64 };
-    let mut out = format!("{} · {:02}:{:02}", day.long(), l.hour, l.min);
+    let mut out = format!("{} · {}", day.long(), crate::data::clockfmt::time(zone, start_ms));
     if let Some(e) = end_ms {
         let el = zone.local(e);
         if (el.year, el.month, el.day) == (l.year, l.month, l.day) {
-            out.push_str(&format!(" – {:02}:{:02}", el.hour, el.min));
+            out.push_str(&format!(" – {}", crate::data::clockfmt::time(zone, e)));
         }
     }
     out

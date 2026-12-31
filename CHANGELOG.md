@@ -1,3 +1,39 @@
+## [2.1.1] — 2026-12-31
+
+Dash-Go 2.1.1 is a correction release. Event times follow the 12-hour setting
+everywhere on the native kiosk, calendars with a `#` color no longer disappear,
+and setup asks fewer questions it does not need to.
+
+### Bug fixes
+
+- **The 12-hour clock applies to event times.** Calendar cells, multi-day bars, the
+  agenda, the event, day, and weather popups, weather alerts, and the times in
+  Dashboard Control kept showing 24-hour times on the native kiosk when the
+  dashboard was set to 12-hour. The agenda's time column is wide enough for a time
+  such as 12:30 PM, and event titles stay lined up.
+- **Calendars with a color like `#2986CC` show their events.** Such a color, typed or
+  suggested by the calendar provider, hid the calendar from the dashboard even
+  though setup reported a successful sync. New calendars store the color without
+  the `#`, and updating repairs private calendars that were already saved.
+- Dashboard Control can add a private calendar whose provider sends an eight-digit
+  color. It answered "Invalid calendar selection" before.
+- The end time on a multi-day bar is no longer cut off at its last character.
+- Setup accepts `n` when it asks whether Dash-Go may edit a calendar, and keeps that
+  calendar view-only.
+- The installer, repair, and uninstall no longer ask for a password on an account
+  whose `sudo` never needs one.
+
+### Improvements
+
+- Display settings saved in Dashboard Control reach the native dashboard right
+  away. Settings saved another way, such as through the settings API, arrive
+  within about a minute. Both could take ten minutes before.
+
+### Upgrade notes
+
+- Nothing needs to be set up again. A read-only calendar link that was saved with a
+  `#` color starts showing after the update without being changed.
+
 ## [2.1.0] — 2026-12-23
 
 Dash-Go 2.1.0 redesigns Dashboard Control on the native kiosk. Every setting is

@@ -23,6 +23,13 @@ umask 077
 valid_name(){ printf '%s' "$1" | grep -qE '^[A-Za-z0-9_-]{1,96}$'; }
 valid_single_line(){ case "$1" in *$'\n'*|*$'\r'*|*'|'*|*$'\t'*) return 1;; esac; return 0; }
 valid_color(){ case "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')" in green|blue|red|gold|violet|purple|amber|teal|orange|slate) return 0;; esac; printf '%s' "$1" | grep -qiE '^#?[0-9a-f]{6}$'; }
+# Color becomes part of the calendar's file name and URL, where "#" starts a
+# fragment and hides the file. Store bare RRGGBB; providers such as iCloud may
+# send #RRGGBBAA, whose alpha the dashboard does not use. Names pass through.
+normalize_color(){
+  local hex="${1#\#}"
+  if printf '%s' "$hex" | grep -qiE '^[0-9a-f]{6}([0-9a-f]{2})?$'; then printf '%s' "${hex:0:6}"; else printf '%s' "$1"; fi
+}
 # Remote IDs are opaque provider data. The generated local ID is the only
 # filesystem component, so URL-like CalDAV collection IDs are safe here.
 valid_remote(){ [ -n "$1" ] && [ "${#1}" -le 512 ] && valid_single_line "$1"; }
@@ -60,7 +67,7 @@ mode="${1:-}"
 case "$mode" in
   --activate)
     [ "$#" -eq 6 ] || { printf 'error\tInvalid calendar selection.\n'; exit 2; }
-    base_pair="$2"; remote_id="$3"; display_name="$4"; color="$5"; editable="$6"
+    base_pair="$2"; remote_id="$3"; display_name="$4"; color="$(normalize_color "$5")"; editable="$6"
     valid_name "$base_pair" && valid_remote "$remote_id" && valid_single_line "$display_name" && valid_color "$color" || { printf 'error\tInvalid calendar selection.\n'; exit 2; }
     case "$editable" in 0|1) ;; *) printf 'error\tInvalid edit setting.\n'; exit 2;; esac
     # Resolve the existing connection that owns credentials. No client secret,

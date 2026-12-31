@@ -54,6 +54,8 @@ pub struct GeomType {
     pub agenda_weeks_below: i64,
     /// FX79: the weather daily window in days (`max(1, weatherForecastMaxDays)`).
     pub wx_forecast_days: i64,
+    /// `CONFIG.clock24`: the event-time format. A layout input, because `6:30 AM` is wider than `06:30`.
+    pub clock24: bool,
 }
 
 /// FX79: `settings-runtime.js:11` ships `weeksBelow: 10` — the agenda horizon at the stock settings.
@@ -86,6 +88,7 @@ impl GeomType {
             // FX79: `Math.max(1, Number(v) || 16)`: a missing key is the 16 default (`Settings` already
             // carries it), and 0 is the 1-day minimum (FX75/Q27), never "unbounded".
             wx_forecast_days: s.weather_forecast_max_days.max(1) as i64,
+            clock24: s.clock24,
         }
     }
 }
@@ -99,6 +102,7 @@ impl Default for GeomType {
             sidebar_width_px: DEFAULT_SIDEBAR_WIDTH_PX,
             agenda_weeks_below: DEFAULT_WEEKS_BELOW,
             wx_forecast_days: DEFAULT_WEATHER_FORECAST_MAX_DAYS,
+            clock24: true,
         }
     }
 }

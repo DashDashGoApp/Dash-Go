@@ -26,6 +26,7 @@ pub struct PlanConfig {
     pub weeks_below: i64,
     pub first_day_of_week: i64,
     pub show_iso: bool,
+    pub clock24: bool,
     pub span_top: i64,   // --cell-head parsed (max(0, parseFloat||34))
     pub lane_step: i64,  // --spanbar-lane-step parsed (max(1, parseFloat||30))
 }
@@ -124,7 +125,7 @@ fn plan_rows(z: &Zone, today_ms: i64, cfg: &PlanConfig, events: &[CalEvent], mut
                 cont_l: it.cont_l,
                 cont_r: it.cont_r,
             };
-            let kids = super::cal_spanbar::content_kids_strings(&super::cal_spanbar::fill_span_bar(z, true, &item));
+            let kids = super::cal_spanbar::content_kids_strings(&super::cal_spanbar::fill_span_bar(z, cfg.clock24, &item));
             bars.push(json!({
                 "cls": sorted_cls(&cls_tok), "left": left, "width": width, "top": top,
                 "c0": it.c0.to_string(), "c1": it.c1.to_string(), "blc": blc, "kids": kids,
@@ -138,7 +139,7 @@ fn plan_rows(z: &Zone, today_ms: i64, cfg: &PlanConfig, events: &[CalEvent], mut
             // is built from, so the cache key below is computed from exactly its inputs).
             let evs_on_day: Vec<usize> = day_index.get(&wc.day_key).cloned().unwrap_or_default();
             let cell_evs: Vec<usize> = evs_on_day.iter().copied().filter(|&e| !span_set[e]).collect();
-            let cin = CellIn { z, w: wc, i, today, week_start, show_iso: cfg.show_iso, cell_lanes, cell_evs: &cell_evs, events };
+            let cin = CellIn { z, w: wc, i, today, week_start, show_iso: cfg.show_iso, clock24: cfg.clock24, cell_lanes, cell_evs: &cell_evs, events };
             // FX31c: a hit re-pushes the Value a cold walk would have built (the key covers the
             // cell's date, the events projecting into it, the tier's span geometry and `today`).
             let ck = cache.as_ref().map(|_| cell_key(&cin));
@@ -289,7 +290,7 @@ pub fn calendar_layout_signature(z: &Zone, today_ms: i64, cfg: &PlanConfig, even
         &cfg.first_day_of_week.to_string(),
         &AUTOFIT_CANDIDATE_CAP.to_string(),
         if cfg.show_iso { "1" } else { "0" },
-        "1", // CONFIG.clock24 shipped default true; non-default clock is a C5-follow-up seam.
+        if cfg.clock24 { "1" } else { "0" },
         font,
         decor,
         profile,

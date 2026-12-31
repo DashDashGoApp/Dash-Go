@@ -115,7 +115,8 @@ pub fn paint_bars(
             let st = bar_style(table, &bar_key, &cls, bar["blc"].as_str().unwrap_or(""), ctx.cal, &sizes, missing);
             b.push_box(rect, &st, &bar_own);
             // `.spanbar{overflow:hidden}` clips every kid at the bar's PADDING box.
-            let pad = [rect[0] + EV_BORDER_L, rect[1] + EV_PAD_V, (rect[2] - EV_BORDER_L - 2.0 * EV_PAD_H).max(0.0), (rect[3] - 2.0 * EV_PAD_V).max(0.0)];
+            // (The padding is INSIDE it: a narrower clip cut the last character of a trailing end time.)
+            let pad = [rect[0] + EV_BORDER_L, rect[1], (rect[2] - EV_BORDER_L).max(0.0), rect[3]];
             b.push_clip(pad);
             let r = R { x: rect[0], y: rect[1], w: rect[2], h: rect[3] };
             let mut natural = |text: &str, kind: KidKind| -> f64 { natural_w(text, kind, &sizes, ctx.cal, rp, &mut cache) };

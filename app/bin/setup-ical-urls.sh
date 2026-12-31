@@ -99,6 +99,13 @@ valid_color(){
   esac
   printf '%s' "$1" | grep -qiE '^#?[0-9a-f]{6}$'
 }
+# Color becomes part of the calendar's file name and URL, where "#" starts a
+# fragment and hides the file. Store bare RRGGBB; providers such as iCloud may
+# send #RRGGBBAA, whose alpha the dashboard does not use. Names pass through.
+normalize_color(){
+  local hex="${1#\#}"
+  if printf '%s' "$hex" | grep -qiE '^[0-9a-f]{6}([0-9a-f]{2})?$'; then printf '%s' "${hex:0:6}"; else printf '%s' "$1"; fi
+}
 
 i=0
 while true; do
@@ -110,7 +117,7 @@ while true; do
   [ "$collision_action" = "2" ] && { warn "    skipped $n"; continue; }
   while true; do
     read -rp "    color [green]: " c; c="${c:-green}"
-    if valid_color "$c"; then break; fi
+    if valid_color "$c"; then c="$(normalize_color "$c")"; break; fi
     warn "    Color must be a palette name or a 6-digit hex."
   done
   read -rp "    holiday calendar? [y/N]: " h

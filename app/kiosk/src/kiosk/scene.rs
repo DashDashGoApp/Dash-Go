@@ -257,6 +257,7 @@ impl LiveScene {
 impl SceneSource for LiveScene {
     fn build(&mut self, data: &DashboardData, epoch_ms: i64) -> (Scene, f64) {
         let t0 = Instant::now();
+        crate::data::clockfmt::use_clock24(data.settings.clock24);
         self.apply_theme(data);
         self.apply_geom(data);
         let z = zone_for(data, &self.zone);
@@ -281,6 +282,7 @@ impl SceneSource for LiveScene {
     /// on a weather-only arrival rebuilds just the `weather` run.
     fn refresh(&mut self, data: &DashboardData, epoch_ms: i64) -> Option<Refresh> {
         let t0 = Instant::now();
+        crate::data::clockfmt::use_clock24(data.settings.clock24);
         self.apply_theme(data);
         self.apply_geom(data);
         let z = zone_for(data, &self.zone);

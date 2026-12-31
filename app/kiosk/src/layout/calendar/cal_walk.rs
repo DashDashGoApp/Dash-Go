@@ -22,7 +22,7 @@ use crate::time::tz::Zone;
 use super::cal_cells::{cell_display_rows, group_title, RowRef};
 use super::cal_dates::{add_days, get_day, local_date, local_date_key, local_month, same_day};
 use super::cal_plan::{sorted_cls, AUTOFIT_CANDIDATE_CAP};
-use super::cal_sig::{fmt_time_24, iso_week_label, month_short};
+use super::cal_sig::{fmt_time, iso_week_label, month_short};
 use super::cal_spans::CalEvent;
 
 /// One cell's event-independent walk product: precisely what `plan_rows` recomputed per cell
@@ -180,6 +180,7 @@ pub struct CellIn<'a> {
     pub today: i64,
     pub week_start: i64,
     pub show_iso: bool,
+    pub clock24: bool,
     pub cell_lanes: i32,
     pub cell_evs: &'a [usize],
     pub events: &'a [CalEvent],
@@ -188,7 +189,7 @@ pub struct CellIn<'a> {
 /// One cell's plan entry — the body `build_calendar_plan` always ran, unchanged (FX32a only moved
 /// the walk OUT of it; FX31c only decides who calls it).
 pub(crate) fn cell_value(c: &CellIn<'_>) -> Value {
-    let CellIn { z, w, cell_lanes, cell_evs, events, .. } = *c;
+    let CellIn { z, w, clock24, cell_lanes, cell_evs, events, .. } = *c;
     let rows_ref: Vec<RowRef> = cell_display_rows(events, cell_evs, &|e| events[e].cal_color.clone());
     let tot = rows_ref.len();
     let candidates = tot.min(AUTOFIT_CANDIDATE_CAP);
@@ -209,7 +210,7 @@ pub(crate) fn cell_value(c: &CellIn<'_>) -> Value {
                 let blc = if ev.cal_color.is_empty() { "var(--accent)".to_string() } else { ev.cal_color.clone() };
                 let mut kids = Vec::new();
                 if !ev.all_day {
-                    kids.push(format!("t:{}", fmt_time_24(z, ev.start_ms)));
+                    kids.push(format!("t:{}", fmt_time(z, clock24, ev.start_ms)));
                 }
                 let title = if ev.title.is_empty() { "(no title)".to_string() } else { ev.title.clone() };
                 kids.push(format!("etitle:{}", title));
@@ -251,6 +252,7 @@ pub(crate) fn cell_key(c: &CellIn<'_>) -> u64 {
     }
     (c.i as u64).hash(&mut h);
     c.show_iso.hash(&mut h);
+    c.clock24.hash(&mut h);
     c.cell_lanes.hash(&mut h);
     c.cell_evs.len().hash(&mut h);
     for &ei in c.cell_evs {

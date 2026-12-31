@@ -36,8 +36,7 @@ pub(crate) fn weather(cx: &mut Cx<'_, '_>, s: &ControlSpec) {
     let until = raw("alertsMutedUntil").and_then(|v| v.as_i64()).unwrap_or(0);
     let muted = until > s.now_ms;
     let banner = if muted {
-        let l = crate::time::tz::Zone::load_default().local(until);
-        format!("Hidden until {:02}:{:02}. Alerts are still checked.", l.hour, l.min)
+        format!("Hidden until {}. Alerts are still checked.", crate::data::clockfmt::time(&crate::time::tz::Zone::load_default(), until))
     } else {
         "Shown on the dashboard when an alert is active".into()
     };

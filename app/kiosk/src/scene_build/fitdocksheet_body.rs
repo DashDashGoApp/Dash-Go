@@ -107,8 +107,8 @@ pub fn paint(
         }
         Kind::Agenda => {
             let ev = agenda_events(zone, today_ms, inp.events);
-            let tree = render_agenda(zone, true, today_ms, &json!(3), &ev);
-            let mut sizes = AgendaSizes::new(&sz.fit, b.vp[2] as f64, b.vp[3] as f64, inp.geom.sidebar_width_px, inp.cal.size_offset);
+            let tree = render_agenda(zone, inp.geom.clock24, today_ms, &json!(3), &ev);
+            let mut sizes = AgendaSizes::new(&sz.fit, b.vp[2] as f64, b.vp[3] as f64, inp.geom.sidebar_width_px, inp.cal.size_offset).with_clock24(inp.geom.clock24);
             sizes.sidebar_w = body[2]; // `.agday`'s content width follows the sheet body
             let afaces = AgendaFaces { mono18: face(MONO_VAR_STACK, 600, 18.0) };
             let ctx = GeomCtx { sizes, title_stack: inp.cal.stack, weight: inp.cal.weight, faces: &afaces };
@@ -128,6 +128,6 @@ pub fn paint(
 
 /// The C6b agenda tree for a zone-local day — the same call `sidebar_above` makes, exposed so the
 /// sheet's gate can compare the moved rows against the docked column's without re-deriving them.
-pub fn agenda_tree(zone: &Zone, today_ms: i64, events: &[Value]) -> Value {
-    render_agenda(zone, true, today_ms, &json!(3), &agenda_events(zone, today_ms, events))
+pub fn agenda_tree(zone: &Zone, clock24: bool, today_ms: i64, events: &[Value]) -> Value {
+    render_agenda(zone, clock24, today_ms, &json!(3), &agenda_events(zone, today_ms, events))
 }
